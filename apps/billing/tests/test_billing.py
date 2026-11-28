@@ -1,4 +1,5 @@
 """ทดสอบใบเสร็จ / ใบกำกับภาษี / ใบลดหนี้"""
+import os
 import shutil
 import subprocess
 import tempfile
@@ -239,7 +240,8 @@ class DocumentPageTests(TestCase):
         self.assertTrue(document_service.get_company().vat_registered)
 
 
-@unittest.skipUnless(pdf_service.is_available(), "ต้องมี Pango (มีใน Docker/CI ไม่มีบน Windows)")
+# บน CI (GitHub ตั้ง CI=true) ห้ามข้าม: ถ้าสร้าง PDF ไม่ได้ให้เทสต์ล้ม จะได้รู้ว่า Docker/เซิร์ฟเวอร์ก็จะพังเหมือนกัน
+@unittest.skipUnless(pdf_service.is_available() or os.environ.get("CI"), "ต้องมี Pango (มีใน Docker/CI ไม่มีบน Windows)")
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
 class PdfTests(TestCase):
     def test_pdf_has_thai_text(self):
@@ -247,6 +249,7 @@ class PdfTests(TestCase):
         order_service.mark_paid(order.pk)
         doc = order.tax_documents.get()
         pdf = pdf_service.render_pdf(doc)
+        self.assertIsNotNone(pdf, "WeasyPrint/Pango ใช้ไม่ได้")
         self.assertTrue(pdf.startswith(b"%PDF"))
         if shutil.which("pdftotext"):
             # ตรวจว่าฝังฟอนต์ไทยได้จริง: ถอดข้อความจาก PDF แล้วต้องอ่านภาษาไทยออก
