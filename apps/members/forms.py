@@ -1,11 +1,13 @@
 import re
 
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
+from django.contrib.auth.forms import PasswordResetForm
 from django.contrib.auth.password_validation import validate_password
 
+from apps.core.forms import ThrottledAuthenticationForm
 
-class MemberLoginForm(AuthenticationForm):
+
+class MemberLoginForm(ThrottledAuthenticationForm):
     username = forms.CharField(label="รหัสสมาชิก / เบอร์โทร / อีเมล", max_length=150)
     error_messages = {
         "invalid_login": "ข้อมูลเข้าสู่ระบบไม่ถูกต้อง",

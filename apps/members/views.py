@@ -9,6 +9,8 @@ from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_GET
 
+from apps.core.services import login_throttle
+
 from .decorators import member_required
 from .forms import CeleryPasswordResetForm, MemberLoginForm, ProfileForm, RegisterForm
 from .selectors import member_selector
@@ -164,3 +166,13 @@ class PasswordResetView(auth_views.PasswordResetView):
     email_template_name = "members/emails/password_reset.txt"
     subject_template_name = "members/emails/password_reset_subject.txt"
     success_url = reverse_lazy("members:password_reset_done")
+
+    def form_valid(self, form):
+        # ขอบ่อยเกิน: ไม่ส่งอีเมล แต่พาไปหน้า "ส่งแล้ว" เหมือนเดิม
+        # (ไม่บอกผู้ขอว่าโดนจำกัด กันใช้หน้านี้เดาว่าอีเมลไหนมีบัญชี และกันใช้เว็บเราส่งสแปม)
+        throttle = login_throttle.password_reset_throttle()
+        email = form.cleaned_data["email"]
+        if throttle.locked_for(self.request, email):
+            return redirect(self.success_url)
+        throttle.hit(self.request, email)
+        return super().form_valid(form)

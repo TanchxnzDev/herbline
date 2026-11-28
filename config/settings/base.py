@@ -136,6 +136,15 @@ AUTHENTICATION_BACKENDS = [
 ]
 # จำผู้ใช้ไว้ 30 วัน (จำรหัสผู้แนะนำจากลิงก์ Affiliate ไว้นานเท่ากัน)
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
+
+# กันเดารหัสผ่าน (apps/core/services/login_throttle.py)
+# ผิดครบจำนวนภายใน LOGIN_FAILURE_WINDOW วินาที -> ล็อก LOGIN_LOCKOUT_SECONDS วินาที
+LOGIN_MAX_FAILURES_PER_ACCOUNT = env.int("LOGIN_MAX_FAILURES_PER_ACCOUNT", default=5)
+LOGIN_MAX_FAILURES_PER_IP = env.int("LOGIN_MAX_FAILURES_PER_IP", default=20)
+LOGIN_FAILURE_WINDOW = env.int("LOGIN_FAILURE_WINDOW", default=15 * 60)
+LOGIN_LOCKOUT_SECONDS = env.int("LOGIN_LOCKOUT_SECONDS", default=15 * 60)
+# จำนวน reverse proxy หน้า Django (Nginx = 1) ใช้อ่าน IP จริงจาก X-Forwarded-For, dev = 0
+TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=0)
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
 
 # ---------------------------------------------------------------------------

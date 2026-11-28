@@ -4,6 +4,7 @@ from django.urls import path, re_path
 from apps.dashboard.views import overview
 
 from . import legacy_redirects, views
+from .forms import ThrottledAuthenticationForm
 
 app_name = "core"
 
@@ -13,7 +14,8 @@ urlpatterns = [
     path(
         "staff/login/",
         auth_views.LoginView.as_view(
-            template_name="core/login.html", redirect_authenticated_user=True, next_page="core:dashboard"
+            template_name="core/login.html", authentication_form=ThrottledAuthenticationForm,
+            redirect_authenticated_user=True, next_page="core:dashboard",
         ),
         name="login",
     ),

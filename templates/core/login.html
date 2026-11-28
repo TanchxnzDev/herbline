@@ -11,7 +11,8 @@
       <p class="text-center text-body-secondary small mb-4">สำหรับพนักงาน {{ SITE_NAME }}</p>
 
       {% if form.errors %}
-        <div class="alert alert-danger small" role="alert">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+        {# ถูกล็อก: แสดงเวลาที่ต้องรอ, กรณีอื่นแสดงข้อความกลาง ๆ ไม่บอกว่าผิดที่ชื่อหรือรหัส #}
+        <div class="alert alert-danger small" role="alert">{% if form.throttled_message %}{{ form.throttled_message }}{% else %}ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง{% endif %}</div>
       {% endif %}
 
       <form method="post" novalidate>
