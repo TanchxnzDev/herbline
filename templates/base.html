@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}ผู้ผลิตและจัดจำหน่ายผลิตภัณฑ์ส่งเสริมสุขภาพและความงามจากสมุนไพร{% endblock %}">
+  {% block robots %}{% endblock %}
+  {# SEO: ที่อยู่หลักของหน้า (ตัด query string ออก) และข้อมูลสำหรับแชร์ลิงก์ใน LINE/Facebook #}
+  <link rel="canonical" href="{{ SITE_URL }}{{ request.path }}">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }}{% endblock %}">
+  <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+  <meta property="og:image" content="{% block og_image %}{{ SITE_URL }}{% static 'img/logo.png' %}{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
   {# ทุกไฟล์โฮสต์เอง ไม่ใช้ CDN #}
   <link rel="stylesheet" href="{% static 'css/herbline.css' %}">

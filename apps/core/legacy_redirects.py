@@ -7,6 +7,7 @@ from django.http import Http404, HttpResponsePermanentRedirect
 from django.urls import reverse
 
 from apps.catalog.models import Category, Product
+from apps.content.models import Article
 
 # หน้า .html เดิม -> ชื่อ url ใหม่ (name, kwargs)
 HTML_PAGES: dict[str, tuple[str, dict]] = {
@@ -45,3 +46,11 @@ def legacy_query_path(request, rest: str):
     if "tht_shop" in rest:
         return HttpResponsePermanentRedirect(reverse("catalog:list"))
     raise Http404
+
+
+def legacy_news(request, nid: str):
+    """ข่าวเดิม /news12.ap -> /news/<slug>/ (ข่าวที่ไม่ได้ย้ายมา ไปหน้ารวมข่าว)"""
+    slug = Article.objects.published().filter(legacy_id=nid).values_list("slug", flat=True).first()
+    if slug:
+        return HttpResponsePermanentRedirect(reverse("content:article", kwargs={"slug": slug}))
+    return HttpResponsePermanentRedirect(reverse("content:articles"))

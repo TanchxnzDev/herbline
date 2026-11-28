@@ -1,6 +1,7 @@
 {% extends "layouts/site.html" %}
-{% load ui %}
+{% load ui seo %}
 {% block title %}{{ SITE_NAME }} | ผลิตภัณฑ์สมุนไพรเพื่อสุขภาพ{% endblock %}
+{% block extra_head %}{% jsonld_organization %}{% endblock %}
 
 {% block content %}
 <section class="hero">

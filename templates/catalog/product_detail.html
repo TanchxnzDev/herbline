@@ -1,7 +1,11 @@
 {% extends "layouts/site.html" %}
-{% load ui %}
+{% load ui seo %}
 {% block title %}{{ product.name }} | {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}{{ product.short_description|default:product.name }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ product.name }}{% endblock %}
+{% block og_image %}{% if product.image %}{{ SITE_URL }}{{ product.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block extra_head %}{% jsonld_product product %}{% endblock %}
 
 {% block content %}
 <div class="container py-4 py-lg-5">

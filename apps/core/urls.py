@@ -1,16 +1,22 @@
 from django.contrib.auth import views as auth_views
+from django.contrib.sitemaps.views import sitemap
 from django.urls import path, re_path
+from django.views.decorators.cache import cache_page
 
 from apps.dashboard.views import overview
 
 from . import legacy_redirects, views
 from .forms import ThrottledAuthenticationForm
+from .sitemaps import SITEMAPS
 
 app_name = "core"
 
 urlpatterns = [
     path("", views.home, name="home"),
     path("styleguide/", views.styleguide, name="styleguide"),
+    path("robots.txt", views.robots_txt, name="robots"),
+    # cache 1 ชั่วโมง: สินค้า ~130 รายการ สร้างใหม่ทุกครั้งไม่จำเป็น
+    path("sitemap.xml", cache_page(3600)(sitemap), {"sitemaps": SITEMAPS}, name="sitemap"),
     path(
         "staff/login/",
         auth_views.LoginView.as_view(
@@ -24,4 +30,5 @@ urlpatterns = [
     # URL จากเว็บเดิม -> หน้าใหม่ (301)
     re_path(r"^(?P<name>[^/]+)\.html$", legacy_redirects.legacy_html, name="legacy_html"),
     re_path(r"^pro=(?P<rest>.+)$", legacy_redirects.legacy_query_path, name="legacy_query"),
+    re_path(r"^news(?P<nid>\d+)\.ap$", legacy_redirects.legacy_news, name="legacy_news"),
 ]

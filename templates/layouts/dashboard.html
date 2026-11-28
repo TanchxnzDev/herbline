@@ -2,6 +2,7 @@
 {% load static ui %}
 {# เลย์เอาต์หลังบ้าน: sidebar ซ้าย + topbar + content #}
 {% block body_class %}dash-body{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block body %}
   <aside class="dash-sidebar" aria-label="เมนูหลังบ้าน">

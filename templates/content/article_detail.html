@@ -1,6 +1,11 @@
 {% extends "layouts/site.html" %}
+{% load seo %}
 {% block title %}{{ article.title }} | {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}{{ article.excerpt|truncatechars:160 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block og_image %}{% if article.cover %}{{ SITE_URL }}{{ article.cover.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block extra_head %}{% jsonld_article article %}{% endblock %}
 
 {% block content %}
 <article class="container py-4 py-lg-5" style="max-width:52rem">
