@@ -1,0 +1,29 @@
+{% extends "members/_auth_layout.html" %}
+{% block title %}สมัครสมาชิก | {{ SITE_NAME }}{% endblock %}
+{% block box_width %}560px{% endblock %}
+
+{% block box %}
+<h1 class="h3 mb-1 text-center">สมัครสมาชิกฟรี</h1>
+<p class="text-center text-body-secondary small mb-4">ซื้อสินค้าราคาสมาชิก และรับรายได้จากการแนะนำ · มีบัญชีแล้ว? <a href="{% url 'members:login' %}">เข้าสู่ระบบ</a></p>
+
+{% include "members/partials/line_button.html" with label="สมัครด้วย LINE" %}
+
+{% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+<form method="post" novalidate class="row g-3">
+  {% csrf_token %}
+  {% include "orders/partials/field.html" with field=form.first_name col="col-md-6" autocomplete="given-name" %}
+  {% include "orders/partials/field.html" with field=form.last_name col="col-md-6" autocomplete="family-name" %}
+  {% include "orders/partials/field.html" with field=form.phone col="col-md-6" autocomplete="tel" inputmode="tel" %}
+  {% include "orders/partials/field.html" with field=form.email col="col-md-6" autocomplete="email" type="email" %}
+  {% include "orders/partials/field.html" with field=form.password col="col-md-6" autocomplete="new-password" type="password" %}
+  {% include "orders/partials/field.html" with field=form.sponsor_code col="col-md-6" %}
+  <div class="col-12">
+    <div class="form-check">
+      <input class="form-check-input {% if form.accept.errors %}is-invalid{% endif %}" type="checkbox" id="id_accept" name="accept" {% if form.accept.value %}checked{% endif %}>
+      <label class="form-check-label small" for="id_accept">{{ form.accept.label }}</label>
+      {% if form.accept.errors %}<div class="invalid-feedback">กรุณายอมรับเงื่อนไข</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-12"><button class="btn btn-primary w-100" type="submit">สมัครสมาชิก</button></div>
+</form>
+{% endblock %}

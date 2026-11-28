@@ -1,0 +1,92 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}{{ SITE_NAME }} | ผลิตภัณฑ์สมุนไพรเพื่อสุขภาพ{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container text-center">
+    <div class="section-eyebrow mb-3">Be Nature... Be Back</div>
+    <h1 class="hero-title mx-auto" style="max-width:44rem"><span class="text-nowrap">ผลิตภัณฑ์สุขภาพ</span><wbr><span class="text-nowrap">และความงาม</span><br><span class="text-nowrap">จากสมุนไพรไทย</span></h1>
+    <p class="hero-lead mx-auto mt-3">ผู้ผลิตและจัดจำหน่ายตำรับสมุนไพรที่ผ่านงานวิจัย ดูแลร่างกายทั้งระบบอย่างสมดุลและยั่งยืน</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+      <a class="btn btn-primary btn-lg" href="{% url 'catalog:list' %}">ดูผลิตภัณฑ์</a>
+      <a class="btn btn-outline-ink btn-lg" href="https://line.me/ti/p/~{{ SITE_CONTACT.line_id }}" target="_blank" rel="noopener">ขอคำปรึกษา</a>
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <div class="section-eyebrow mb-2">ร้านค้าออนไลน์</div>
+        <h2 class="section-title mb-0">หมวดผลิตภัณฑ์</h2>
+      </div>
+      <a class="btn btn-outline-ink" href="{% url 'catalog:list' %}">ดูทั้งหมด {% icon "arrow-right" "icon-sm" %}</a>
+    </div>
+    <div class="row g-3">
+      {% for c in categories %}
+        <div class="col-sm-6 col-lg-4">
+          <a class="category-card" href="{{ c.get_absolute_url }}">
+            <span>{{ c.name }} <span class="d-block small fw-normal text-ink-3">{{ c.product_count }} รายการ</span></span>
+            {% icon "chevron-right" %}
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <h2 class="section-title mb-0">สินค้าแนะนำ</h2>
+      <a class="btn btn-outline-ink" href="{% url 'catalog:list' %}?best=1">สินค้าขายดี {% icon "arrow-right" "icon-sm" %}</a>
+    </div>
+    <div class="row g-3 g-lg-4">
+      {% for product in featured %}<div class="col-6 col-md-4 col-lg-3">{% include "catalog/partials/product_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <div class="section-eyebrow mb-2">Research</div>
+        <h2 class="section-title">ตำรับสมุนไพรที่ผ่านงานวิจัย</h2>
+        <p class="section-lead">งานวิจัยของเราพัฒนาไปถึงการผลิตยาตำรับสมุนไพรที่ใช้ทดแทนยาแผนปัจจุบันในหลายด้าน เช่น ต้านไวรัส ต้านการอักเสบ ส่งเสริมภูมิคุ้มกัน ลดน้ำตาลในเลือด และลดความดันโลหิต</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-dark" href="{% url 'content:research' %}">ดูงานวิจัย</a>
+          <a class="btn btn-outline-ink" href="{% url 'content:reviews' %}">เคสรีวิว</a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="stat-group">
+          <div class="stat"><div class="stat-value">20+</div><div class="stat-label">ปีของโรงงานผลิต</div></div>
+          <div class="stat"><div class="stat-value">100+</div><div class="stat-label">ผลิตภัณฑ์</div></div>
+          <div class="stat"><div class="stat-value">6/2543</div><div class="stat-label">ใบอนุญาตผลิตยาแผนโบราณ</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if articles %}
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <h2 class="section-title mb-0">ข่าวสาร</h2>
+      <a class="btn btn-outline-ink" href="{% url 'content:articles' %}">ดูทั้งหมด {% icon "arrow-right" "icon-sm" %}</a>
+    </div>
+    <div class="row g-4">
+      {% for article in articles %}<div class="col-md-4">{% include "content/partials/article_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

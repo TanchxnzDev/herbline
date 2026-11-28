@@ -1,0 +1,32 @@
+{% extends "layouts/site.html" %}
+{% block title %}เคสรีวิว | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="section-eyebrow mb-2">Reviews</div>
+  <h1 class="section-title mb-2">เคสรีวิว</h1>
+  <p class="section-lead mb-4">ประสบการณ์จริงจากผู้ใช้ผลิตภัณฑ์ แยกตามกลุ่มอาการ</p>
+
+  <div class="d-flex gap-2 flex-wrap mb-4" hx-target="#review-results" hx-push-url="true">
+    <a class="chip {% if not current_tag %}active{% endif %}" href="{% url 'content:reviews' %}" hx-get="{% url 'content:reviews' %}">ทั้งหมด</a>
+    {% for t in tags %}
+      <a class="chip {% if current_tag == t.slug %}active{% endif %}" href="?tag={{ t.slug }}" hx-get="?tag={{ t.slug }}">
+        {{ t.name }} <span class="text-ink-3">{{ t.case_count }}</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  <div id="review-results">{% include "content/partials/review_results.html" %}</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ทำให้ชิปที่กดเป็น active หลัง HTMX โหลดผลลัพธ์
+  document.addEventListener("htmx:afterRequest", function (e) {
+    var chip = e.detail.elt;
+    if (!chip.classList || !chip.classList.contains("chip")) return;
+    chip.parentElement.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("active", c === chip); });
+  });
+</script>
+{% endblock %}

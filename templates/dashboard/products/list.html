@@ -1,0 +1,44 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui %}
+{% block title %}สินค้า | หลังบ้าน{% endblock %}
+{% block page_title %}สินค้า{% endblock %}
+{% block page_actions %}
+  {% if perms.dashboard.export_data %}
+    <a class="btn btn-outline-ink btn-sm d-none d-md-inline-flex align-items-center gap-1" href="{% url 'dashboard:export' 'products' %}">{% icon "download" "icon-sm" %} Excel</a>
+  {% endif %}
+  {% if perms.catalog.add_product %}
+    <a class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1" href="{% url 'dashboard:product_new' %}">{% icon "plus" "icon-sm" %} เพิ่มสินค้า</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<form class="row g-2 mb-3" method="get" hx-get="{% url 'dashboard:products' %}" hx-target="#products-table" hx-push-url="true"
+      hx-trigger="keyup changed delay:400ms from:#q, change, submit">
+  {% if quick_edit %}<input type="hidden" name="mode" value="quick">{% endif %}
+  <div class="col-md-5"><input class="form-control" id="q" type="search" name="q" value="{{ q }}" placeholder="ค้นหาชื่อ หรือรหัสสินค้า" aria-label="ค้นหา"></div>
+  <div class="col-6 col-md-3">
+    <select class="form-select" name="category" aria-label="หมวด">
+      <option value="">ทุกหมวด</option>
+      {% for c in categories %}<option value="{{ c.slug }}" {% if c.slug == category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-2">
+    <select class="form-select" name="state" aria-label="สถานะ">
+      <option value="">ทุกสถานะ</option>
+      <option value="active" {% if state == "active" %}selected{% endif %}>เปิดขาย</option>
+      <option value="inactive" {% if state == "inactive" %}selected{% endif %}>ปิดขาย</option>
+      <option value="low_stock" {% if state == "low_stock" %}selected{% endif %}>ใกล้หมด</option>
+      <option value="no_pv" {% if state == "no_pv" %}selected{% endif %}>ยังไม่ตั้ง PV</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    {% if quick_edit %}
+      <a class="btn btn-outline-ink" href="{% querystring mode=None %}">ปิดโหมดแก้ราคา</a>
+    {% elif perms.catalog.change_product %}
+      <a class="btn btn-outline-ink" href="{% querystring mode="quick" %}">แก้ราคา / PV</a>
+    {% endif %}
+  </div>
+</form>
+
+<div id="products-table">{% include "dashboard/products/_table.html" %}</div>
+{% endblock %}

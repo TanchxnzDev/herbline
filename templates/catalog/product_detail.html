@@ -1,0 +1,113 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}{{ product.name }} | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ product.short_description|default:product.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}">หน้าแรก</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'catalog:list' %}">ผลิตภัณฑ์</a></li>
+      <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></li>
+      <li class="breadcrumb-item active text-truncate" aria-current="page" style="max-width:16rem">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4 g-lg-5">
+    {# รูปสินค้า: กดรูปเล็กเพื่อเปลี่ยนรูปใหญ่ (JS สั้น ๆ ด้านล่าง ไม่มี JS ก็ยังเห็นรูปหลัก) #}
+    <div class="col-lg-6">
+      <div class="product-card h-auto">
+        <div class="product-media">
+          {% if product.is_on_sale %}<span class="product-badge">-{{ product.discount_percent }}%</span>{% endif %}
+          {% if product.image %}<img id="mainImage" src="{{ product.image.url }}" alt="{{ product.name }}" width="800" height="800">{% endif %}
+        </div>
+      </div>
+      {% with gallery=product.images.all %}
+        {% if gallery %}
+          <div class="d-flex gap-2 mt-3 flex-wrap">
+            {% if product.image %}
+              <button type="button" class="thumb active" data-src="{{ product.image.url }}" aria-label="รูปที่ 1"><img src="{{ product.image.url }}" alt="" width="72" height="72"></button>
+            {% endif %}
+            {% for img in gallery %}
+              <button type="button" class="thumb" data-src="{{ img.image.url }}" aria-label="รูปที่ {{ forloop.counter|add:1 }}"><img src="{{ img.image.url }}" alt="" width="72" height="72" loading="lazy"></button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="col-lg-6">
+      <a class="small text-ink-3" href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+      <h1 class="h2 mt-1 mb-3">{{ product.name }}</h1>
+
+      <div class="d-flex align-items-baseline gap-3 mb-2">
+        <span class="fs-3 fw-semibold tabular">{{ product.price|baht:2 }}</span>
+        {% if product.is_on_sale %}<span class="text-ink-3 text-decoration-line-through tabular">{{ product.compare_at_price|baht:2 }}</span>{% endif %}
+      </div>
+      {% if product.member_price %}
+        <p class="small mb-2">ราคาสมาชิก <span class="fw-semibold text-primary tabular">{{ product.member_price|baht:2 }}</span></p>
+      {% endif %}
+      <p class="small mb-4">
+        สถานะ:
+        {% if product.in_stock %}<span class="badge badge-soft-success">มีสินค้า</span>{% else %}<span class="badge badge-soft-danger">สินค้าหมด</span>{% endif %}
+      </p>
+
+      {# หยิบใส่ตะกร้า: HTMX อัปเดตตัวเลขตะกร้า + toast, ไม่มี JS ก็ submit ปกติแล้วไปหน้าตะกร้า #}
+      <form class="d-flex flex-wrap gap-2 mb-4" method="post" action="{% url 'orders:cart_add' %}"
+            hx-post="{% url 'orders:cart_add' %}" hx-swap="none">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <label class="visually-hidden" for="qty">จำนวน</label>
+        <input class="form-control form-control-lg text-center" style="width:5rem" type="number" id="qty" name="quantity" value="1" min="1" max="99">
+        <button class="btn btn-primary btn-lg d-inline-flex align-items-center gap-2" type="submit" {% if not product.in_stock %}disabled{% endif %}>{% icon "cart" %} หยิบใส่ตะกร้า</button>
+        <a class="btn btn-outline-ink btn-lg d-inline-flex align-items-center gap-2" href="https://line.me/ti/p/~{{ SITE_CONTACT.line_id }}" target="_blank" rel="noopener">{% icon "chat" %} สอบถาม</a>
+      </form>
+
+      {% if user.is_authenticated and user.member %}
+        {# ลิงก์ Affiliate ของสินค้านี้ (เหมือนปุ่ม "คัดลอกลิงก์" ของระบบเดิม) #}
+        <div class="d-flex align-items-center gap-2 small mb-4">
+          <span class="text-ink-3">แนะนำสินค้านี้:</span>
+          <button class="btn btn-outline-ink btn-sm js-copy" type="button"
+                  data-copy-text="{{ SITE_URL }}{{ product.get_absolute_url }}?ref={{ user.member.code }}">คัดลอกลิงก์แนะนำ</button>
+        </div>
+      {% endif %}
+
+      <dl class="row small mb-0 border-top pt-3">
+        {% if product.sku %}<dt class="col-4 fw-normal text-ink-3">รหัสสินค้า</dt><dd class="col-8">{{ product.sku }}</dd>{% endif %}
+        {% if product.package_size %}<dt class="col-4 fw-normal text-ink-3">ขนาดบรรจุ</dt><dd class="col-8">{{ product.package_size }}</dd>{% endif %}
+        {% if product.registration_no %}<dt class="col-4 fw-normal text-ink-3">เลขทะเบียน</dt><dd class="col-8">{{ product.registration_no }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+
+  {% if product.description %}
+    <section class="mt-5">
+      <ul class="nav nav-underline mb-4"><li class="nav-item"><span class="nav-link active">รายละเอียดสินค้า</span></li></ul>
+      {# description ผ่าน clean_html ตอนบันทึกแล้ว #}
+      <div class="rich-text">{{ product.description|safe }}</div>
+    </section>
+  {% endif %}
+
+  {% if related %}
+    <section class="mt-5">
+      <h2 class="h4 mb-4">สินค้าในหมวดเดียวกัน</h2>
+      <div class="row g-3 g-lg-4">
+        {% for product in related %}<div class="col-6 col-md-3">{% include "catalog/partials/product_card.html" %}</div>{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest(".thumb");
+    var main = document.getElementById("mainImage");
+    if (!btn || !main) return;
+    main.src = btn.dataset.src;
+    document.querySelectorAll(".thumb").forEach(function (t) { t.classList.toggle("active", t === btn); });
+  });
+</script>
+{% endblock %}

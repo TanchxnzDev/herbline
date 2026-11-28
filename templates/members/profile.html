@@ -1,0 +1,40 @@
+{% extends "members/_account_layout.html" %}
+{% block title %}ข้อมูลส่วนตัว | {{ SITE_NAME }}{% endblock %}
+
+{% block account_content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body p-4">
+      <h2 class="h5 mb-3">ข้อมูลส่วนตัว</h2>
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <form method="post" novalidate class="row g-3">
+        {% csrf_token %}
+        {% include "orders/partials/field.html" with field=form.first_name col="col-md-6" autocomplete="given-name" %}
+        {% include "orders/partials/field.html" with field=form.last_name col="col-md-6" autocomplete="family-name" %}
+        {% include "orders/partials/field.html" with field=form.phone col="col-md-6" autocomplete="tel" inputmode="tel" %}
+        {% include "orders/partials/field.html" with field=form.email col="col-md-6" autocomplete="email" type="email" %}
+        <div class="col-12"><button class="btn btn-primary" type="submit">บันทึก</button></div>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5 d-grid gap-4 align-content-start">
+    <div class="card"><div class="card-body p-4">
+      <h2 class="h6">บัญชี LINE</h2>
+      {% if member.line_user_id %}
+        <p class="small mb-0">ผูกกับ LINE แล้ว: <strong>{{ member.line_display_name }}</strong></p>
+      {% elif line_enabled %}
+        <p class="small text-body-secondary">ผูก LINE เพื่อเข้าสู่ระบบได้ด้วยการกดปุ่มเดียว</p>
+        <a class="btn btn-outline-ink btn-sm" href="{% url 'members:line_login' %}">ผูกบัญชี LINE</a>
+      {% else %}
+        <p class="small text-body-secondary mb-0">ยังไม่เปิดใช้งาน</p>
+      {% endif %}
+    </div></div>
+    <div class="card"><div class="card-body p-4">
+      <h2 class="h6">รหัสผ่าน</h2>
+      <p class="small text-body-secondary">{% if member.user.has_usable_password %}เปลี่ยนรหัสผ่านผ่านลิงก์ทางอีเมล{% else %}บัญชีนี้เข้าสู่ระบบด้วย LINE ตั้งรหัสผ่านเพิ่มได้ผ่านอีเมล{% endif %}</p>
+      <a class="btn btn-outline-ink btn-sm" href="{% url 'members:password_reset' %}">ตั้ง / เปลี่ยนรหัสผ่าน</a>
+    </div></div>
+    <form method="post" action="{% url 'members:logout' %}">{% csrf_token %}<button class="btn btn-link text-danger px-0" type="submit">ออกจากระบบ</button></form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+// ไฟล์หลักของธีม คอมไพล์ด้วย `python manage.py build_css`
+@import "bootstrap/scss/functions";
+@import "variables";
+@import "bootstrap/scss/bootstrap";
+
+@import "fonts";
+
+@import "base";
+@import "components";
+@import "storefront";
+@import "dashboard";

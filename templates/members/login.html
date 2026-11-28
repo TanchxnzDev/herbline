@@ -1,0 +1,25 @@
+{% extends "members/_auth_layout.html" %}
+{% block title %}เข้าสู่ระบบสมาชิก | {{ SITE_NAME }}{% endblock %}
+
+{% block box %}
+<h1 class="h3 mb-1 text-center">เข้าสู่ระบบสมาชิก</h1>
+<p class="text-center text-body-secondary small mb-4">ยังไม่เป็นสมาชิก? <a href="{% url 'members:register' %}">สมัครฟรี</a></p>
+
+{% include "members/partials/line_button.html" %}
+
+{% if form.errors %}<div class="alert alert-danger small">{{ form.non_field_errors|join:" "|default:"ข้อมูลเข้าสู่ระบบไม่ถูกต้อง" }}</div>{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="mb-3">
+    <label class="form-label" for="id_username">{{ form.username.label }}</label>
+    <input class="form-control" id="id_username" name="username" autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}">
+  </div>
+  <div class="mb-2">
+    <label class="form-label" for="id_password">รหัสผ่าน</label>
+    <input class="form-control" id="id_password" name="password" type="password" autocomplete="current-password" required>
+  </div>
+  <div class="text-end mb-4"><a class="small" href="{% url 'members:password_reset' %}">ลืมรหัสผ่าน?</a></div>
+  <button class="btn btn-primary w-100" type="submit">เข้าสู่ระบบ</button>
+</form>
+{% endblock %}

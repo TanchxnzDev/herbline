@@ -1,0 +1,47 @@
+{% load ui %}
+<form method="post" action="{% url 'dashboard:order_bulk' %}" target="_self">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if perms.orders.change_order %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <span class="small text-ink-3">ที่เลือก:</span>
+      <select class="form-select form-select-sm w-auto" name="action" aria-label="คำสั่ง">
+        <option value="print">พิมพ์ใบปะหน้า</option>
+        <option value="preparing">เปลี่ยนเป็น: กำลังเตรียมสินค้า</option>
+        <option value="completed">เปลี่ยนเป็น: สำเร็จ</option>
+        <option value="cancelled">เปลี่ยนเป็น: ยกเลิก</option>
+      </select>
+      <button class="btn btn-dark btn-sm" type="submit" formtarget="_self">ทำรายการ</button>
+      <span class="small text-ink-3 ms-auto">พบ {{ page_obj.paginator.count }} รายการ</span>
+    </div>
+  {% endif %}
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            {% if perms.orders.change_order %}<th style="width:2rem"><input class="form-check-input js-check-all" type="checkbox" data-target=".row-check" aria-label="เลือกทั้งหมด"></th>{% endif %}
+            <th>เลขที่</th><th>ลูกค้า</th><th>วันที่</th><th>ชำระ</th><th class="text-end">ยอดรวม</th><th class="text-end">PV</th><th>สถานะ</th>
+          </tr>
+        </thead>
+        <tbody class="tabular">
+          {% for order in page_obj.object_list %}
+            <tr>
+              {% if perms.orders.change_order %}<td><input class="form-check-input row-check" type="checkbox" name="ids" value="{{ order.id }}" aria-label="เลือก {{ order.number }}"></td>{% endif %}
+              <td><a class="fw-medium" href="{% url 'dashboard:order_detail' order.id %}">{{ order.number }}</a></td>
+              <td>{{ order.full_name }}<div class="small text-ink-3">{{ order.phone }}</div></td>
+              <td class="text-nowrap">{{ order.created_at|date:"j M y H:i" }}</td>
+              <td class="small">{{ order.get_payment_method_display }}</td>
+              <td class="text-end">{{ order.total|baht:2 }}</td>
+              <td class="text-end">{{ order.total_pv|floatformat:0 }}</td>
+              <td>{% include "orders/partials/status_badge.html" %}{% if order.tracking_number %}<div class="small text-ink-3">{{ order.tracking_number }}</div>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="text-center text-ink-3 py-5">ไม่พบคำสั่งซื้อ</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</form>
+{% include "partials/pagination.html" %}

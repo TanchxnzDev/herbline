@@ -1,0 +1,143 @@
+// ---------------------------------------------------------------------------
+// คอมโพเนนต์ที่ใช้ทั้งหน้าร้านและหลังบ้าน
+// ---------------------------------------------------------------------------
+
+// ปุ่มรองแบบเส้นขอบเทา (เหมือน "View inspiring profiles")
+.btn-outline-ink {
+  --bs-btn-color: #{$hb-ink-strong};
+  --bs-btn-border-color: #{$hb-line-strong};
+  --bs-btn-hover-color: #{$hb-ink-strong};
+  --bs-btn-hover-bg: #{$hb-surface};
+  --bs-btn-hover-border-color: #{$hb-line-strong};
+  --bs-btn-active-color: #{$hb-ink-strong};
+  --bs-btn-active-bg: #{$hb-line};
+  --bs-btn-active-border-color: #{$hb-line-strong};
+}
+
+// ปุ่มไอคอนกลม
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+// การ์ดเรียบ: ไม่มีเงา ใช้เส้นขอบ
+.card { overflow: hidden; }
+.card-hover {
+  transition: border-color .15s ease;
+  &:hover { border-color: $hb-line-strong; }
+}
+
+// กล่องตัวเลขสรุปแบบแบ่งช่อง (เช่น ยอดขาย / คำสั่งซื้อ / PV)
+.stat-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  border: 1px solid $hb-line;
+  border-radius: $border-radius-lg;
+  background: $white;
+
+  .stat {
+    padding: 1rem 1.25rem;
+    border-left: 1px solid $hb-line;
+    &:first-child { border-left: 0; }
+  }
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: $hb-ink-strong;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .stat-label {
+    font-size: $small-font-size;
+    color: $hb-ink-3;
+  }
+}
+
+// ป้ายสถานะสีอ่อน (ไม่ใช้ gradient)
+@each $name, $color in ("success": $success, "warning": $warning, "danger": $danger, "info": $info, "secondary": $hb-ink-2) {
+  .badge-soft-#{$name} {
+    color: shade-color($color, 15%);
+    background-color: tint-color($color, 88%);
+  }
+}
+
+// ชิป/ตัวกรองทรงแคปซูล
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .375rem .875rem;
+  font-size: $small-font-size;
+  color: $hb-ink-2;
+  background: $white;
+  border: 1px solid $hb-line-strong;
+  border-radius: $border-radius-pill;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover { color: $hb-ink-strong; border-color: $hb-ink-3; text-decoration: none; }
+  &.active {
+    color: $white;
+    background: $hb-ink-strong;
+    border-color: $hb-ink-strong;
+  }
+}
+
+// หัวข้อ section
+.section-eyebrow {
+  font-size: $small-font-size;
+  font-weight: 500;
+  color: $hb-green;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.section-title {
+  font-size: clamp(1.75rem, #{"1.2rem + 2vw"}, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: $hb-ink-strong;
+}
+.section-lead {
+  color: $hb-ink-2;
+  max-width: 40rem;
+}
+
+// แท็บแบบเส้นใต้ (ปรับจาก .nav-underline ของ Bootstrap)
+.nav-underline {
+  --bs-nav-link-color: #{$hb-ink-3};
+  --bs-nav-link-hover-color: #{$hb-ink-strong};
+  gap: 1.5rem;
+  border-bottom: 1px solid $hb-line;
+  .nav-link { padding-bottom: .625rem; }
+}
+
+// ตาราง
+.table > thead th {
+  font-size: $small-font-size;
+  color: $hb-ink-3;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom-color: $hb-line;
+}
+.table-card {
+  border: 1px solid $hb-line;
+  border-radius: $border-radius-lg;
+  overflow: hidden;
+  background: $white;
+  .table { margin-bottom: 0; }
+  .table > :not(caption) > * > * { padding-left: 1.25rem; padding-right: 1.25rem; }
+}
+
+// สถานะว่าง
+.empty-state {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: $hb-ink-3;
+  border: 1px dashed $hb-line-strong;
+  border-radius: $border-radius-lg;
+}

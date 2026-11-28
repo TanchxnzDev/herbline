@@ -1,0 +1,6 @@
+<option value="">- เลือก{% if level == "districts" %}อำเภอ/เขต{% else %}ตำบล/แขวง{% endif %} -</option>
+{% for o in options %}<option value="{{ o.id }}"{% if o.postcode %} data-postcode="{{ o.postcode }}"{% endif %}>{{ o.name_th }}</option>{% endfor %}
+{% if level == "districts" %}
+  {# เปลี่ยนจังหวัด -> ล้างตำบลเดิม #}
+  <select class="form-select" id="subdistrict-select" name="subdistrict_id" hx-swap-oob="true"><option value="">- เลือกอำเภอก่อน -</option></select>
+{% endif %}

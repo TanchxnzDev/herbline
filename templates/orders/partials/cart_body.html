@@ -1,0 +1,65 @@
+{% load ui %}
+{% if summary.is_empty %}
+  <div class="empty-state">
+    <p class="mb-3">ยังไม่มีสินค้าในตะกร้า</p>
+    <a class="btn btn-primary" href="{% url 'catalog:list' %}">เลือกซื้อสินค้า</a>
+  </div>
+  <span class="cart-count" id="cart-count" hx-swap-oob="true">0</span>
+{% else %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="table-card">
+        <ul class="list-group list-group-flush">
+          {% for line in summary.lines %}
+            <li class="list-group-item d-flex gap-3 align-items-center py-3 px-3 px-sm-4">
+              <a href="{{ line.product.get_absolute_url }}" class="flex-shrink-0">
+                <div class="thumb" style="width:72px;height:72px">
+                  {% if line.product.image %}<img src="{{ line.product.image.url }}" alt="" width="64" height="64">{% endif %}
+                </div>
+              </a>
+              <div class="flex-grow-1 min-w-0">
+                <a class="d-block fw-medium text-body text-truncate" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
+                <div class="small text-ink-3 tabular">{{ line.unit_price|baht:2 }} / ชิ้น</div>
+                {% if not line.in_stock %}<div class="small text-danger">สินค้าคงเหลือ {{ line.product.stock }} ชิ้น</div>{% endif %}
+              </div>
+              {# เปลี่ยนจำนวน: ส่งทันทีเมื่อเปลี่ยนค่า แล้ว HTMX แทนที่ทั้งตะกร้า #}
+              <form method="post" action="{% url 'orders:cart_update' line.item_id %}"
+                    hx-post="{% url 'orders:cart_update' line.item_id %}" hx-target="#cart-body" hx-trigger="change"
+                    class="d-flex align-items-center gap-2">
+                {% csrf_token %}
+                <label class="visually-hidden" for="qty-{{ line.item_id }}">จำนวน</label>
+                <input class="form-control form-control-sm text-center" style="width:4.5rem" type="number" min="0" max="99"
+                       id="qty-{{ line.item_id }}" name="quantity" value="{{ line.quantity }}">
+                <noscript><button class="btn btn-sm btn-outline-ink">อัปเดต</button></noscript>
+              </form>
+              <div class="text-end fw-semibold tabular d-none d-sm-block" style="min-width:6rem">{{ line.line_total|baht:2 }}</div>
+              <form method="post" action="{% url 'orders:cart_update' line.item_id %}"
+                    hx-post="{% url 'orders:cart_update' line.item_id %}" hx-target="#cart-body">
+                {% csrf_token %}<input type="hidden" name="quantity" value="0">
+                <button class="btn btn-icon btn-link text-ink-3" type="submit" aria-label="ลบ {{ line.product.name }}">{% icon "x" %}</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card"><div class="card-body p-4">
+        <h2 class="h5 mb-3">สรุปคำสั่งซื้อ</h2>
+        <dl class="row mb-0 tabular">
+          <dt class="col-7 fw-normal text-body-secondary">ราคาสินค้า ({{ summary.count }} ชิ้น)</dt><dd class="col-5 text-end">{{ summary.subtotal|baht:2 }}</dd>
+          <dt class="col-7 fw-normal text-body-secondary">ค่าจัดส่ง</dt><dd class="col-5 text-end">{% if summary.shipping_fee %}{{ summary.shipping_fee|baht:2 }}{% else %}ฟรี{% endif %}</dd>
+          <dt class="col-7 border-top pt-2">ยอดรวม</dt><dd class="col-5 text-end border-top pt-2 fs-5 fw-semibold">{{ summary.total|baht:2 }}</dd>
+        </dl>
+        {% if summary.has_stock_problem %}
+          <div class="alert alert-warning small mt-3 mb-0">มีสินค้าบางรายการเกินจำนวนคงเหลือ กรุณาปรับจำนวน</div>
+        {% else %}
+          <a class="btn btn-primary w-100 mt-3" href="{% url 'orders:checkout' %}">ดำเนินการสั่งซื้อ</a>
+        {% endif %}
+        <a class="btn btn-link w-100 mt-1" href="{% url 'catalog:list' %}">เลือกซื้อสินค้าต่อ</a>
+      </div></div>
+    </div>
+  </div>
+  <span class="cart-count" id="cart-count" hx-swap-oob="true">{{ summary.count }}</span>
+{% endif %}

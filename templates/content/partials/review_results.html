@@ -1,0 +1,20 @@
+{% if page_obj.object_list %}
+  <div class="row g-3">
+    {% for case in page_obj.object_list %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <figure class="card h-100 mb-0">
+          <a href="{{ case.image.url }}" target="_blank" rel="noopener" class="ratio ratio-1x1 bg-body-tertiary d-block">
+            <img src="{{ case.image.url }}" alt="{{ case.title|default:case.tag.name }}" loading="lazy" style="object-fit:cover">
+          </a>
+          <figcaption class="card-body py-2 small">
+            <span class="badge badge-soft-secondary">{{ case.tag.name }}</span>
+            {% if case.title %}<div class="mt-1">{{ case.title }}</div>{% endif %}
+          </figcaption>
+        </figure>
+      </div>
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+{% else %}
+  <div class="empty-state">ยังไม่มีเคสรีวิวในกลุ่มนี้</div>
+{% endif %}

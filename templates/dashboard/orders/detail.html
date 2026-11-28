@@ -1,0 +1,114 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui %}
+{% block title %}{{ order.number }} | หลังบ้าน{% endblock %}
+{% block page_title %}<a class="text-ink-3 text-decoration-none" href="{% url 'dashboard:orders' %}">คำสั่งซื้อ</a> / {{ order.number }}{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-outline-ink btn-sm" href="{% url 'dashboard:order_print' order.id %}" target="_blank">พิมพ์ใบปะหน้า</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-8 d-grid gap-4 align-content-start">
+    <div class="card"><div class="card-body p-4">
+      <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <div>
+          <div class="small text-ink-3">สั่งเมื่อ {{ order.created_at|date:"j M Y H:i" }}{% if order.paid_at %} · ชำระเมื่อ {{ order.paid_at|date:"j M Y H:i" }}{% endif %}</div>
+          <div class="small text-ink-3">ชำระด้วย {{ order.get_payment_method_display }}</div>
+        </div>
+        {% include "orders/partials/status_badge.html" %}
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>สินค้า</th><th class="text-end">ราคา</th><th class="text-end">จำนวน</th><th class="text-end">PV</th><th class="text-end">รวม</th></tr></thead>
+          <tbody class="tabular">
+            {% for item in order.items.all %}
+              <tr>
+                <td>{% if item.product %}<a href="{% url 'dashboard:product_edit' item.product.id %}">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %}
+                  {% if item.sku %}<div class="small text-ink-3">{{ item.sku }}</div>{% endif %}</td>
+                <td class="text-end">{{ item.unit_price|baht:2 }}</td>
+                <td class="text-end">{{ item.quantity }}</td>
+                <td class="text-end">{{ item.unit_pv|floatformat:0 }}</td>
+                <td class="text-end">{{ item.line_total|baht:2 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="tabular">
+            <tr><td colspan="4" class="text-end text-body-secondary border-0">ราคาสินค้า</td><td class="text-end border-0">{{ order.subtotal|baht:2 }}</td></tr>
+            <tr><td colspan="4" class="text-end text-body-secondary border-0">ค่าจัดส่ง</td><td class="text-end border-0">{{ order.shipping_fee|baht:2 }}</td></tr>
+            <tr><td colspan="4" class="text-end fw-semibold border-0">ยอดรวม ({{ order.total_pv|floatformat:0 }} PV)</td><td class="text-end fw-semibold fs-5 border-0">{{ order.total|baht:2 }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div></div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="card h-100"><div class="card-body p-4 small">
+          <h2 class="h6">ผู้รับ</h2>
+          <p class="mb-1 fw-medium">{{ order.full_name }}</p>
+          <p class="mb-1"><a href="tel:{{ order.phone }}">{{ order.phone }}</a> · {{ order.email }}</p>
+          <p class="mb-0 text-body-secondary">{{ order.full_address }}</p>
+          {% if order.note %}<p class="mt-2 mb-0">หมายเหตุลูกค้า: {{ order.note }}</p>{% endif %}
+        </div></div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100"><div class="card-body p-4 small">
+          <h2 class="h6">สมาชิก / ผู้แนะนำ</h2>
+          {% if member %}
+            <p class="mb-1">สมาชิก <a href="{% url 'dashboard:member_detail' member.id %}">{{ member.code }}</a></p>
+          {% else %}
+            <p class="mb-1 text-ink-3">ลูกค้าทั่วไป</p>
+          {% endif %}
+          <p class="mb-0">ผู้แนะนำ: {{ order.referrer_code|default:"-" }}</p>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="card"><div class="card-body p-4">
+      <h2 class="h6 mb-3">การชำระเงิน</h2>
+      {% for p in order.payments.all %}
+        <div class="d-flex flex-wrap justify-content-between gap-2 small {% if not forloop.last %}border-bottom pb-2 mb-2{% endif %}">
+          <span>{{ p.created_at|date:"j M H:i" }} · {{ p.gateway }} · {{ p.get_method_display }}</span>
+          <span class="tabular">{{ p.amount|baht:2 }}</span>
+          <span class="badge {% if p.status == 'successful' %}badge-soft-success{% elif p.status == 'failed' or p.status == 'expired' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">{{ p.get_status_display }}</span>
+          {% if p.charge_id %}<span class="text-ink-3 w-100">{{ p.charge_id }}{% if p.failure_message %} · {{ p.failure_message }}{% endif %}</span>{% endif %}
+        </div>
+      {% empty %}
+        <p class="small text-ink-3 mb-0">ยังไม่มีรายการชำระเงิน</p>
+      {% endfor %}
+    </div></div>
+  </div>
+
+  <div class="col-xl-4 d-grid gap-4 align-content-start">
+    {% if perms.orders.change_order %}
+      {% if order.status == "paid" or order.status == "preparing" or order.status == "shipped" %}
+        <div class="card"><div class="card-body p-4">
+          <h2 class="h6 mb-3">จัดส่ง</h2>
+          <form method="post" action="{% url 'dashboard:order_tracking' order.id %}" class="d-grid gap-3">
+            {% csrf_token %}
+            <div><label class="form-label" for="{{ tracking_form.carrier.auto_id }}">ขนส่ง</label>{{ tracking_form.carrier }}</div>
+            <div><label class="form-label" for="{{ tracking_form.tracking_number.auto_id }}">เลขพัสดุ</label>{{ tracking_form.tracking_number }}</div>
+            <div class="form-check">{{ tracking_form.notify }}<label class="form-check-label small" for="{{ tracking_form.notify.auto_id }}">ส่งอีเมลแจ้งลูกค้า</label></div>
+            <button class="btn btn-primary" type="submit">บันทึกและเปลี่ยนเป็นจัดส่งแล้ว</button>
+          </form>
+        </div></div>
+      {% endif %}
+      {% if next_statuses %}
+        <div class="card"><div class="card-body p-4">
+          <h2 class="h6 mb-3">เปลี่ยนสถานะ</h2>
+          <form method="post" action="{% url 'dashboard:order_status' order.id %}" class="d-grid gap-3">
+            {% csrf_token %}
+            <select class="form-select" name="status" aria-label="สถานะใหม่">
+              {% for value, label in next_statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+            <input class="form-control" name="note" placeholder="หมายเหตุภายใน (ไม่บังคับ)" aria-label="หมายเหตุ">
+            <button class="btn btn-outline-ink" type="submit" data-confirm="ยืนยันการเปลี่ยนสถานะ?">เปลี่ยนสถานะ</button>
+            {% if order.status == "pending_payment" %}<p class="small text-ink-3 mb-0">"ชำระเงินแล้ว" ใช้เมื่อลูกค้าโอนเงินนอกระบบ ระบบจะส่งอีเมลยืนยันให้ลูกค้า</p>{% endif %}
+          </form>
+        </div></div>
+      {% endif %}
+    {% endif %}
+    {% include "dashboard/partials/history.html" %}
+  </div>
+</div>
+{% endblock %}

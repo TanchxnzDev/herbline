@@ -1,0 +1,22 @@
+{% load ui %}{# ประวัติการแก้ไขจาก AuditLog #}
+<div class="card"><div class="card-body p-4">
+  <h2 class="h6 mb-3">ประวัติการแก้ไข</h2>
+  {% if history %}
+    <ul class="list-unstyled small d-grid gap-3 mb-0">
+      {% for h in history %}
+        <li>
+          <div class="d-flex justify-content-between gap-2">
+            <span class="fw-medium">{{ h.action }}</span>
+            <span class="text-ink-3 text-nowrap">{{ h.created_at|date:"j M y H:i" }}</span>
+          </div>
+          <div class="text-ink-3">โดย {{ h.user.first_name|default:h.user.username|default:"ระบบ" }}</div>
+          {% if h.changes %}
+            <div class="text-body-secondary text-break">{% for k, v in h.changes.items %}{{ k }}: {{ v|change_display }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="small text-ink-3 mb-0">ยังไม่มีประวัติ</p>
+  {% endif %}
+</div></div>

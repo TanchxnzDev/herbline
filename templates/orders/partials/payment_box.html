@@ -1,0 +1,44 @@
+{% load ui %}
+{# กล่องชำระเงิน: ถ้ายังรอ QR / รอจ่าย จะถามสถานะใหม่ทุก 3 วินาที #}
+<div class="card" {% if order.is_payable and payment and payment.status in "pending awaiting" %}
+     hx-get="{% url 'orders:payment_status' order.public_id %}" hx-trigger="every 3s" hx-target="#payment-box" hx-swap="innerHTML"{% endif %}>
+  <div class="card-body p-4 text-center">
+    <h2 class="h5 mb-1">ชำระเงิน {{ order.total|baht:2 }}</h2>
+
+    {% if not payment or payment.status == "pending" %}
+      <p class="small text-body-secondary mb-4">กำลังสร้าง QR สำหรับชำระเงิน...</p>
+      <div class="spinner-border text-primary" role="status"><span class="visually-hidden">กำลังโหลด</span></div>
+
+    {% elif payment.status == "awaiting" %}
+      {% if payment.authorize_uri %}
+        <p class="small text-body-secondary">กรุณายืนยันการชำระเงินกับธนาคารของคุณ</p>
+        <a class="btn btn-primary" href="{{ payment.authorize_uri }}">ไปหน้ายืนยันของธนาคาร</a>
+      {% else %}
+        <p class="small text-body-secondary mb-3">สแกน QR ด้วยแอปธนาคาร ระบบจะยืนยันให้อัตโนมัติ</p>
+        {% if payment.qr_image %}
+          <img class="border rounded-3 p-2 bg-white" src="{{ payment.qr_image.url }}" alt="QR PromptPay สำหรับชำระ {{ order.total|baht:2 }}" width="240" height="240">
+          <div class="mt-2"><a class="small" href="{{ payment.qr_image.url }}" download>บันทึกรูป QR</a></div>
+        {% endif %}
+        {% if payment.expires_at %}<p class="small text-ink-3 mt-3 mb-0">QR หมดอายุ {{ payment.expires_at|date:"H:i" }} น.</p>{% endif %}
+        <div class="small text-ink-3 mt-2 d-inline-flex align-items-center gap-2">
+          <span class="spinner-grow spinner-grow-sm text-primary" aria-hidden="true"></span> รอการชำระเงิน
+        </div>
+      {% endif %}
+      {% if is_mock %}
+        <form class="mt-4 pt-3 border-top" method="post" action="{% url 'orders:simulate_payment' order.public_id %}">
+          {% csrf_token %}
+          <div class="small text-ink-3 mb-2">โหมดทดสอบ (ไม่มีเงินจริง)</div>
+          <button class="btn btn-outline-ink btn-sm" type="submit">จำลองการชำระเงินสำเร็จ</button>
+        </form>
+      {% endif %}
+
+    {% else %}
+      <p class="small text-danger mb-3">
+        {% if payment.status == "expired" %}QR หมดอายุแล้ว{% else %}การชำระเงินไม่สำเร็จ{% if payment.failure_message %}: {{ payment.failure_message }}{% endif %}{% endif %}
+      </p>
+      <form method="post" action="{% url 'orders:pay' order.public_id %}">
+        {% csrf_token %}<button class="btn btn-primary" type="submit">สร้าง QR ใหม่</button>
+      </form>
+    {% endif %}
+  </div>
+</div>

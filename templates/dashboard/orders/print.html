@@ -1,0 +1,60 @@
+{% load static ui %}<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <title>พิมพ์ใบปะหน้า</title>
+  <link rel="stylesheet" href="{% static 'css/herbline.css' %}">
+  <style>
+    /* หน้ากระดาษ A4: 1 คำสั่งซื้อต่อหน้า */
+    @page { size: A4; margin: 12mm; }
+    body { background: #fff; }
+    .sheet { page-break-after: always; padding: 8mm 0; }
+    .sheet:last-child { page-break-after: auto; }
+    .label-box { border: 2px solid #131922; border-radius: 8px; padding: 6mm; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="no-print container py-3 d-flex gap-2">
+    <button class="btn btn-primary" onclick="window.print()">พิมพ์ ({{ orders|length }} รายการ)</button>
+    <button class="btn btn-outline-ink" onclick="history.back()">กลับ</button>
+  </div>
+  {% for order in orders %}
+    <div class="sheet container">
+      <div class="row g-4">
+        <div class="col-6">
+          <div class="label-box">
+            <div class="small text-ink-3">ผู้ส่ง</div>
+            <div class="fw-semibold">{{ SITE_NAME }}</div>
+            <div class="small">{{ SITE_CONTACT.address }}<br>โทร {{ SITE_CONTACT.phones.0 }}</div>
+          </div>
+        </div>
+        <div class="col-6 text-end">
+          <div class="fs-3 fw-semibold tabular">{{ order.number }}</div>
+          <div class="small">{{ order.created_at|date:"j M Y" }} · {{ order.get_payment_method_display }} · {{ order.get_status_display }}</div>
+        </div>
+        <div class="col-12">
+          <div class="label-box" style="font-size:1.25rem">
+            <div class="small text-ink-3">ผู้รับ</div>
+            <div class="fw-semibold fs-4">{{ order.full_name }}</div>
+            <div>{{ order.full_address }}</div>
+            <div class="fw-semibold">โทร {{ order.phone }}</div>
+          </div>
+        </div>
+        <div class="col-12">
+          <table class="table table-sm">
+            <thead><tr><th>สินค้า</th><th class="text-end">จำนวน</th><th class="text-end">รวม</th></tr></thead>
+            <tbody class="tabular">
+              {% for item in order.items.all %}
+                <tr><td>{{ item.product_name }}{% if item.sku %} ({{ item.sku }}){% endif %}</td><td class="text-end">{{ item.quantity }}</td><td class="text-end">{{ item.line_total|baht:2 }}</td></tr>
+              {% endfor %}
+            </tbody>
+            <tfoot><tr><td colspan="2" class="text-end fw-semibold">ยอดรวม</td><td class="text-end fw-semibold">{{ order.total|baht:2 }}</td></tr></tfoot>
+          </table>
+          {% if order.note %}<p class="small">หมายเหตุ: {{ order.note }}</p>{% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</body>
+</html>

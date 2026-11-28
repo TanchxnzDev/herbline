@@ -1,0 +1,14 @@
+{# ฟิลด์ของ Django form (widget มี class Bootstrap แล้วจาก BootstrapMixin) #}
+<div class="{{ col|default:'col-12' }}">
+  {% if field.field.widget.input_type == "checkbox" %}
+    <div class="form-check mt-md-4">
+      {{ field }}
+      <label class="form-check-label" for="{{ field.auto_id }}">{{ field.label }}</label>
+    </div>
+  {% else %}
+    <label class="form-label" for="{{ field.auto_id }}">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.errors %}<div class="small text-danger mt-1">{{ field.errors|join:" " }}</div>
+  {% elif field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+</div>

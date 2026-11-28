@@ -1,0 +1,15 @@
+{% load ui %}
+{# ตอบกลับ HTMX ตอนหยิบใส่ตะกร้า: อัปเดตตัวเลขบน header + แสดง toast #}
+{% if cart_count is not None and not error %}
+  <span class="cart-count" id="cart-count" hx-swap-oob="true">{{ cart_count }}</span>
+{% endif %}
+<div hx-swap-oob="beforeend:#toast-area">
+  <div class="toast align-items-center border-0 {% if error %}text-bg-danger{% else %}text-bg-dark{% endif %}" role="status">
+    <div class="d-flex">
+      <div class="toast-body d-flex align-items-center gap-2">
+        {% if error %}{{ error }}{% else %}{% icon "check" %} เพิ่มสินค้าลงตะกร้าแล้ว <a class="text-white fw-semibold ms-2" href="{% url 'orders:cart' %}">ดูตะกร้า</a>{% endif %}
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="ปิด"></button>
+    </div>
+  </div>
+</div>

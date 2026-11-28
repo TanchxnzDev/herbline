@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+media/
+staticfiles/
+.coverage
+htmlcov/
+.idea/
+.vscode/
+# ซอร์สเต็มของ Bootstrap ที่ได้มา (ใช้แค่ส่วนที่คัดลอกไว้ใน static/vendor/bootstrap)
+bootstrap-5.3.9/
+bootstrap-5.3.9-dist/
+.claude/settings.local.json

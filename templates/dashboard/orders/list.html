@@ -1,0 +1,30 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui %}
+{% block title %}คำสั่งซื้อ | หลังบ้าน{% endblock %}
+{% block page_title %}คำสั่งซื้อ{% endblock %}
+{% block page_actions %}
+  {% if perms.dashboard.export_data %}
+    <a class="btn btn-outline-ink btn-sm d-none d-md-inline-flex align-items-center gap-1" href="{% url 'dashboard:export' 'orders' %}?{{ request.GET.urlencode }}">{% icon "download" "icon-sm" %} Excel</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+{# แถบสถานะ: กดเพื่อกรอง #}
+<div class="d-flex gap-2 overflow-auto pb-2 mb-3">
+  <a class="chip {% if not status %}active{% endif %}" href="?">ทั้งหมด</a>
+  {% for value, label in statuses %}
+    <a class="chip {% if status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}
+      <span class="{% if status == value %}text-white-50{% else %}text-ink-3{% endif %}">{{ counts|get_item:value|default:0 }}</span></a>
+  {% endfor %}
+</div>
+
+<form class="row g-2 mb-3" method="get" hx-get="{% url 'dashboard:orders' %}" hx-target="#orders-table" hx-push-url="true"
+      hx-trigger="keyup changed delay:400ms from:#q, change, submit">
+  <input type="hidden" name="status" value="{{ status }}">
+  <div class="col-md-6"><input class="form-control" id="q" type="search" name="q" value="{{ q }}" placeholder="ค้นหา เลขที่ / ชื่อ / เบอร์ / อีเมล / เลขพัสดุ" aria-label="ค้นหา"></div>
+  <div class="col-6 col-md-3"><input class="form-control" type="date" name="from" value="{{ request.GET.from }}" aria-label="ตั้งแต่วันที่"></div>
+  <div class="col-6 col-md-3"><input class="form-control" type="date" name="to" value="{{ request.GET.to }}" aria-label="ถึงวันที่"></div>
+</form>
+
+<div id="orders-table">{% include "dashboard/orders/_table.html" %}</div>
+{% endblock %}

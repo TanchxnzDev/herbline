@@ -1,0 +1,7 @@
+{% extends "orders/emails/_layout.html" %}
+{% block content %}
+<p>เรียน คุณ{{ order.full_name }}</p>
+<p>คำสั่งซื้อ <strong>{{ order.number }}</strong> จัดส่งแล้ว</p>
+<p style="font-size:16px">ขนส่ง: {{ order.carrier }}<br>เลขพัสดุ: <strong>{{ order.tracking_number }}</strong></p>
+<p style="margin:24px 0"><a href="{{ site_url }}{{ order.get_absolute_url }}" style="background:#4B7130;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none">ดูคำสั่งซื้อ</a></p>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}เข้าสู่ระบบหลังบ้าน | {{ SITE_NAME }}{% endblock %}
+{% block body_class %}dash-body{% endblock %}
+
+{% block body %}
+<main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+  <div class="card w-100" style="max-width:400px">
+    <div class="card-body p-4 p-sm-5">
+      <div class="text-center mb-4">{% include "partials/logo.html" %}</div>
+      <h1 class="h4 text-center mb-1">เข้าสู่ระบบหลังบ้าน</h1>
+      <p class="text-center text-body-secondary small mb-4">สำหรับพนักงาน {{ SITE_NAME }}</p>
+
+      {% if form.errors %}
+        <div class="alert alert-danger small" role="alert">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label class="form-label" for="id_username">ชื่อผู้ใช้</label>
+          <input class="form-control" id="id_username" name="username" autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}">
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="id_password">รหัสผ่าน</label>
+          <input class="form-control" id="id_password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">เข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

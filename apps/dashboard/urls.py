@@ -1,0 +1,37 @@
+from django.urls import path
+
+from .views import content, members, orders, products, reports, users
+
+app_name = "dashboard"
+
+urlpatterns = [
+    path("orders/", orders.order_list, name="orders"),
+    path("orders/bulk/", orders.order_bulk, name="order_bulk"),
+    path("orders/<int:pk>/", orders.order_detail, name="order_detail"),
+    path("orders/<int:pk>/status/", orders.order_status, name="order_status"),
+    path("orders/<int:pk>/tracking/", orders.order_tracking, name="order_tracking"),
+    path("orders/<int:pk>/print/", orders.order_print_one, name="order_print"),
+
+    path("products/", products.product_list, name="products"),
+    path("products/new/", products.product_edit, name="product_new"),
+    path("products/bulk/", products.product_bulk, name="product_bulk"),
+    path("products/quick-save/", products.product_quick_save, name="product_quick_save"),
+    path("products/<int:pk>/", products.product_edit, name="product_edit"),
+    path("products/images/<int:image_id>/delete/", products.product_image_delete, name="product_image_delete"),
+
+    path("members/", members.member_list, name="members"),
+    path("members/<int:pk>/", members.member_detail, name="member_detail"),
+    path("members/<int:pk>/status/", members.member_status, name="member_status"),
+
+    path("content/<str:kind>/", content.content_list, name="content"),
+    path("content/<str:kind>/new/", content.content_edit, name="content_new"),
+    path("content/<str:kind>/<int:pk>/", content.content_edit, name="content_edit"),
+    path("content/<str:kind>/<int:pk>/delete/", content.content_delete, name="content_delete"),
+
+    path("reports/", reports.report, name="reports"),
+    path("reports/export/<str:what>/", reports.export, name="export"),
+
+    path("users/", users.user_list, name="users"),
+    path("users/new/", users.user_edit, name="user_new"),
+    path("users/<int:pk>/", users.user_edit, name="user_edit"),
+]

@@ -1,0 +1,7 @@
+เรียน คุณ{{ order.full_name }}
+
+คำสั่งซื้อ {{ order.number }} จัดส่งแล้ว
+ขนส่ง: {{ order.carrier }}
+เลขพัสดุ: {{ order.tracking_number }}
+
+ดูคำสั่งซื้อ: {{ site_url }}{{ order.get_absolute_url }}

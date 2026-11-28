@@ -1,0 +1,108 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}สั่งซื้อสินค้า | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <h1 class="section-title mb-4">สั่งซื้อสินค้า</h1>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card mb-4"><div class="card-body p-4">
+          <h2 class="h5 mb-3">ที่อยู่จัดส่ง</h2>
+          <div class="row g-3">
+            {% include "orders/partials/field.html" with field=form.full_name col="col-12" autocomplete="name" %}
+            {% include "orders/partials/field.html" with field=form.phone col="col-md-6" autocomplete="tel" inputmode="tel" %}
+            {% include "orders/partials/field.html" with field=form.email col="col-md-6" autocomplete="email" type="email" %}
+            {% include "orders/partials/field.html" with field=form.address_line col="col-12" autocomplete="street-address" %}
+
+            {% if has_address_data %}
+              {# เลือกจังหวัด -> โหลดอำเภอ -> โหลดตำบล (HTMX) แล้วเติมรหัสไปรษณีย์ให้อัตโนมัติ #}
+              <div class="col-md-6">
+                <label class="form-label" for="province-select">จังหวัด</label>
+                <select class="form-select" id="province-select" name="province_id"
+                        hx-get="{% url 'orders:address_options' 'districts' %}" hx-target="#district-select" hx-trigger="change">
+                  <option value="">- เลือกจังหวัด -</option>
+                  {% for p in provinces %}<option value="{{ p.id }}"{% if p.id == address.province_id %} selected{% endif %}>{{ p.name_th }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="district-select">อำเภอ/เขต</label>
+                <select class="form-select" id="district-select" name="district_id"
+                        hx-get="{% url 'orders:address_options' 'subdistricts' %}" hx-target="#subdistrict-select" hx-trigger="change">
+                  <option value="">{% if address %}- เลือกอำเภอ/เขต -{% else %}- เลือกจังหวัดก่อน -{% endif %}</option>
+                  {% for d in address.districts %}<option value="{{ d.id }}"{% if d.id == address.district_id %} selected{% endif %}>{{ d.name_th }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="subdistrict-select">ตำบล/แขวง</label>
+                <select class="form-select {% if form.errors.subdistrict or form.non_field_errors %}is-invalid{% endif %}" id="subdistrict-select" name="subdistrict_id">
+                  <option value="">{% if address %}- เลือกตำบล/แขวง -{% else %}- เลือกอำเภอก่อน -{% endif %}</option>
+                  {% for s in address.subdistricts %}<option value="{{ s.id }}" data-postcode="{{ s.postcode }}"{% if s.id == address.subdistrict_id %} selected{% endif %}>{{ s.name_th }}</option>{% endfor %}
+                </select>
+              </div>
+            {% else %}
+              {% include "orders/partials/field.html" with field=form.province col="col-md-6" autocomplete="address-level1" %}
+              {% include "orders/partials/field.html" with field=form.district col="col-md-6" autocomplete="address-level2" %}
+              {% include "orders/partials/field.html" with field=form.subdistrict col="col-md-6" autocomplete="address-level3" %}
+            {% endif %}
+            {% include "orders/partials/field.html" with field=form.postcode col="col-md-6" autocomplete="postal-code" inputmode="numeric" id="postcode-input" %}
+            {% include "orders/partials/field.html" with field=form.note col="col-12" %}
+          </div>
+        </div></div>
+
+        <div class="card"><div class="card-body p-4">
+          <h2 class="h5 mb-3">วิธีชำระเงิน</h2>
+          <div class="d-grid gap-2">
+            {% for choice in form.payment_method %}
+              <label class="d-flex align-items-center gap-3 border rounded-3 p-3" for="{{ choice.id_for_label }}">
+                {{ choice.tag }}
+                <span>
+                  <span class="d-block fw-medium">{{ choice.choice_label }}</span>
+                  <span class="small text-body-secondary">{% if choice.data.value == "promptpay" %}สแกนจ่ายผ่านแอปธนาคารได้ทุกธนาคาร{% else %}Visa / Mastercard / JCB{% endif %}</span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </div></div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card position-sticky" style="top:96px"><div class="card-body p-4">
+          <h2 class="h5 mb-3">สรุปคำสั่งซื้อ</h2>
+          <ul class="list-unstyled small d-grid gap-2 mb-3">
+            {% for line in summary.lines %}
+              <li class="d-flex justify-content-between gap-3">
+                <span class="text-truncate">{{ line.product.name }} <span class="text-ink-3">x {{ line.quantity }}</span></span>
+                <span class="tabular text-nowrap">{{ line.line_total|baht:2 }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          <dl class="row mb-0 tabular border-top pt-3">
+            <dt class="col-7 fw-normal text-body-secondary">ราคาสินค้า</dt><dd class="col-5 text-end">{{ summary.subtotal|baht:2 }}</dd>
+            <dt class="col-7 fw-normal text-body-secondary">ค่าจัดส่ง</dt><dd class="col-5 text-end">{% if summary.shipping_fee %}{{ summary.shipping_fee|baht:2 }}{% else %}ฟรี{% endif %}</dd>
+            <dt class="col-7">ยอดรวม</dt><dd class="col-5 text-end fs-5 fw-semibold">{{ summary.total|baht:2 }}</dd>
+          </dl>
+          <button class="btn btn-primary btn-lg w-100 mt-3" type="submit">ยืนยันการสั่งซื้อ</button>
+          <a class="btn btn-link w-100 mt-1" href="{% url 'orders:cart' %}">กลับไปแก้ไขตะกร้า</a>
+        </div></div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // เลือกตำบลแล้วเติมรหัสไปรษณีย์ให้อัตโนมัติ
+  document.addEventListener("change", function (e) {
+    if (e.target.id !== "subdistrict-select") return;
+    var opt = e.target.selectedOptions[0];
+    var pc = document.getElementById("postcode-input");
+    if (opt && pc && opt.dataset.postcode) pc.value = opt.dataset.postcode;
+  });
+</script>
+{% endblock %}

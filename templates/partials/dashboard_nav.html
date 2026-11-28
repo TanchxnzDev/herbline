@@ -1,0 +1,41 @@
+{% load ui %}
+{% with current=request.resolver_match.view_name kind=request.resolver_match.kwargs.kind %}
+<a class="dash-brand" href="{% url 'core:dashboard' %}">{% include "partials/logo.html" %}</a>
+<nav class="d-grid gap-1">
+  <a class="dash-nav-link {% if current == 'core:dashboard' %}active{% endif %}" href="{% url 'core:dashboard' %}">{% icon "grid" %} ภาพรวม</a>
+
+  {% if perms.orders.view_order or perms.catalog.view_product or perms.dashboard.view_reports %}<div class="dash-nav-label">การขาย</div>{% endif %}
+  {% if perms.orders.view_order %}
+    <a class="dash-nav-link {% if current|slice:':16' == 'dashboard:order' %}active{% endif %}" href="{% url 'dashboard:orders' %}">{% icon "receipt" %} คำสั่งซื้อ</a>
+  {% endif %}
+  {% if perms.catalog.view_product %}
+    <a class="dash-nav-link {% if current|slice:':18' == 'dashboard:product' %}active{% endif %}" href="{% url 'dashboard:products' %}">{% icon "box" %} สินค้า</a>
+  {% endif %}
+  {% if perms.dashboard.view_reports %}
+    <a class="dash-nav-link {% if current == 'dashboard:reports' %}active{% endif %}" href="{% url 'dashboard:reports' %}">{% icon "chart" %} รายงาน</a>
+  {% endif %}
+
+  {% if perms.members.view_member %}
+    <div class="dash-nav-label">สมาชิก</div>
+    <a class="dash-nav-link {% if current|slice:':17' == 'dashboard:member' %}active{% endif %}" href="{% url 'dashboard:members' %}">{% icon "users" %} สมาชิก</a>
+    <a class="dash-nav-link" href="#" aria-disabled="true" title="เฟส 5">{% icon "share" %} Affiliate <span class="badge badge-soft-secondary ms-auto">เร็ว ๆ นี้</span></a>
+  {% endif %}
+
+  {% if perms.content.view_article %}
+    <div class="dash-nav-label">เนื้อหา</div>
+    <a class="dash-nav-link {% if kind == 'articles' %}active{% endif %}" href="{% url 'dashboard:content' 'articles' %}">{% icon "file" %} ข่าวสาร</a>
+    <a class="dash-nav-link {% if kind == 'pages' %}active{% endif %}" href="{% url 'dashboard:content' 'pages' %}">{% icon "file" %} หน้าเว็บ</a>
+    <a class="dash-nav-link {% if kind == 'reviews' %}active{% endif %}" href="{% url 'dashboard:content' 'reviews' %}">{% icon "file" %} เคสรีวิว</a>
+    <a class="dash-nav-link {% if kind == 'research' %}active{% endif %}" href="{% url 'dashboard:content' 'research' %}">{% icon "file" %} งานวิจัย</a>
+    <a class="dash-nav-link {% if kind == 'awards' %}active{% endif %}" href="{% url 'dashboard:content' 'awards' %}">{% icon "file" %} รางวัล</a>
+  {% endif %}
+
+  <div class="dash-nav-label">เครื่องมือ</div>
+  {% if perms.dashboard.use_ai %}
+    <a class="dash-nav-link {% if current|slice:':3' == 'ai:' %}active{% endif %}" href="{% url 'ai:index' %}">{% icon "spark" %} ถาม AI</a>
+  {% endif %}
+  {% if perms.dashboard.manage_staff %}
+    <a class="dash-nav-link {% if current|slice:':15' == 'dashboard:user' %}active{% endif %}" href="{% url 'dashboard:users' %}">{% icon "settings" %} พนักงานและสิทธิ์</a>
+  {% endif %}
+</nav>
+{% endwith %}

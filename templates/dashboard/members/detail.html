@@ -1,0 +1,67 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui humanize %}
+{% block title %}สมาชิก {{ member.code }} | หลังบ้าน{% endblock %}
+{% block page_title %}<a class="text-ink-3 text-decoration-none" href="{% url 'dashboard:members' %}">สมาชิก</a> / {{ member.code }}{% endblock %}
+
+{% block content %}
+<div class="stat-group mb-4">
+  <div class="stat"><div class="stat-value">{{ stats.month_pv|floatformat:0|intcomma }}</div><div class="stat-label">PV เดือนนี้ (เป้า {{ stats.pv_target|floatformat:0 }})</div></div>
+  <div class="stat"><div class="stat-value">{{ stats.month_sales|baht }}</div><div class="stat-label">ยอดซื้อเดือนนี้</div></div>
+  <div class="stat"><div class="stat-value">{{ stats.order_count }}</div><div class="stat-label">คำสั่งซื้อทั้งหมด</div></div>
+  <div class="stat"><div class="stat-value">{{ stats.direct_count }}</div><div class="stat-label">แนะนำตรง</div></div>
+  <div class="stat"><div class="stat-value">{{ stats.team_count }}</div><div class="stat-label">ทีมทั้งหมด</div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8 d-grid gap-4 align-content-start">
+    <div class="card"><div class="card-body p-4">
+      <h2 class="h6 mb-3">คำสั่งซื้อ</h2>
+      {% include "members/partials/order_table.html" %}
+    </div></div>
+    <div class="card"><div class="card-body p-4">
+      <h2 class="h6 mb-3">สมาชิกที่แนะนำ ({{ stats.direct_count }})</h2>
+      {% if referrals %}
+        <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+          <thead><tr><th>รหัส</th><th>ชื่อ</th><th>สมัคร</th><th class="text-end">ทีมใต้สาย</th></tr></thead>
+          <tbody class="tabular">
+            {% for r in referrals %}<tr><td><a href="{% url 'dashboard:member_detail' r.id %}">{{ r.code }}</a></td><td>{{ r.user.get_full_name|default:r.line_display_name }}</td><td>{{ r.created_at|date:"j M y" }}</td><td class="text-end">{{ r.team_size }}</td></tr>{% endfor %}
+          </tbody>
+        </table></div>
+      {% else %}<p class="small text-ink-3 mb-0">ยังไม่มี</p>{% endif %}
+    </div></div>
+  </div>
+
+  <div class="col-xl-4 d-grid gap-4 align-content-start">
+    <div class="card"><div class="card-body p-4 small">
+      <h2 class="h6">ข้อมูลสมาชิก</h2>
+      <dl class="row mb-0">
+        <dt class="col-5 fw-normal text-ink-3">ชื่อ</dt><dd class="col-7">{{ member.user.get_full_name|default:"-" }}</dd>
+        <dt class="col-5 fw-normal text-ink-3">เบอร์</dt><dd class="col-7">{{ member.phone|default:"-" }}</dd>
+        <dt class="col-5 fw-normal text-ink-3">อีเมล</dt><dd class="col-7 text-break">{{ member.user.email|default:"-" }}</dd>
+        <dt class="col-5 fw-normal text-ink-3">LINE</dt><dd class="col-7">{{ member.line_display_name|default:"ยังไม่ผูก" }}</dd>
+        <dt class="col-5 fw-normal text-ink-3">ผู้แนะนำ</dt><dd class="col-7">{% if member.sponsor %}<a href="{% url 'dashboard:member_detail' member.sponsor.id %}">{{ member.sponsor.code }}</a> {{ member.sponsor.user.get_full_name }}{% else %}-{% endif %}</dd>
+        <dt class="col-5 fw-normal text-ink-3">ชั้นในสายงาน</dt><dd class="col-7">{{ member.depth }}</dd>
+        <dt class="col-5 fw-normal text-ink-3">รหัสระบบเดิม</dt><dd class="col-7">{{ member.legacy_code|default:"-" }}</dd>
+        <dt class="col-5 fw-normal text-ink-3">สมัครเมื่อ</dt><dd class="col-7">{{ member.created_at|date:"j M Y H:i" }}</dd>
+      </dl>
+    </div></div>
+    {% if perms.members.change_member %}
+      <div class="card"><div class="card-body p-4">
+        <h2 class="h6 mb-3">สถานะบัญชี</h2>
+        <form method="post" action="{% url 'dashboard:member_status' member.id %}">
+          {% csrf_token %}
+          {% if member.status == "active" %}
+            <input type="hidden" name="status" value="suspended">
+            <p class="small text-body-secondary">ระงับแล้วสมาชิกจะเข้าสู่ระบบไม่ได้ และไม่ได้ราคาสมาชิก</p>
+            <button class="btn btn-outline-ink text-danger" type="submit" data-confirm="ระงับสมาชิก {{ member.code }}?">ระงับบัญชี</button>
+          {% else %}
+            <input type="hidden" name="status" value="active">
+            <button class="btn btn-primary" type="submit">เปิดใช้งานอีกครั้ง</button>
+          {% endif %}
+        </form>
+      </div></div>
+    {% endif %}
+    {% include "dashboard/partials/history.html" %}
+  </div>
+</div>
+{% endblock %}

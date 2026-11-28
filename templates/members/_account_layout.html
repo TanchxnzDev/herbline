@@ -1,0 +1,27 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{# เลย์เอาต์พื้นที่สมาชิก: เมนูซ้าย (มือถือเป็นแท็บด้านบน) + เนื้อหา #}
+{% block content %}
+{% with current=request.resolver_match.url_name %}
+<div class="container py-4 py-lg-5">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    {# ไม่แสดงรูปโปรไฟล์ LINE เพราะต้องโหลดรูปจากโดเมนอื่น #}
+    <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-brand-soft text-primary" style="width:56px;height:56px">{% icon "user" "icon-lg" %}</span>
+    <div>
+      <div class="h4 mb-0">{{ member.display_name }}</div>
+      <div class="small text-ink-3">รหัสสมาชิก <span class="tabular fw-medium text-body">{{ member.code }}</span>
+        {% if member.sponsor %} · ผู้แนะนำ {{ member.sponsor.code }}{% endif %}</div>
+    </div>
+  </div>
+
+  <ul class="nav nav-underline mb-4 flex-nowrap overflow-auto">
+    <li class="nav-item"><a class="nav-link text-nowrap {% if current == 'dashboard' %}active{% endif %}" href="{% url 'members:dashboard' %}">ภาพรวม</a></li>
+    <li class="nav-item"><a class="nav-link text-nowrap {% if current == 'orders' %}active{% endif %}" href="{% url 'members:orders' %}">คำสั่งซื้อ</a></li>
+    <li class="nav-item"><a class="nav-link text-nowrap {% if current == 'team' %}active{% endif %}" href="{% url 'members:team' %}">ทีมของฉัน</a></li>
+    <li class="nav-item"><a class="nav-link text-nowrap {% if current == 'profile' %}active{% endif %}" href="{% url 'members:profile' %}">ข้อมูลส่วนตัว</a></li>
+  </ul>
+
+  {% block account_content %}{% endblock %}
+</div>
+{% endwith %}
+{% endblock %}

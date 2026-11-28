@@ -1,0 +1,29 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}ติดต่อเรา | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="section-eyebrow mb-2">Contact us</div>
+  <h1 class="section-title mb-4">ติดต่อเรา</h1>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-body p-4">
+        <ul class="list-unstyled d-grid gap-3 mb-4">
+          <li class="d-flex gap-3">{% icon "map-pin" %}<span>{{ SITE_CONTACT.address }}</span></li>
+          <li class="d-flex gap-3">{% icon "phone" %}<span>{% for p in SITE_CONTACT.phones %}<a href="tel:{{ p|cut:'-' }}">{{ p }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span></li>
+          <li class="d-flex gap-3">{% icon "mail" %}<a href="mailto:{{ SITE_CONTACT.email }}">{{ SITE_CONTACT.email }}</a></li>
+          <li class="d-flex gap-3">{% icon "chat" %}<span>LINE {{ SITE_CONTACT.line_id }}</span></li>
+        </ul>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary" href="https://line.me/ti/p/~{{ SITE_CONTACT.line_id }}" target="_blank" rel="noopener">แชท LINE</a>
+          <a class="btn btn-outline-ink" href="https://maps.google.com/?q=13.904773,100.535717" target="_blank" rel="noopener">เปิดแผนที่</a>
+        </div>
+      </div></div>
+    </div>
+    {% if page and page.body %}
+      <div class="col-lg-6"><div class="rich-text">{{ page.body|safe }}</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

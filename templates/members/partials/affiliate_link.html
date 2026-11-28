@@ -1,0 +1,10 @@
+{% load ui %}
+{# กล่องลิงก์ Affiliate + ปุ่มคัดลอก #}
+<div class="card"><div class="card-body p-4">
+  <h2 class="h6 mb-1">ลิงก์แนะนำของฉัน</h2>
+  <p class="small text-body-secondary">ส่งลิงก์นี้ให้เพื่อน เมื่อสมัครสมาชิกหรือสั่งซื้อผ่านลิงก์ จะนับเป็นทีมของคุณ</p>
+  <div class="input-group">
+    <input class="form-control" id="aff-link" value="{{ affiliate_link }}" readonly aria-label="ลิงก์แนะนำ">
+    <button class="btn btn-dark js-copy" type="button" data-copy-target="#aff-link">คัดลอก</button>
+  </div>
+</div></div>

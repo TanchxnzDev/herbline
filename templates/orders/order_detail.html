@@ -1,0 +1,57 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}คำสั่งซื้อ {{ order.number }} | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5" style="max-width:64rem">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <div class="small text-ink-3">คำสั่งซื้อ</div>
+      <h1 class="h2 mb-0 tabular">{{ order.number }}</h1>
+    </div>
+    {% include "orders/partials/status_badge.html" %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6 order-lg-2">
+      {% if order.is_payable %}
+        <div id="payment-box">{% include "orders/partials/payment_box.html" %}</div>
+      {% elif order.status == "cancelled" %}
+        <div class="card"><div class="card-body p-4"><h2 class="h5">คำสั่งซื้อถูกยกเลิก</h2><p class="small text-body-secondary mb-0">หากมีข้อสงสัย ติดต่อ LINE {{ SITE_CONTACT.line_id }}</p></div></div>
+      {% else %}
+        <div class="card border-success"><div class="card-body p-4">
+          <div class="d-flex align-items-center gap-2 text-success mb-2">{% icon "check" "icon-lg" %}<h2 class="h5 mb-0">ชำระเงินเรียบร้อย</h2></div>
+          <p class="small text-body-secondary mb-0">ชำระเมื่อ {{ order.paid_at|date:"j M Y H:i" }} น. เราจะจัดส่งสินค้าและแจ้งเลขพัสดุทางอีเมล {{ order.email }}</p>
+          {% if order.tracking_number %}<p class="mt-3 mb-0">เลขพัสดุ <strong class="tabular">{{ order.tracking_number }}</strong> {{ order.carrier }}</p>{% endif %}
+        </div></div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-6 order-lg-1">
+      <div class="table-card mb-4">
+        <ul class="list-group list-group-flush">
+          {% for item in order.items.all %}
+            <li class="list-group-item d-flex justify-content-between gap-3 px-4 py-3">
+              <span>{{ item.product_name }} <span class="text-ink-3">x {{ item.quantity }}</span></span>
+              <span class="tabular text-nowrap">{{ item.line_total|baht:2 }}</span>
+            </li>
+          {% endfor %}
+          <li class="list-group-item px-4 py-3">
+            <dl class="row mb-0 small tabular">
+              <dt class="col-7 fw-normal text-body-secondary">ราคาสินค้า</dt><dd class="col-5 text-end mb-1">{{ order.subtotal|baht:2 }}</dd>
+              <dt class="col-7 fw-normal text-body-secondary">ค่าจัดส่ง</dt><dd class="col-5 text-end mb-1">{% if order.shipping_fee %}{{ order.shipping_fee|baht:2 }}{% else %}ฟรี{% endif %}</dd>
+              <dt class="col-7 fs-6">ยอดรวม</dt><dd class="col-5 text-end fs-5 fw-semibold mb-0">{{ order.total|baht:2 }}</dd>
+            </dl>
+          </li>
+        </ul>
+      </div>
+      <div class="card"><div class="card-body p-4 small">
+        <h2 class="h6">จัดส่งถึง</h2>
+        <p class="mb-1">{{ order.full_name }} <span class="text-ink-3">{{ order.phone }}</span></p>
+        <p class="mb-0 text-body-secondary">{{ order.full_address }}</p>
+        {% if order.note %}<p class="mt-2 mb-0">หมายเหตุ: {{ order.note }}</p>{% endif %}
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

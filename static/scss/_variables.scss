@@ -1,0 +1,117 @@
+// ===========================================================================
+// ธีม Herbline: override ตัวแปร Bootstrap ก่อน import
+// แนวทาง: พื้นขาว ตัวอักษรเทาเข้ม เส้นบาง ปุ่มแคปซูล ไม่มีเงา ไม่มี gradient
+// ===========================================================================
+
+// --- สี -------------------------------------------------------------------
+// เขียวแบรนด์จากเว็บเดิม #5A8438 ทำให้เข้มขึ้นเล็กน้อยให้ตัวอักษรขาวบนปุ่มอ่านชัด (contrast >= 4.5)
+$hb-green:        #4B7130;
+$hb-green-brand:  #5A8438;
+$hb-green-deep:   #2F4A32;
+$hb-green-soft:   #EEF4E6;
+
+$hb-ink:          #2B313B; // ตัวอักษรหลัก
+$hb-ink-strong:   #131922; // หัวข้อ / ปุ่มดำ
+$hb-ink-2:        #50555E; // ตัวอักษรรอง
+$hb-ink-3:        #8D9197; // ตัวอักษรจาง
+$hb-line:         #E4E8EF; // เส้นขอบ
+$hb-line-strong:  #D4D4D4; // ขอบ input / ปุ่มรอง
+$hb-surface:      #F6F7F9; // พื้นรอง
+
+$primary:   $hb-green;
+$secondary: $hb-ink-2;
+$success:   #2E7D4F;
+$info:      #2F6FA3;
+$warning:   #B7791F;
+$danger:    #C0392B;
+$light:     $hb-surface;
+$dark:      $hb-ink-strong;
+
+$body-bg:                #fff;
+$body-color:             $hb-ink;
+$body-secondary-color:   $hb-ink-2;
+$body-tertiary-color:    $hb-ink-3;
+$body-secondary-bg:      $hb-surface;
+$body-tertiary-bg:       $hb-surface;
+$headings-color:         $hb-ink-strong;
+$border-color:           $hb-line;
+$link-color:             $hb-green;
+$link-decoration:        none;
+$link-hover-decoration:  underline;
+
+// --- ปิดสิ่งที่ไม่ใช้ -----------------------------------------------------
+$enable-gradients:   false;
+$enable-shadows:     false;
+$enable-dark-mode:   false;
+$enable-negative-margins: true;
+
+// --- ตัวอักษร ---------------------------------------------------------------
+// ฟอนต์หลักนิยามใน _fonts.scss (Noto Sans Thai + Noto Sans, โฮสต์เอง)
+$font-family-sans-serif: "Herbline Sans", "Leelawadee UI", "Sarabun",
+  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-size-base:        1rem;
+$line-height-base:      1.6;
+$headings-font-weight:  600;
+$headings-line-height:  1.25;
+$font-weight-semibold:  600;
+$small-font-size:       .875rem;
+
+// --- มุมโค้ง ----------------------------------------------------------------
+$border-radius:     .75rem;
+$border-radius-sm:  .5rem;
+$border-radius-lg:  1.25rem;
+$border-radius-xl:  1.5rem;
+$border-radius-pill: 50rem;
+
+// --- ปุ่ม: ทรงแคปซูล -------------------------------------------------------
+$btn-border-radius:     $border-radius-pill;
+$btn-border-radius-sm:  $border-radius-pill;
+$btn-border-radius-lg:  $border-radius-pill;
+$btn-padding-y:         .5rem;
+$btn-padding-x:         1.25rem;
+$btn-padding-y-lg:      .75rem;
+$btn-padding-x-lg:      1.75rem;
+$btn-font-weight:       500;
+$btn-focus-width:       .2rem;
+
+// --- ฟอร์ม -----------------------------------------------------------------
+$input-border-color:        $hb-line-strong;
+$input-border-radius:       $border-radius-sm;
+$input-border-radius-lg:    $border-radius;
+$input-padding-y:           .55rem;
+$input-padding-x:           .875rem;
+$input-focus-border-color:  $hb-green;
+$input-focus-box-shadow:    0 0 0 .2rem rgba($hb-green, .15);
+$form-select-border-radius: $border-radius-sm;
+$form-label-font-weight:    500;
+$form-check-input-checked-bg-color: $hb-green;
+
+// --- การ์ด / กล่อง ---------------------------------------------------------
+$card-border-color:   $hb-line;
+$card-border-radius:  $border-radius-lg;
+$card-cap-bg:         transparent;
+$card-spacer-y:       1.25rem;
+$card-spacer-x:       1.25rem;
+$box-shadow:          none;
+$box-shadow-sm:       none;
+$box-shadow-lg:       none;
+
+// --- ตาราง -----------------------------------------------------------------
+$table-cell-padding-y: .75rem;
+$table-cell-padding-x: .75rem;
+$table-border-color:   $hb-line;
+$table-th-font-weight: 500;
+
+// --- อื่น ๆ ----------------------------------------------------------------
+$badge-font-weight:     500;
+$badge-border-radius:   $border-radius-pill;
+$badge-padding-y:       .35em;
+$badge-padding-x:       .75em;
+$dropdown-border-color: $hb-line;
+$dropdown-border-radius: $border-radius;
+$modal-content-border-radius: $border-radius-lg;
+$alert-border-radius:   $border-radius;
+$nav-underline-border-width: 2px;
+$nav-underline-link-active-color: $hb-ink-strong;
+$pagination-border-radius: $border-radius-pill;
+$navbar-padding-y:      .75rem;

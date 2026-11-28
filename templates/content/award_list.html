@@ -1,0 +1,27 @@
+{% extends "layouts/site.html" %}
+{% block title %}รางวัล | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="section-eyebrow mb-2">Award</div>
+  <h1 class="section-title mb-4">รางวัลและความภาคภูมิใจ</h1>
+  {% if awards %}
+    <div class="row g-4">
+      {% for award in awards %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            {% if award.image %}<div class="ratio ratio-4x3 bg-body-tertiary"><img src="{{ award.image.url }}" alt="{{ award.title }}" loading="lazy" style="object-fit:contain"></div>{% endif %}
+            <div class="card-body">
+              {% if award.awarded_on %}<div class="small text-ink-3 mb-1">{{ award.awarded_on|date:"j F Y" }}</div>{% endif %}
+              <h2 class="h6">{{ award.title }}</h2>
+              {% if award.body %}<div class="rich-text small text-body-secondary">{{ award.body|safe }}</div>{% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">ยังไม่มีข้อมูลรางวัล</div>
+  {% endif %}
+</div>
+{% endblock %}

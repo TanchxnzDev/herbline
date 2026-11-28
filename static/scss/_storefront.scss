@@ -1,0 +1,202 @@
+// ---------------------------------------------------------------------------
+// หน้าร้าน
+// ---------------------------------------------------------------------------
+
+// แถบบนติดหัว โปร่งเล็กน้อย
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: $zindex-sticky;
+  background: rgba($white, .92);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid $hb-line;
+
+  .navbar-brand img { height: 44px; width: auto; }
+  .nav-link {
+    color: $hb-ink-2;
+    font-weight: 500;
+    &:hover, &.active { color: $hb-ink-strong; }
+  }
+}
+
+.cart-count {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 .3rem;
+  font-size: .7rem;
+  line-height: 1.15rem;
+  text-align: center;
+  color: $white;
+  background: $hb-green;
+  border-radius: $border-radius-pill;
+}
+
+// ส่วนหัวหน้าแรก
+.hero {
+  padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.5rem, 6vw, 4.5rem);
+  .hero-title {
+    font-size: clamp(2.25rem, #{"1.4rem + 3.5vw"}, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -.03em;
+    line-height: 1.15;
+    color: $hb-ink-strong;
+  }
+  .hero-lead {
+    font-size: 1.125rem;
+    color: $hb-ink-2;
+    max-width: 36rem;
+  }
+}
+
+.section { padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
+.section-alt { background: $hb-surface; }
+
+// การ์ดหมวดสินค้า
+.category-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  color: $hb-ink-strong;
+  font-weight: 500;
+  background: $white;
+  border: 1px solid $hb-line;
+  border-radius: $border-radius-lg;
+  text-decoration: none;
+  transition: border-color .15s ease;
+  &:hover { border-color: $hb-ink-3; text-decoration: none; color: $hb-ink-strong; }
+  .icon { color: $hb-ink-3; }
+}
+
+// การ์ดสินค้า
+.product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  &:hover { text-decoration: none; color: inherit; }
+  &:hover .product-media { border-color: $hb-line-strong; }
+
+  .product-media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: $hb-surface;
+    border: 1px solid $hb-line;
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    transition: border-color .15s ease;
+    img { width: 100%; height: 100%; object-fit: contain; padding: 8%; }
+  }
+  .product-badge {
+    position: absolute;
+    top: .75rem;
+    left: .75rem;
+    padding: .2rem .6rem;
+    font-size: .75rem;
+    font-weight: 600;
+    color: $white;
+    background: $danger;
+    border-radius: $border-radius-pill;
+  }
+  .product-name {
+    margin-top: .75rem;
+    font-weight: 500;
+    color: $hb-ink-strong;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .product-price {
+    font-weight: 600;
+    color: $hb-ink-strong;
+    font-variant-numeric: tabular-nums;
+  }
+  .product-price-old {
+    font-size: $small-font-size;
+    color: $hb-ink-3;
+    text-decoration: line-through;
+  }
+}
+
+// ส่วนท้าย
+.site-footer {
+  padding: 3rem 0 2rem;
+  color: $hb-ink-2;
+  background: $hb-surface;
+  border-top: 1px solid $hb-line;
+  a { color: $hb-ink-2; }
+  a:hover { color: $hb-ink-strong; }
+  .footer-title {
+    font-size: $small-font-size;
+    font-weight: 600;
+    color: $hb-ink-strong;
+    margin-bottom: .75rem;
+  }
+}
+
+// ปุ่มติดต่อลอยมุมขวาล่าง
+.contact-float {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: $zindex-fixed;
+  display: flex;
+  gap: .5rem;
+}
+
+.site-footer .site-logo { height: 64px; width: auto; }
+
+// รูปเล็กในหน้าสินค้า
+.thumb {
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  background: $hb-surface;
+  border: 1px solid $hb-line;
+  border-radius: $border-radius;
+  img { width: 100%; height: 100%; object-fit: contain; }
+  &.active, &:hover { border-color: $hb-ink-strong; }
+}
+
+// เนื้อหายาว (รายละเอียดสินค้า, บทความ)
+.rich-text {
+  max-width: 48rem;
+  color: $hb-ink;
+  line-height: 1.8;
+  img { max-width: 100%; height: auto; border-radius: $border-radius; }
+  h2, h3, h4 { margin-top: 1.75rem; }
+  table { width: 100%; margin-bottom: 1rem; }
+  td, th { padding: .5rem; border: 1px solid $hb-line; }
+}
+
+// แกลเลอรีรูปท้ายหน้าเนื้อหา / ข่าว / รางวัล
+.rich-text .media-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: .75rem;
+  margin-top: 1.5rem;
+  figure { margin: 0; }
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid $hb-line;
+  }
+}
+
+// รูปปกหน้าเนื้อหา: จำกัดความสูง ไม่ครอป (รูปบางรูปเป็นใบประกาศแนวตั้ง)
+.page-cover {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+  background: $hb-surface;
+  border: 1px solid $hb-line;
+  border-radius: $border-radius-lg;
+  img { max-width: 100%; max-height: 480px; object-fit: contain; }
+}

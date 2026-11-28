@@ -1,0 +1,95 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui humanize %}
+{% block title %}รายงาน | หลังบ้าน{% endblock %}
+{% block page_title %}รายงานยอดขาย{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  {% for key, label in presets.items %}<a class="chip {% if preset == key %}active{% endif %}" href="?p={{ key }}">{{ label }}</a>{% endfor %}
+  <form class="d-flex gap-2 ms-md-auto" method="get">
+    <input class="form-control form-control-sm" type="date" name="from" value="{{ period.start|date:'Y-m-d' }}" aria-label="ตั้งแต่">
+    <input class="form-control form-control-sm" type="date" name="to" value="{{ period.end|date:'Y-m-d' }}" aria-label="ถึง">
+    <button class="btn btn-dark btn-sm text-nowrap" type="submit">ดูช่วงนี้</button>
+  </form>
+</div>
+<p class="small text-ink-3">{{ period.start|date:"j M Y" }} - {{ period.end|date:"j M Y" }} ({{ period.days }} วัน) · นับเฉพาะคำสั่งซื้อที่ชำระเงินแล้ว · เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน</p>
+
+<div class="stat-group mb-4">
+  <div class="stat"><div class="stat-value">{{ s.revenue|baht }}</div><div class="stat-label">ยอดขาย {% include "dashboard/reports/_change.html" with v=change.revenue %}</div></div>
+  <div class="stat"><div class="stat-value">{{ s.orders|intcomma }}</div><div class="stat-label">คำสั่งซื้อ {% include "dashboard/reports/_change.html" with v=change.orders %}</div></div>
+  <div class="stat"><div class="stat-value">{{ s.avg_order|baht }}</div><div class="stat-label">เฉลี่ยต่อคำสั่งซื้อ</div></div>
+  <div class="stat"><div class="stat-value">{{ s.customers|intcomma }}</div><div class="stat-label">ลูกค้า</div></div>
+  <div class="stat"><div class="stat-value">{{ s.pv|floatformat:0|intcomma }}</div><div class="stat-label">PV รวม</div></div>
+</div>
+
+<div class="card mb-4"><div class="card-body p-4">
+  <h2 class="h6 mb-3">ยอดขายรายวัน</h2>
+  <div style="height:280px"><canvas data-chart="chart-daily" role="img" aria-label="กราฟยอดขายรายวัน"></canvas></div>
+  {{ chart_data|json_script:"chart-daily" }}
+</div></div>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="table-card h-100">
+      <div class="p-3 px-4 border-bottom d-flex justify-content-between"><h2 class="h6 mb-0">สินค้าขายดี</h2></div>
+      <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>#</th><th>สินค้า</th><th class="text-end">ชิ้น</th><th class="text-end">ยอดขาย</th></tr></thead>
+        <tbody class="tabular">
+          {% for p in top_products %}<tr><td>{{ forloop.counter }}</td><td>{{ p.product_name }}</td><td class="text-end">{{ p.qty|intcomma }}</td><td class="text-end">{{ p.revenue|baht }}</td></tr>
+          {% empty %}<tr><td colspan="4" class="text-center text-ink-3 py-4">ยังไม่มียอดขายในช่วงนี้</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="table-card h-100">
+      <div class="p-3 px-4 border-bottom"><h2 class="h6 mb-0">ตามหมวดสินค้า</h2></div>
+      <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>หมวด</th><th class="text-end">ชิ้น</th><th class="text-end">ยอดขาย</th></tr></thead>
+        <tbody class="tabular">
+          {% for c in categories %}<tr><td>{{ c.name|default:"(สินค้าถูกลบ)" }}</td><td class="text-end">{{ c.qty|intcomma }}</td><td class="text-end">{{ c.revenue|baht }}</td></tr>
+          {% empty %}<tr><td colspan="3" class="text-center text-ink-3 py-4">-</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="table-card h-100">
+      <div class="p-3 px-4 border-bottom"><h2 class="h6 mb-0">ลูกค้าที่ซื้อมากที่สุด</h2></div>
+      <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>ลูกค้า</th><th class="text-end">ครั้ง</th><th class="text-end">ยอดซื้อ</th></tr></thead>
+        <tbody class="tabular">
+          {% for c in customers %}<tr><td>{{ c.full_name }}<div class="small text-ink-3">{{ c.email }}</div></td><td class="text-end">{{ c.orders }}</td><td class="text-end">{{ c.revenue|baht }}</td></tr>
+          {% empty %}<tr><td colspan="3" class="text-center text-ink-3 py-4">-</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="table-card h-100">
+      <div class="p-3 px-4 border-bottom"><h2 class="h6 mb-0">ผู้แนะนำที่สร้างยอดขาย</h2></div>
+      <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>รหัสผู้แนะนำ</th><th class="text-end">คำสั่งซื้อ</th><th class="text-end">PV</th><th class="text-end">ยอดขาย</th></tr></thead>
+        <tbody class="tabular">
+          {% for r in referrers %}<tr><td>{{ r.referrer_code }}</td><td class="text-end">{{ r.orders }}</td><td class="text-end">{{ r.pv|floatformat:0 }}</td><td class="text-end">{{ r.revenue|baht }}</td></tr>
+          {% empty %}<tr><td colspan="4" class="text-center text-ink-3 py-4">-</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+{% if perms.dashboard.export_data %}
+  <div class="card mt-4"><div class="card-body p-4">
+    <h2 class="h6 mb-3">ส่งออก Excel (ช่วงวันที่ด้านบน)</h2>
+    <div class="d-flex flex-wrap gap-2">
+      {% with qs="?from="|add:period.start.isoformat|add:"&to="|add:period.end.isoformat %}
+        <a class="btn btn-outline-ink btn-sm" href="{% url 'dashboard:export' 'orders' %}{{ qs }}">{% icon "download" "icon-sm" %} คำสั่งซื้อ</a>
+        <a class="btn btn-outline-ink btn-sm" href="{% url 'dashboard:export' 'items' %}{{ qs }}">{% icon "download" "icon-sm" %} รายการสินค้าที่ขาย</a>
+        <a class="btn btn-outline-ink btn-sm" href="{% url 'dashboard:export' 'products' %}">{% icon "download" "icon-sm" %} สินค้าทั้งหมด</a>
+        <a class="btn btn-outline-ink btn-sm" href="{% url 'dashboard:export' 'members' %}">{% icon "download" "icon-sm" %} สมาชิกทั้งหมด</a>
+      {% endwith %}
+    </div>
+  </div></div>
+{% endif %}
+{% endblock %}

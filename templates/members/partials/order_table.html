@@ -1,0 +1,23 @@
+{% load ui %}
+{% if orders %}
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>เลขที่</th><th>วันที่</th><th class="text-end">ยอดรวม</th><th class="text-end">PV</th><th>สถานะ</th></tr></thead>
+        <tbody class="tabular">
+          {% for order in orders %}
+            <tr>
+              <td><a href="{{ order.get_absolute_url }}">{{ order.number }}</a></td>
+              <td>{{ order.created_at|date:"j M Y" }}</td>
+              <td class="text-end">{{ order.total|baht:2 }}</td>
+              <td class="text-end">{{ order.total_pv|floatformat:0 }}</td>
+              <td>{% include "orders/partials/status_badge.html" %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="empty-state">ยังไม่มีคำสั่งซื้อ <a href="{% url 'catalog:list' %}">เลือกซื้อสินค้า</a></div>
+{% endif %}

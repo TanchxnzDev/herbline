@@ -1,0 +1,32 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}งานวิจัย | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5" style="max-width:56rem">
+  <div class="section-eyebrow mb-2">Research</div>
+  <h1 class="section-title mb-4">งานวิจัย</h1>
+  {% if docs %}
+    <div class="table-card">
+      <ul class="list-group list-group-flush">
+        {% for doc in docs %}
+          <li class="list-group-item d-flex align-items-start gap-3 py-3 px-4">
+            <span class="text-primary mt-1">{% icon "file" %}</span>
+            <div class="flex-grow-1">
+              <div class="fw-medium">{{ doc.title }}</div>
+              {% if doc.description %}<div class="small text-body-secondary">{{ doc.description }}</div>{% endif %}
+            </div>
+            {% if doc.file %}
+              <a class="btn btn-outline-ink btn-sm text-nowrap" href="{{ doc.file.url }}" target="_blank" rel="noopener">{% icon "download" "icon-sm" %} PDF</a>
+            {% elif doc.external_url %}
+              <a class="btn btn-outline-ink btn-sm text-nowrap" href="{{ doc.external_url }}" target="_blank" rel="noopener">เปิดอ่าน</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <div class="empty-state">ยังไม่มีงานวิจัย</div>
+  {% endif %}
+</div>
+{% endblock %}

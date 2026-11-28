@@ -1,0 +1,40 @@
+{% load static ui %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="mb-3">{% include "partials/logo.html" %}</div>
+        <p class="small mb-0">ผู้ผลิต จัดจำหน่ายผลิตภัณฑ์ส่งเสริมสุขภาพและความงามที่ได้จากสมุนไพร</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div class="footer-title">ร้านค้า</div>
+        <ul class="list-unstyled small d-grid gap-2 mb-0">
+          <li><a href="{% url 'catalog:list' %}">ผลิตภัณฑ์ทั้งหมด</a></li>
+          <li><a href="{% url 'catalog:list' %}?sale=1">โปรโมชัน</a></li>
+          <li><a href="{% url 'catalog:list' %}?best=1">สินค้าขายดี</a></li>
+          <li><a href="{% url 'content:page' 'affiliate' %}">แผนรายได้สมาชิก</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div class="footer-title">เกี่ยวกับเรา</div>
+        <ul class="list-unstyled small d-grid gap-2 mb-0">
+          <li><a href="{% url 'content:page' 'about' %}">เกี่ยวกับเรา</a></li>
+          <li><a href="{% url 'content:research' %}">งานวิจัย</a></li>
+          <li><a href="{% url 'content:reviews' %}">เคสรีวิว</a></li>
+          <li><a href="{% url 'content:page' 'factory' %}">โรงงาน</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <div class="footer-title">ติดต่อเรา</div>
+        <ul class="list-unstyled small d-grid gap-2 mb-0">
+          <li class="d-flex gap-2">{% icon "map-pin" %}<span>{{ SITE_CONTACT.address }}</span></li>
+          <li class="d-flex gap-2">{% icon "phone" %}<span>{{ SITE_CONTACT.phones|join:", " }}</span></li>
+          <li class="d-flex gap-2">{% icon "mail" %}<a href="mailto:{{ SITE_CONTACT.email }}">{{ SITE_CONTACT.email }}</a></li>
+          <li class="d-flex gap-2">{% icon "chat" %}<span>LINE {{ SITE_CONTACT.line_id }}</span></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="my-4">
+    <p class="small text-ink-3 mb-0">&copy; {% now "Y" %} {{ SITE_NAME }} สงวนลิขสิทธิ์</p>
+  </div>
+</footer>

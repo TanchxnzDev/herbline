@@ -1,0 +1,19 @@
+{% extends "layouts/site.html" %}
+{% block title %}ข่าวสาร | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="section-eyebrow mb-2">News</div>
+  <h1 class="section-title mb-4">ข่าวสารและกิจกรรม</h1>
+  {% if page_obj.object_list %}
+    <div class="row g-4">
+      {% for article in page_obj.object_list %}
+        <div class="col-md-6 col-lg-4">{% include "content/partials/article_card.html" %}</div>
+      {% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+  {% else %}
+    <div class="empty-state">ยังไม่มีข่าวสาร</div>
+  {% endif %}
+</div>
+{% endblock %}

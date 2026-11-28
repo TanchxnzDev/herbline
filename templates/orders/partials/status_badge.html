@@ -1,0 +1,1 @@
+<span class="badge fs-6 {% if order.status == 'pending_payment' %}badge-soft-warning{% elif order.status == 'cancelled' %}badge-soft-danger{% elif order.status == 'paid' or order.status == 'completed' %}badge-soft-success{% else %}badge-soft-info{% endif %}">{{ order.get_status_display }}</span>

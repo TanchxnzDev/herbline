@@ -1,0 +1,69 @@
+{% extends "layouts/site.html" %}
+{% load ui %}
+{% block title %}{{ title }} | {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}">หน้าแรก</a></li>
+      {% if category %}
+        <li class="breadcrumb-item"><a href="{% url 'catalog:list' %}">ผลิตภัณฑ์</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+      {% else %}
+        <li class="breadcrumb-item active" aria-current="page">ผลิตภัณฑ์</li>
+      {% endif %}
+    </ol>
+  </nav>
+
+  <h1 class="section-title mb-4">{{ title }}</h1>
+
+  {# หมวด #}
+  <div class="d-flex gap-2 overflow-auto pb-2 mb-4">
+    <a class="chip {% if not category %}active{% endif %}" href="{% url 'catalog:list' %}">ทั้งหมด</a>
+    {% for c in categories %}
+      <a class="chip {% if category and category.id == c.id %}active{% endif %}" href="{{ c.get_absolute_url }}">
+        {{ c.name }} <span class="text-ink-3">{{ c.product_count }}</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  {# ค้นหา + เรียง: HTMX อัปเดตเฉพาะผลลัพธ์ ถ้าไม่มี JS ฟอร์มก็ยัง submit ได้ตามปกติ #}
+  <form class="row g-2 align-items-center mb-4" method="get"
+        hx-get="{{ request.path }}" hx-target="#product-results" hx-push-url="true"
+        hx-trigger="keyup changed delay:400ms from:#q, search from:#q, change, submit">
+    <div class="col-12 col-md">
+      <label class="visually-hidden" for="q">ค้นหาสินค้า</label>
+      <div class="input-group">
+        <span class="input-group-text bg-white">{% icon "search" "icon-sm" %}</span>
+        <input class="form-control border-start-0" id="q" name="q" type="search" value="{{ query }}" placeholder="ค้นหาชื่อสินค้า หรือรหัสสินค้า">
+      </div>
+    </div>
+    <div class="col-auto">
+      <div class="form-check form-check-inline mb-0">
+        <input class="form-check-input" type="checkbox" id="sale" name="sale" value="1" {% if request.GET.sale == "1" %}checked{% endif %}>
+        <label class="form-check-label small" for="sale">ลดราคา</label>
+      </div>
+      <div class="form-check form-check-inline mb-0">
+        <input class="form-check-input" type="checkbox" id="best" name="best" value="1" {% if request.GET.best == "1" %}checked{% endif %}>
+        <label class="form-check-label small" for="best">ขายดี</label>
+      </div>
+    </div>
+    <div class="col-auto">
+      <label class="visually-hidden" for="sort">เรียงตาม</label>
+      <select class="form-select" id="sort" name="sort">
+        <option value="default" {% if sort == "default" %}selected{% endif %}>แนะนำ</option>
+        <option value="newest" {% if sort == "newest" %}selected{% endif %}>ใหม่ล่าสุด</option>
+        <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>ราคาต่ำ - สูง</option>
+        <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>ราคาสูง - ต่ำ</option>
+        <option value="name" {% if sort == "name" %}selected{% endif %}>ชื่อ ก - ฮ</option>
+      </select>
+    </div>
+    <noscript><div class="col-auto"><button class="btn btn-dark" type="submit">ค้นหา</button></div></noscript>
+  </form>
+
+  <div id="product-results">
+    {% include "catalog/partials/product_results.html" %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui %}
+{% block title %}{{ k.title }} | หลังบ้าน{% endblock %}
+{% block page_title %}<a class="text-ink-3 text-decoration-none" href="{% url 'dashboard:content' kind %}">{{ k.title }}</a> / {% if obj.pk %}แก้ไข{% else %}เพิ่มใหม่{% endif %}{% endblock %}
+{% block page_actions %}
+  {% if obj.pk and obj.get_absolute_url %}<a class="btn btn-outline-ink btn-sm" href="{{ obj.get_absolute_url }}" target="_blank">ดูหน้าเว็บ</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-8">
+    <form method="post" enctype="multipart/form-data" novalidate class="card"><div class="card-body p-4 row g-3">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="col-12"><div class="alert alert-danger mb-0">{{ form.non_field_errors|join:" " }}</div></div>{% endif %}
+      {% for field in form %}
+        {% if field.name == "is_published" or field.name == "sort_order" or field.name == "slug" or field.name == "published_at" or field.name == "awarded_on" or field.name == "tag" %}
+          {% include "dashboard/partials/form_field.html" with col="col-md-6" %}
+        {% else %}
+          {% include "dashboard/partials/form_field.html" %}
+        {% endif %}
+      {% endfor %}
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">บันทึก</button>
+        <a class="btn btn-link" href="{% url 'dashboard:content' kind %}">กลับ</a>
+      </div>
+    </div></form>
+    {% if obj.pk and k.can_delete and perms.content.delete_article %}
+      <form method="post" action="{% url 'dashboard:content_delete' kind obj.pk %}" class="mt-3">
+        {% csrf_token %}
+        <button class="btn btn-link text-danger px-0" type="submit" data-confirm="ลบรายการนี้ถาวร?">ลบรายการนี้</button>
+      </form>
+    {% endif %}
+  </div>
+  <div class="col-xl-4">
+    {% if obj.image %}<div class="page-cover mb-4"><img src="{{ obj.image.url }}" alt=""></div>{% endif %}
+    {% if obj.cover %}<div class="page-cover mb-4"><img src="{{ obj.cover.url }}" alt=""></div>{% endif %}
+    <div class="card"><div class="card-body p-4 small text-body-secondary">
+      <h2 class="h6 text-body">วิธีเขียนเนื้อหา</h2>
+      <ul class="mb-0 ps-3">
+        <li>พิมพ์ข้อความธรรมดาได้เลย</li>
+        <li>ตัวหนา: <code>&lt;strong&gt;ข้อความ&lt;/strong&gt;</code></li>
+        <li>หัวข้อย่อย: <code>&lt;h3&gt;หัวข้อ&lt;/h3&gt;</code></li>
+        <li>รายการ: <code>&lt;ul&gt;&lt;li&gt;ข้อ 1&lt;/li&gt;&lt;/ul&gt;</code></li>
+        <li>ไม่ต้องใส่อิโมจิ ระบบจะตัดออก</li>
+      </ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

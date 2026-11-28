@@ -1,0 +1,9 @@
+{% load ui %}
+<div class="contact-float">
+  <a class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2" href="https://line.me/ti/p/~{{ SITE_CONTACT.line_id }}" target="_blank" rel="noopener">
+    {% icon "chat" %} LINE
+  </a>
+  <a class="btn btn-dark btn-sm d-inline-flex align-items-center gap-2" href="tel:{{ SITE_CONTACT.phones.1|cut:'-' }}">
+    {% icon "phone" %} โทร
+  </a>
+</div>

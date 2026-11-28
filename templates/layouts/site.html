@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{# เลย์เอาต์หน้าร้าน: header + content + footer #}
+{% block body %}
+  <a class="visually-hidden-focusable position-absolute p-2" href="#main">ข้ามไปเนื้อหา</a>
+  {% include "partials/site_header.html" %}
+  <main id="main">
+    {% include "partials/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+  {% include "partials/site_footer.html" %}
+  {% include "partials/contact_float.html" %}
+{% endblock %}

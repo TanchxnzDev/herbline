@@ -1,0 +1,84 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui %}
+{% block title %}ถาม AI | หลังบ้าน{% endblock %}
+{% block page_title %}ถาม AI{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-outline-ink btn-sm d-inline-flex align-items-center gap-1" href="{% url 'ai:index' %}">{% icon "plus" "icon-sm" %} คำถามใหม่</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-9 order-xl-2">
+    {% if not conversation %}
+      <div class="text-center py-4">
+        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-brand-soft text-primary mb-3" style="width:56px;height:56px">{% icon "spark" "icon-lg" %}</span>
+        <h2 class="h4">ถามเรื่องยอดขาย สินค้า หรือสมาชิกได้เลย</h2>
+        <p class="text-body-secondary small mb-4">AI จะดึงข้อมูลจริงจากระบบ แล้วตอบพร้อมกราฟและตาราง (ไม่เห็นชื่อ เบอร์โทร หรือที่อยู่ของลูกค้า)</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" style="max-width:48rem;margin:auto">
+          {% for ex in examples %}
+            <button type="button" class="chip js-example" data-text="{{ ex }}">{{ ex }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div id="ai-thread" class="d-grid gap-4 mb-4">
+      {% for q in questions %}{% include "ai_analyst/partials/question.html" %}{% endfor %}
+    </div>
+
+    {# ช่องถาม: กด Enter ส่ง, Shift+Enter ขึ้นบรรทัดใหม่ #}
+    <form id="ai-form" class="card" method="post" action="{% url 'ai:ask' %}"
+          hx-post="{% url 'ai:ask' %}" hx-target="#ai-thread" hx-swap="beforeend"
+          hx-on::after-request="if(event.detail.successful) this.reset()">
+      {% csrf_token %}
+      {% if conversation %}<input type="hidden" name="conversation" value="{{ conversation.id }}">{% endif %}
+      <div class="card-body p-2 d-flex gap-2 align-items-end">
+        <label class="visually-hidden" for="ai-question">คำถาม</label>
+        <textarea class="form-control border-0 shadow-none" id="ai-question" name="question" rows="2" maxlength="2000" required
+                  placeholder="{% if conversation %}ถามต่อจากคำตอบข้างบน...{% else %}เช่น ยอดขายเดือนนี้เทียบเดือนที่แล้ว{% endif %}"></textarea>
+        <button class="btn btn-primary btn-icon flex-shrink-0" type="submit" aria-label="ส่งคำถาม">{% icon "send" %}</button>
+      </div>
+    </form>
+  </div>
+
+  <aside class="col-xl-3 order-xl-1">
+    <div class="card"><div class="card-body p-3">
+      <h2 class="h6 px-2 mb-2">คำถามที่ผ่านมา</h2>
+      {% if conversations %}
+        <nav class="d-grid gap-1">
+          {% for c in conversations %}
+            <a class="dash-nav-link small {% if conversation and conversation.id == c.id %}active{% endif %}" href="{% url 'ai:conversation' c.id %}">
+              <span class="text-truncate">{{ c.title }}</span>
+            </a>
+          {% endfor %}
+        </nav>
+      {% else %}
+        <p class="small text-ink-3 px-2 mb-0">ยังไม่มี</p>
+      {% endif %}
+    </div></div>
+    {% if usage %}
+      <div class="small text-ink-3 mt-3 px-2">
+        การใช้งานเดือนนี้: {{ usage.questions }} คำถาม · ประมาณ ${{ usage.cost_usd|floatformat:2 }}
+      </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script>
+  document.addEventListener("click", function (e) {
+    var ex = e.target.closest(".js-example");
+    if (!ex) return;
+    var box = document.getElementById("ai-question");
+    box.value = ex.dataset.text;
+    document.getElementById("ai-form").requestSubmit();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target.id === "ai-question" && e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      if (e.target.value.trim()) document.getElementById("ai-form").requestSubmit();
+    }
+  });
+</script>
+{% endblock %}

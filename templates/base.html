@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}ผู้ผลิตและจัดจำหน่ายผลิตภัณฑ์ส่งเสริมสุขภาพและความงามจากสมุนไพร{% endblock %}">
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  {# ทุกไฟล์โฮสต์เอง ไม่ใช้ CDN #}
+  <link rel="stylesheet" href="{% static 'css/herbline.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% block body %}{% endblock %}
+  <div id="toast-area" class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite"></div>
+
+  <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}" defer></script>
+  <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/herbline.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,76 @@
+{% load ui %}
+{% if quick_edit %}
+  {# โหมดแก้ราคา: แก้หลายช่องแล้วกดบันทึกครั้งเดียว #}
+  <form method="post" action="{% url 'dashboard:product_quick_save' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <span class="small text-ink-3">แก้ในตารางแล้วกดบันทึก (ราคาสมาชิกเว้นว่าง = ใช้ราคาปกติ)</span>
+      <button class="btn btn-primary btn-sm ms-auto" type="submit">บันทึกทั้งหมด</button>
+    </div>
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>สินค้า</th><th style="width:8rem">ราคา</th><th style="width:8rem">ราคาสมาชิก</th><th style="width:6rem">PV</th><th style="width:6rem">สต็อก</th></tr></thead>
+          <tbody>
+            {% for p in page_obj.object_list %}
+              <tr>
+                <td><input type="hidden" name="ids" value="{{ p.id }}">{{ p.name }}<div class="small text-ink-3">{{ p.category.name }}</div></td>
+                <td><input class="form-control form-control-sm text-end" name="price_{{ p.id }}" value="{{ p.price|floatformat:'2u' }}" inputmode="decimal" aria-label="ราคา {{ p.name }}"></td>
+                <td><input class="form-control form-control-sm text-end" name="member_price_{{ p.id }}" value="{% if p.member_price is not None %}{{ p.member_price|floatformat:'2u' }}{% endif %}" inputmode="decimal" aria-label="ราคาสมาชิก {{ p.name }}"></td>
+                <td><input class="form-control form-control-sm text-end" name="pv_{{ p.id }}" value="{{ p.pv|floatformat:'u' }}" inputmode="decimal" aria-label="PV {{ p.name }}"></td>
+                <td><input class="form-control form-control-sm text-end" name="stock_{{ p.id }}" value="{{ p.stock }}" inputmode="numeric" aria-label="สต็อก {{ p.name }}"></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </form>
+{% else %}
+  <form method="post" action="{% url 'dashboard:product_bulk' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% if perms.catalog.change_product %}
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <span class="small text-ink-3">ที่เลือก:</span>
+        <select class="form-select form-select-sm w-auto" name="action" aria-label="คำสั่ง">
+          {% for key, value in bulk_actions.items %}<option value="{{ key }}">{{ value.0 }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-dark btn-sm" type="submit">ทำรายการ</button>
+        <span class="small text-ink-3 ms-auto">พบ {{ page_obj.paginator.count }} รายการ</span>
+      </div>
+    {% endif %}
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead><tr>
+            {% if perms.catalog.change_product %}<th style="width:2rem"><input class="form-check-input js-check-all" type="checkbox" data-target=".row-check" aria-label="เลือกทั้งหมด"></th>{% endif %}
+            <th style="width:56px"></th><th>สินค้า</th><th class="text-end">ราคา</th><th class="text-end">สมาชิก</th><th class="text-end">PV</th><th class="text-end">สต็อก</th><th>สถานะ</th>
+          </tr></thead>
+          <tbody class="tabular">
+            {% for p in page_obj.object_list %}
+              <tr>
+                {% if perms.catalog.change_product %}<td><input class="form-check-input row-check" type="checkbox" name="ids" value="{{ p.id }}" aria-label="เลือก {{ p.name }}"></td>{% endif %}
+                <td><div class="thumb" style="width:44px;height:44px;padding:2px">{% if p.image %}<img src="{{ p.image.url }}" alt="" loading="lazy" width="40" height="40">{% endif %}</div></td>
+                <td><a class="fw-medium" href="{% url 'dashboard:product_edit' p.id %}">{{ p.name }}</a><div class="small text-ink-3">{{ p.category.name }}{% if p.sku %} · {{ p.sku }}{% endif %}</div></td>
+                <td class="text-end">{{ p.price|baht }}</td>
+                <td class="text-end">{% if p.member_price is not None %}{{ p.member_price|baht }}{% else %}<span class="text-ink-3">-</span>{% endif %}</td>
+                <td class="text-end">{% if p.pv %}{{ p.pv|floatformat:0 }}{% else %}<span class="text-ink-3">0</span>{% endif %}</td>
+                <td class="text-end">{% if p.track_stock %}{{ p.stock }}{% else %}<span class="text-ink-3">ไม่จำกัด</span>{% endif %}</td>
+                <td>
+                  {% if p.is_active %}<span class="badge badge-soft-success">เปิดขาย</span>{% else %}<span class="badge badge-soft-secondary">ปิด</span>{% endif %}
+                  {% if p.is_featured %}<span class="badge badge-soft-info">แนะนำ</span>{% endif %}
+                  {% if p.is_bestseller %}<span class="badge badge-soft-warning">ขายดี</span>{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8" class="text-center text-ink-3 py-5">ไม่พบสินค้า</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </form>
+{% endif %}
+{% include "partials/pagination.html" %}

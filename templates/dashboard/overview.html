@@ -1,0 +1,74 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui humanize %}
+{% block title %}ภาพรวม | หลังบ้าน {{ SITE_NAME }}{% endblock %}
+{% block page_title %}ภาพรวม{% endblock %}
+
+{% block content %}
+<div class="stat-group mb-4">
+  <div class="stat"><div class="stat-value">{{ today.revenue|baht }}</div><div class="stat-label">ยอดขายวันนี้ ({{ today.orders }} คำสั่งซื้อ)</div></div>
+  <div class="stat">
+    <div class="stat-value">{{ month.revenue|baht }}</div>
+    <div class="stat-label">ยอดขายเดือนนี้
+      {% if month_change is not None %}<span class="{% if month_change >= 0 %}text-success{% else %}text-danger{% endif %}">{% if month_change >= 0 %}+{% endif %}{{ month_change }}%</span>{% endif %}
+    </div>
+  </div>
+  <div class="stat"><a class="text-decoration-none" href="{% url 'dashboard:orders' %}?status=paid"><div class="stat-value">{{ counts.to_ship }}</div><div class="stat-label">รอจัดส่ง</div></a></div>
+  <div class="stat"><a class="text-decoration-none" href="{% url 'dashboard:orders' %}?status=pending_payment"><div class="stat-value">{{ counts.pending_payment }}</div><div class="stat-label">รอชำระเงิน</div></a></div>
+  <div class="stat"><div class="stat-value">{{ new_members_month }}</div><div class="stat-label">สมาชิกใหม่เดือนนี้</div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="card h-100"><div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 mb-0">ยอดขาย 14 วันล่าสุด</h2>
+        {% if perms.dashboard.view_reports %}<a class="small" href="{% url 'dashboard:reports' %}">ดูรายงาน</a>{% endif %}
+      </div>
+      <div style="height:260px"><canvas data-chart="chart-14d" aria-label="กราฟยอดขาย 14 วันล่าสุด" role="img"></canvas></div>
+      {{ chart_data|json_script:"chart-14d" }}
+    </div></div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card h-100"><div class="card-body p-4">
+      <h2 class="h6 mb-3">สินค้าใกล้หมด</h2>
+      {% if low_stock %}
+        <ul class="list-unstyled small d-grid gap-2 mb-0">
+          {% for p in low_stock %}
+            <li class="d-flex justify-content-between gap-2">
+              <a class="text-truncate" href="{% url 'dashboard:product_edit' p.id %}">{{ p.name }}</a>
+              <span class="badge {% if p.stock <= 0 %}badge-soft-danger{% else %}badge-soft-warning{% endif %} tabular">{{ p.stock }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="small text-ink-3 mb-0">ไม่มีสินค้าใกล้หมด (เฉพาะสินค้าที่เปิดตัดสต็อก)</p>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+  <h2 class="h5 mb-0">คำสั่งซื้อล่าสุด</h2>
+  <a class="btn btn-outline-ink btn-sm" href="{% url 'dashboard:orders' %}">ดูทั้งหมด</a>
+</div>
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>วันที่</th><th class="text-end">ยอดรวม</th><th>สถานะ</th></tr></thead>
+      <tbody class="tabular">
+        {% for order in recent_orders %}
+          <tr>
+            <td><a href="{% url 'dashboard:order_detail' order.id %}">{{ order.number }}</a></td>
+            <td>{{ order.full_name }}</td>
+            <td>{{ order.created_at|date:"j M H:i" }}</td>
+            <td class="text-end">{{ order.total|baht:2 }}</td>
+            <td>{% include "orders/partials/status_badge.html" %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-ink-3 py-4">ยังไม่มีคำสั่งซื้อ</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

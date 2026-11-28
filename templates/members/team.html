@@ -1,0 +1,38 @@
+{% extends "members/_account_layout.html" %}
+{% block title %}ทีมของฉัน | {{ SITE_NAME }}{% endblock %}
+
+{% block account_content %}
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="stat-group h-100">
+      <div class="stat"><div class="stat-value">{{ stats.direct_count }}</div><div class="stat-label">แนะนำตรง</div></div>
+      <div class="stat"><div class="stat-value">{{ stats.team_count }}</div><div class="stat-label">ทีมทั้งหมด (ทุกชั้น)</div></div>
+    </div>
+  </div>
+  <div class="col-md-6">{% include "members/partials/affiliate_link.html" %}</div>
+</div>
+
+<h2 class="h5 mb-3">สมาชิกที่คุณแนะนำ</h2>
+{% if referrals %}
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>รหัสสมาชิก</th><th>ชื่อ</th><th>วันที่สมัคร</th><th class="text-end">ทีมใต้สาย</th><th>สถานะ</th></tr></thead>
+        <tbody class="tabular">
+          {% for m in referrals %}
+            <tr>
+              <td>{{ m.code }}</td>
+              <td>{{ m.user.get_full_name|default:m.line_display_name|default:"-" }}</td>
+              <td>{{ m.created_at|date:"j M Y" }}</td>
+              <td class="text-end">{{ m.team_size }}</td>
+              <td>{% if m.status == "active" %}<span class="badge badge-soft-success">ใช้งาน</span>{% else %}<span class="badge badge-soft-secondary">{{ m.get_status_display }}</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="empty-state">ยังไม่มีสมาชิกที่คุณแนะนำ ลองส่งลิงก์แนะนำให้เพื่อนดูสิ</div>
+{% endif %}
+{% endblock %}

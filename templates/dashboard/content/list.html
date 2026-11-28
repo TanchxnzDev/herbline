@@ -1,0 +1,55 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui %}
+{% block title %}{{ k.title }} | หลังบ้าน{% endblock %}
+{% block page_title %}{{ k.title }}{% endblock %}
+{% block page_actions %}
+  {% if kind != "pages" %}<a class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1" href="{% url 'dashboard:content_new' kind %}">{% icon "plus" "icon-sm" %} เพิ่ม</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% include "dashboard/content/_tabs.html" %}
+
+{% if tags %}
+  <div class="d-flex gap-2 overflow-auto pb-2 mb-3">
+    <a class="chip {% if not request.GET.tag %}active{% endif %}" href="?">ทุกกลุ่ม</a>
+    {% for t in tags %}<a class="chip {% if request.GET.tag == t.slug %}active{% endif %}" href="?tag={{ t.slug }}">{{ t.name }}</a>{% endfor %}
+  </div>
+{% endif %}
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr>{% for field, label in k.columns %}<th>{{ label }}</th>{% endfor %}<th></th></tr></thead>
+      <tbody>
+        {% for obj in page_obj.object_list %}
+          <tr>
+            {% for field, label in k.columns %}
+              {% with value=obj|attr:field %}
+                <td>
+                  {% if field == "image" %}
+                    {% if value %}<img src="{{ value.url }}" alt="" width="56" height="56" class="rounded border" style="object-fit:cover" loading="lazy">{% endif %}
+                  {% elif field == "file" %}
+                    {% if value %}<span class="badge badge-soft-success">PDF</span>{% elif obj.external_url %}<span class="badge badge-soft-secondary">ลิงก์ภายนอก</span>{% else %}-{% endif %}
+                  {% elif field == "is_published" %}
+                    {% if value %}<span class="badge badge-soft-success">เผยแพร่</span>{% else %}<span class="badge badge-soft-secondary">ซ่อน</span>{% endif %}
+                  {% elif field == "published_at" or field == "awarded_on" %}
+                    {{ value|date:"j M Y"|default:"-" }}
+                  {% elif forloop.first %}
+                    <a class="fw-medium" href="{% url 'dashboard:content_edit' kind obj.id %}">{{ value|default:"(ไม่มีหัวข้อ)"|truncatechars:90 }}</a>
+                  {% else %}
+                    {{ value|default:"-" }}
+                  {% endif %}
+                </td>
+              {% endwith %}
+            {% endfor %}
+            <td class="text-end"><a class="btn btn-outline-ink btn-sm" href="{% url 'dashboard:content_edit' kind obj.id %}">แก้ไข</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="9" class="text-center text-ink-3 py-5">ยังไม่มีข้อมูล</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

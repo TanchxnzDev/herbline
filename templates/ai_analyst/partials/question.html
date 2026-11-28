@@ -1,0 +1,71 @@
+{% load ui humanize %}
+{# คำถาม 1 ข้อ: ระหว่างรอจะ poll ทุก 2 วินาทีแล้วแทนที่ตัวเอง จนได้คำตอบ #}
+<section class="d-grid gap-3" id="ai-q-{{ q.id }}"
+  {% if not q.is_finished %}hx-get="{% url 'ai:question' q.id %}" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <div class="d-flex justify-content-end">
+    <div class="bg-dark text-white rounded-4 px-3 py-2" style="max-width:42rem;white-space:pre-wrap">{{ q.question }}</div>
+  </div>
+
+  <div class="card"><div class="card-body p-4">
+    {% if q.status == "done" %}
+      <div class="rich-text" style="max-width:none">{{ q.answer_html|safe }}</div>
+
+      {% for chart in q.charts %}
+        <figure class="mt-4 mb-0">
+          <figcaption class="h6 mb-2">{{ chart.title }}{% if chart.unit %} <span class="small text-ink-3 fw-normal">({{ chart.unit }})</span>{% endif %}</figcaption>
+          <div style="height:{% if chart.type == 'doughnut' %}260px{% else %}300px{% endif %}">
+            <canvas data-ai-chart role="img" aria-label="{{ chart.title }}"></canvas>
+          </div>
+          {# ข้อมูลกราฟอยู่ใน figure เดียวกัน (dashboard.js อ่านไปวาด) #}
+          {{ chart|json_script }}
+        </figure>
+      {% endfor %}
+
+      {% for table in q.tables %}
+        <div class="mt-4">
+          <div class="h6 mb-2">{{ table.title }}</div>
+          <div class="table-card"><div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead><tr>{% for c in table.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+              <tbody class="tabular">{% for row in table.rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            </table>
+          </div></div>
+        </div>
+      {% endfor %}
+
+    {% elif q.status == "failed" %}
+      <div class="text-danger small">{{ q.error|default:"เกิดข้อผิดพลาด กรุณาลองใหม่" }}</div>
+
+    {% else %}
+      <div class="d-flex align-items-center gap-2 text-body-secondary small">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        {% if q.steps %}{{ q.steps|last|get_item:"label" }}...{% else %}กำลังวิเคราะห์คำถาม...{% endif %}
+      </div>
+    {% endif %}
+
+    {% if q.steps %}
+      <details class="mt-4 small">
+        <summary class="text-ink-3">ขั้นตอนที่ AI ทำ ({{ q.steps|length }})</summary>
+        <ol class="mt-2 mb-0 ps-3 d-grid gap-2">
+          {% for s in q.steps %}
+            <li>
+              <span class="fw-medium">{{ s.label }}</span>
+              {% if s.input.purpose %}<span class="text-body-secondary"> — {{ s.input.purpose }}</span>{% endif %}
+              {% if s.input.start_date %}<span class="text-ink-3"> {{ s.input.start_date }} ถึง {{ s.input.end_date }}</span>{% endif %}
+              {% if s.rows is not None %}<span class="text-ink-3"> ({{ s.rows }} แถว)</span>{% endif %}
+              {% if s.error %}<div class="text-danger">{{ s.error }}</div>{% endif %}
+              {% if s.input.query %}<pre class="bg-body-tertiary border rounded-3 p-2 mt-1 mb-0 small" style="white-space:pre-wrap">{{ s.input.query }}</pre>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </details>
+    {% endif %}
+
+    {% if q.is_finished %}
+      <div class="small text-ink-3 mt-3">
+        {{ q.finished_at|date:"j M H:i" }} · {{ q.duration_ms|floatformat:0|intcomma }} ms
+        {% if perms.dashboard.manage_staff %} · {{ q.model }} · {{ q.input_tokens|add:q.output_tokens|intcomma }} tokens · ${{ q.cost_usd|floatformat:4 }}{% endif %}
+      </div>
+    {% endif %}
+  </div></div>
+</section>

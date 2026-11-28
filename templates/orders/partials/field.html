@@ -1,0 +1,16 @@
+{# ช่องกรอกฟอร์มแบบ Bootstrap: include พร้อม field, col และ attribute เสริม #}
+<div class="{{ col|default:'col-12' }}">
+  {% with fid=id|default:field.auto_id %}
+  <label class="form-label" for="{{ fid }}">{{ field.label }}</label>
+  {% if field.field.widget.input_type == "textarea" or field.name == "note" %}
+    <textarea class="form-control {% if field.errors %}is-invalid{% endif %}" id="{{ fid }}" name="{{ field.html_name }}" rows="2">{{ field.value|default:"" }}</textarea>
+  {% else %}
+    <input class="form-control {% if field.errors %}is-invalid{% endif %}" id="{{ fid }}" name="{{ field.html_name }}"
+           type="{{ type|default:'text' }}" value="{{ field.value|default:'' }}"
+           {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %} {% if inputmode %}inputmode="{{ inputmode }}"{% endif %}
+           {% if field.field.required %}required{% endif %} {% if field.field.max_length %}maxlength="{{ field.field.max_length }}"{% endif %}>
+  {% endif %}
+  {% if field.errors %}<div class="invalid-feedback">{{ field.errors|join:" " }}</div>
+  {% elif field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+  {% endwith %}
+</div>

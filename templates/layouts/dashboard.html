@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static ui %}
+{# เลย์เอาต์หลังบ้าน: sidebar ซ้าย + topbar + content #}
+{% block body_class %}dash-body{% endblock %}
+
+{% block body %}
+  <aside class="dash-sidebar" aria-label="เมนูหลังบ้าน">
+    {% include "partials/dashboard_nav.html" %}
+  </aside>
+
+  {# มือถือ: เมนูเดียวกันใน offcanvas #}
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="dashNav" aria-label="เมนูหลังบ้าน" style="width:280px">
+    <div class="dash-sidebar">{% include "partials/dashboard_nav.html" %}</div>
+  </div>
+
+  <div class="dash-main">
+    <header class="dash-topbar">
+      <button class="btn btn-icon btn-link text-body d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#dashNav" aria-label="เปิดเมนู">
+        {% icon "menu" %}
+      </button>
+      <h1 class="dash-page-title">{% block page_title %}{% endblock %}</h1>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        {% block page_actions %}{% endblock %}
+        <div class="dropdown">
+          <button class="btn btn-outline-ink btn-sm d-inline-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+            {% icon "user" "icon-sm" %} {{ user.get_full_name|default:user.username }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'core:home' %}" target="_blank">ดูหน้าร้าน</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{% url 'core:logout' %}">{% csrf_token %}
+                <button class="dropdown-item d-flex align-items-center gap-2" type="submit">{% icon "logout" "icon-sm" %} ออกจากระบบ</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </header>
+    <div class="dash-content">
+      {% include "partials/messages.html" %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}" defer></script>
+  <script src="{% static 'js/dashboard.js' %}" defer></script>
+  {% block page_js %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "layouts/site.html" %}
+{% block title %}{{ article.title }} | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ article.excerpt|truncatechars:160 }}{% endblock %}
+
+{% block content %}
+<article class="container py-4 py-lg-5" style="max-width:52rem">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}">หน้าแรก</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'content:articles' %}">ข่าวสาร</a></li>
+    </ol>
+  </nav>
+  <div class="small text-ink-3 mb-2">{{ article.published_at|date:"j F Y" }}</div>
+  <h1 class="h2 mb-4">{{ article.title }}</h1>
+  {% if article.cover %}<img class="img-fluid rounded-4 border mb-4" src="{{ article.cover.url }}" alt="">{% endif %}
+  <div class="rich-text">{{ article.body|safe }}</div>
+</article>
+
+{% if recent %}
+  <section class="section section-alt">
+    <div class="container">
+      <h2 class="h4 mb-4">ข่าวอื่น ๆ</h2>
+      <div class="row g-4">
+        {% for article in recent %}<div class="col-md-4">{% include "content/partials/article_card.html" %}</div>{% endfor %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

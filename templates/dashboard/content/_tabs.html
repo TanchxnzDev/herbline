@@ -1,0 +1,5 @@
+<ul class="nav nav-underline mb-4 flex-nowrap overflow-auto">
+  {% for key, item in kinds.items %}
+    <li class="nav-item"><a class="nav-link text-nowrap {% if key == kind %}active{% endif %}" href="{% url 'dashboard:content' key %}">{{ item.title }}</a></li>
+  {% endfor %}
+</ul>

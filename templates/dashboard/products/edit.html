@@ -1,0 +1,77 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui %}
+{% block title %}{% if product.pk %}{{ product.name }}{% else %}เพิ่มสินค้า{% endif %} | หลังบ้าน{% endblock %}
+{% block page_title %}<a class="text-ink-3 text-decoration-none" href="{% url 'dashboard:products' %}">สินค้า</a> / {% if product.pk %}แก้ไข{% else %}เพิ่มใหม่{% endif %}{% endblock %}
+{% block page_actions %}
+  {% if product.pk %}<a class="btn btn-outline-ink btn-sm" href="{{ product.get_absolute_url }}" target="_blank">ดูหน้าร้าน</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <div class="row g-4">
+    <div class="col-xl-8 d-grid gap-4 align-content-start">
+      <div class="card"><div class="card-body p-4 row g-3">
+        <h2 class="h6 mb-0">ข้อมูลสินค้า</h2>
+        {% include "dashboard/partials/form_field.html" with field=form.name %}
+        {% include "dashboard/partials/form_field.html" with field=form.category col="col-md-6" %}
+        {% include "dashboard/partials/form_field.html" with field=form.sku col="col-md-6" %}
+        {% include "dashboard/partials/form_field.html" with field=form.short_description %}
+        {% include "dashboard/partials/form_field.html" with field=form.description %}
+        {% include "dashboard/partials/form_field.html" with field=form.registration_no col="col-md-6" %}
+        {% include "dashboard/partials/form_field.html" with field=form.package_size col="col-md-6" %}
+      </div></div>
+
+      <div class="card"><div class="card-body p-4 row g-3">
+        <h2 class="h6 mb-0">ราคา PV และสต็อก</h2>
+        {% include "dashboard/partials/form_field.html" with field=form.price col="col-md-4" %}
+        {% include "dashboard/partials/form_field.html" with field=form.compare_at_price col="col-md-4" %}
+        {% include "dashboard/partials/form_field.html" with field=form.member_price col="col-md-4" %}
+        {% include "dashboard/partials/form_field.html" with field=form.pv col="col-md-4" %}
+        {% include "dashboard/partials/form_field.html" with field=form.stock col="col-md-4" %}
+        {% include "dashboard/partials/form_field.html" with field=form.track_stock col="col-md-4" %}
+      </div></div>
+
+      <div class="card"><div class="card-body p-4">
+        <h2 class="h6 mb-3">รูปภาพ</h2>
+        <div class="row g-3">
+          {% include "dashboard/partials/form_field.html" with field=form.image col="col-md-6" %}
+          <div class="col-md-6">
+            <label class="form-label" for="gallery">เพิ่มรูปในแกลเลอรี</label>
+            <input class="form-control" type="file" id="gallery" name="gallery" accept="image/*" multiple>
+          </div>
+        </div>
+        {% if product.image or images %}
+          <div class="d-flex flex-wrap gap-3 mt-3">
+            {% if product.image %}<div class="text-center"><div class="thumb active" style="width:96px;height:96px"><img src="{{ product.image.url }}" alt="รูปหลัก"></div><div class="small text-ink-3 mt-1">รูปหลัก</div></div>{% endif %}
+            {% for img in images %}
+              <div class="text-center">
+                <div class="thumb" style="width:96px;height:96px"><img src="{{ img.image.url }}" alt="" loading="lazy"></div>
+                <button class="btn btn-link btn-sm text-danger p-0 mt-1" type="submit" form="del-img-{{ img.id }}" data-confirm="ลบรูปนี้?">ลบ</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div></div>
+    </div>
+
+    <div class="col-xl-4 d-grid gap-4 align-content-start">
+      <div class="card"><div class="card-body p-4 row g-2">
+        <h2 class="h6 mb-1">การแสดงผล</h2>
+        {% include "dashboard/partials/form_field.html" with field=form.is_active %}
+        {% include "dashboard/partials/form_field.html" with field=form.is_featured %}
+        {% include "dashboard/partials/form_field.html" with field=form.is_bestseller %}
+        {% include "dashboard/partials/form_field.html" with field=form.sort_order %}
+        {% include "dashboard/partials/form_field.html" with field=form.slug %}
+        <div class="col-12 pt-2"><button class="btn btn-primary w-100" type="submit">บันทึก</button></div>
+      </div></div>
+      {% if product.pk %}{% include "dashboard/partials/history.html" %}{% endif %}
+    </div>
+  </div>
+</form>
+{# ฟอร์มลบรูปแยกออกมา (ฟอร์มซ้อนกันไม่ได้) #}
+{% for img in images %}
+  <form id="del-img-{{ img.id }}" method="post" action="{% url 'dashboard:product_image_delete' img.id %}" class="d-none">{% csrf_token %}</form>
+{% endfor %}
+{% endblock %}

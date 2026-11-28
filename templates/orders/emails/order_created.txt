@@ -1,0 +1,13 @@
+เรียน คุณ{{ order.full_name }}
+
+{{ SITE_NAME }} ได้รับคำสั่งซื้อ {{ order.number }} ของคุณแล้ว
+
+{% for item in items %}- {{ item.product_name }} x {{ item.quantity }} = {{ item.line_total }} บาท
+{% endfor %}
+ค่าจัดส่ง {{ order.shipping_fee }} บาท
+ยอดรวม {{ order.total }} บาท
+
+ชำระเงินได้ที่: {{ site_url }}{{ order.get_absolute_url }}
+
+จัดส่งถึง: {{ order.full_name }} {{ order.phone }}
+{{ order.full_address }}

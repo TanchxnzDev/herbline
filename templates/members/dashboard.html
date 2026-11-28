@@ -1,0 +1,37 @@
+{% extends "members/_account_layout.html" %}
+{% load ui humanize %}
+{% block title %}บัญชีของฉัน | {{ SITE_NAME }}{% endblock %}
+
+{% block account_content %}
+<div class="stat-group mb-4">
+  <div class="stat"><div class="stat-value">{{ stats.month_pv|floatformat:0|intcomma }}</div><div class="stat-label">PV เดือนนี้</div></div>
+  <div class="stat"><div class="stat-value">{{ stats.month_sales|baht }}</div><div class="stat-label">ยอดซื้อเดือนนี้</div></div>
+  <div class="stat"><div class="stat-value">{{ stats.direct_count }}</div><div class="stat-label">แนะนำตรง</div></div>
+  <div class="stat"><div class="stat-value">{{ stats.team_count }}</div><div class="stat-label">ทีมทั้งหมด</div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-baseline mb-2">
+        <h2 class="h6 mb-0">เป้าหมาย PV เดือนนี้</h2>
+        <span class="small tabular">{{ stats.month_pv|floatformat:0|intcomma }} / {{ stats.pv_target|floatformat:0|intcomma }} PV</span>
+      </div>
+      <div class="progress mb-2" role="progressbar" aria-label="ความคืบหน้า PV" aria-valuenow="{{ stats.pv_percent }}" aria-valuemin="0" aria-valuemax="100" style="height:10px">
+        <div class="progress-bar bg-primary" style="width:{{ stats.pv_percent }}%"></div>
+      </div>
+      <p class="small text-body-secondary mb-0">
+        {% if stats.pv_remaining %}อีก {{ stats.pv_remaining|floatformat:0|intcomma }} PV จึงจะมีสิทธิ์รับรายได้ตามแผน Affiliate เดือนนี้
+        {% else %}ถึงเป้าหมายแล้ว มีสิทธิ์รับรายได้ตามแผน Affiliate เดือนนี้{% endif %}
+      </p>
+    </div></div>
+  </div>
+  <div class="col-lg-6">{% include "members/partials/affiliate_link.html" %}</div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+  <h2 class="h5 mb-0">คำสั่งซื้อล่าสุด</h2>
+  <a class="btn btn-outline-ink btn-sm" href="{% url 'members:orders' %}">ดูทั้งหมด</a>
+</div>
+{% include "members/partials/order_table.html" %}
+{% endblock %}
