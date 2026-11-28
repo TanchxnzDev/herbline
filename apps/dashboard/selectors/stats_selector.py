@@ -13,7 +13,7 @@ from django.db.models import Count, DecimalField, F, Q, Sum
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
 
-from apps.catalog.models import Product
+from apps.catalog.selectors import stock_selector
 from apps.members.models import Member
 from apps.orders.models import Order, OrderItem
 
@@ -143,10 +143,7 @@ def overview() -> dict:
         "month_prev": summary(month.previous()),
         "counts": counts,
         "new_members_month": Member.objects.filter(created_at__gte=month.start_dt).count(),
-        "low_stock": list(
-            Product.objects.filter(is_active=True, track_stock=True, stock__lte=5)
-            .only("id", "name", "stock").order_by("stock")[:8]
-        ),
+        "low_stock": stock_selector.low_stock(limit=8),
         "recent_orders": list(
             Order.objects.only("id", "number", "full_name", "total", "status", "created_at").order_by("-created_at")[:8]
         ),

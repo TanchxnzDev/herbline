@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date
 
 from django.contrib.auth import get_user_model
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, F, Prefetch, Q
 
 from apps.catalog.models import Category, Product
 from apps.content.models import Article, Page, ResearchDoc, ReviewCase
@@ -64,7 +64,7 @@ def orders_for_print(ids: list[int]):
 # ---------------------------------------------------------------------------
 def products(*, q: str = "", category: str = "", state: str = ""):
     qs = Product.objects.select_related("category").only(
-        "id", "name", "sku", "slug", "price", "member_price", "pv", "stock", "track_stock", "image",
+        "id", "name", "sku", "slug", "price", "member_price", "pv", "stock", "track_stock", "low_stock_level", "image",
         "is_active", "is_featured", "is_bestseller", "category__name",
     )
     if q:
@@ -76,7 +76,7 @@ def products(*, q: str = "", category: str = "", state: str = ""):
     elif state == "inactive":
         qs = qs.filter(is_active=False)
     elif state == "low_stock":
-        qs = qs.filter(track_stock=True, stock__lte=5)
+        qs = qs.filter(track_stock=True, stock__lte=F("low_stock_level"))
     elif state == "no_pv":
         qs = qs.filter(pv=0)
     return qs.order_by("category__sort_order", "sort_order", "id")

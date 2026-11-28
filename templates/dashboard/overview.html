@@ -30,7 +30,10 @@
   </div>
   <div class="col-xl-4">
     <div class="card h-100"><div class="card-body p-4">
-      <h2 class="h6 mb-3">สินค้าใกล้หมด</h2>
+      <div class="d-flex justify-content-between align-items-baseline mb-3">
+        <h2 class="h6 mb-0">สินค้าใกล้หมด</h2>
+        {% if perms.catalog.add_stockmovement %}<a class="small" href="{% url 'dashboard:stock_receive' %}">รับสินค้าเข้า</a>{% endif %}
+      </div>
       {% if low_stock %}
         <ul class="list-unstyled small d-grid gap-2 mb-0">
           {% for p in low_stock %}

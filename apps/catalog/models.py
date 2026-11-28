@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
@@ -48,6 +49,9 @@ class Product(TimeStampedModel):
 
     stock = models.IntegerField("สต็อก", default=0)
     track_stock = models.BooleanField("ตัดสต็อก", default=False, help_text="ปิดไว้ = ขายได้ไม่จำกัด")
+    low_stock_level = models.PositiveIntegerField(
+        "แจ้งเตือนเมื่อเหลือ", default=5, help_text="เหลือเท่านี้หรือน้อยกว่า = ขึ้นในรายการใกล้หมดและส่งอีเมลแจ้ง",
+    )
 
     image = models.ImageField("รูปหลัก", upload_to="products/", blank=True)
     is_active = models.BooleanField("เปิดขาย", default=True)
@@ -87,6 +91,10 @@ class Product(TimeStampedModel):
     def in_stock(self) -> bool:
         return not self.track_stock or self.stock > 0
 
+    @property
+    def is_low_stock(self) -> bool:
+        return self.track_stock and self.stock <= self.low_stock_level
+
 
 class ProductImage(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images", verbose_name="สินค้า")
@@ -101,3 +109,41 @@ class ProductImage(models.Model):
 
     def __str__(self) -> str:
         return f"{self.product_id}:{self.image.name}"
+
+
+class StockMovement(models.Model):
+    """
+    ทุกการเปลี่ยนจำนวนสต็อก 1 ครั้ง = 1 แถว (แก้/ลบไม่ได้ในระบบ)
+    ใช้ตอบคำถาม "ของหายไปไหน" และเทียบกับยอดตรวจนับ
+    Product.stock คือยอดปัจจุบัน ส่วน balance_after ของแถวล่าสุดต้องเท่ากันเสมอ
+    """
+
+    class Reason(models.TextChoices):
+        SALE = "sale", "ขาย"
+        CANCEL = "cancel", "คืนจากยกเลิกคำสั่งซื้อ"
+        RECEIVE = "receive", "รับเข้า"
+        WRITE_OFF = "write_off", "ตัดออก (เสียหาย/หมดอายุ/สูญหาย)"
+        COUNT = "count", "ปรับตามยอดตรวจนับ"
+        INITIAL = "initial", "ยอดตั้งต้น"
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="stock_movements", verbose_name="สินค้า")
+    change = models.IntegerField("จำนวนที่เปลี่ยน")
+    balance_after = models.IntegerField("คงเหลือหลังเปลี่ยน")
+    reason = models.CharField("เหตุผล", max_length=20, choices=Reason.choices)
+    # SET_NULL: ลบคำสั่งซื้อทดสอบได้ แต่ประวัติสต็อกยังอยู่ (เลขคำสั่งซื้อเก็บใน reference ด้วย)
+    order = models.ForeignKey("orders.Order", on_delete=models.SET_NULL, null=True, blank=True,
+                              related_name="stock_movements", verbose_name="คำสั่งซื้อ")
+    reference = models.CharField("อ้างอิง", max_length=60, blank=True, help_text="เช่น เลขใบส่งของจากผู้ผลิต")
+    note = models.CharField("หมายเหตุ", max_length=255, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="+", verbose_name="ผู้ทำรายการ")
+    created_at = models.DateTimeField("เวลา", auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "ความเคลื่อนไหวสต็อก"
+        verbose_name_plural = "ความเคลื่อนไหวสต็อก"
+        ordering = ["-created_at", "-id"]
+        indexes = [models.Index(fields=["product", "-created_at"]), models.Index(fields=["reason", "-created_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.product_id} {self.change:+d} ({self.reason})"

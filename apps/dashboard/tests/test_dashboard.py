@@ -61,7 +61,7 @@ class AccessTests(TestCase):
             reverse("dashboard:products") + "?mode=quick", reverse("dashboard:product_edit", args=[p.pk]),
             reverse("dashboard:product_new"), reverse("dashboard:members"), reverse("dashboard:member_detail", args=[m.pk]),
             reverse("dashboard:reports"), reverse("dashboard:reports") + "?p=year", reverse("dashboard:users"),
-            reverse("dashboard:user_new"),
+            reverse("dashboard:user_new"), reverse("dashboard:stock"), reverse("dashboard:stock_receive"),
         ] + [reverse("dashboard:content", args=[k]) for k in ("articles", "pages", "reviews", "research", "awards")] \
           + [reverse("dashboard:content_new", args=[k]) for k in ("articles", "reviews", "research", "awards")]
         for url in urls:
@@ -125,8 +125,9 @@ class ProductAdminTests(TestCase):
             f"price_{self.p2.pk}": "200", f"member_price_{self.p2.pk}": "", f"pv_{self.p2.pk}": "0", f"stock_{self.p2.pk}": "0",
         })
         self.p1.refresh_from_db()
+        # p1 ไม่ได้เปิดตัดสต็อก: ช่องสต็อกไม่มีผล (การแก้สต็อกทดสอบใน catalog/tests/test_stock.py)
         self.assertEqual((self.p1.price, self.p1.member_price, self.p1.pv, self.p1.stock),
-                         (Decimal("1100.50"), Decimal("990"), Decimal("80"), 3))
+                         (Decimal("1100.50"), Decimal("990"), Decimal("80"), 0))
         self.assertEqual(AuditLog.objects.filter(action="product.quick_edit").count(), 1)  # p2 ไม่เปลี่ยน
 
     def test_bulk_deactivate(self):

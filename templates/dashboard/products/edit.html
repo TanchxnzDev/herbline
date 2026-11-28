@@ -3,7 +3,7 @@
 {% block title %}{% if product.pk %}{{ product.name }}{% else %}เพิ่มสินค้า{% endif %} | หลังบ้าน{% endblock %}
 {% block page_title %}<a class="text-ink-3 text-decoration-none" href="{% url 'dashboard:products' %}">สินค้า</a> / {% if product.pk %}แก้ไข{% else %}เพิ่มใหม่{% endif %}{% endblock %}
 {% block page_actions %}
-  {% if product.pk %}<a class="btn btn-outline-ink btn-sm" href="{{ product.get_absolute_url }}" target="_blank">ดูหน้าร้าน</a>{% endif %}
+  {% if storefront_url %}<a class="btn btn-outline-ink btn-sm" href="{{ storefront_url }}" target="_blank">ดูหน้าร้าน</a>{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -29,7 +29,8 @@
         {% include "dashboard/partials/form_field.html" with field=form.compare_at_price col="col-md-4" %}
         {% include "dashboard/partials/form_field.html" with field=form.member_price col="col-md-4" %}
         {% include "dashboard/partials/form_field.html" with field=form.pv col="col-md-4" %}
-        {% include "dashboard/partials/form_field.html" with field=form.stock col="col-md-4" %}
+        {% if not product.pk %}{% include "dashboard/partials/form_field.html" with field=form.stock col="col-md-4" %}{% endif %}
+        {% include "dashboard/partials/form_field.html" with field=form.low_stock_level col="col-md-4" %}
         {% include "dashboard/partials/form_field.html" with field=form.track_stock col="col-md-4" %}
       </div></div>
 
@@ -66,11 +67,13 @@
         {% include "dashboard/partials/form_field.html" with field=form.slug %}
         <div class="col-12 pt-2"><button class="btn btn-primary w-100" type="submit">บันทึก</button></div>
       </div></div>
+      {% if stock_form %}{% include "dashboard/products/_stock_card.html" %}{% endif %}
       {% if product.pk %}{% include "dashboard/partials/history.html" %}{% endif %}
     </div>
   </div>
 </form>
-{# ฟอร์มลบรูปแยกออกมา (ฟอร์มซ้อนกันไม่ได้) #}
+{# ฟอร์มลบรูป / ปรับสต็อก แยกออกมา (ฟอร์มซ้อนกันไม่ได้) #}
+{% if stock_form %}<form id="stock-adjust" method="post" action="{% url 'dashboard:stock_adjust' product.id %}" class="d-none">{% csrf_token %}</form>{% endif %}
 {% for img in images %}
   <form id="del-img-{{ img.id }}" method="post" action="{% url 'dashboard:product_image_delete' img.id %}" class="d-none">{% csrf_token %}</form>
 {% endfor %}

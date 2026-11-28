@@ -42,7 +42,7 @@ def change_status(order_id: int, new_status: str, *, user, note: str = "") -> Or
         order_service.mark_paid(order.pk)  # รับชำระนอกระบบ เช่น โอนเงิน (ส่งอีเมลให้ลูกค้าด้วย)
     elif new_status == S.CANCELLED:
         if old == S.PENDING_PAYMENT:
-            order_service.cancel_order(order.pk)  # คืนสต็อก
+            order_service.cancel_order(order.pk, user=user)  # คืนสต็อก
         else:
             _cancel_paid(order, user=user, note=note)
     else:
@@ -56,12 +56,10 @@ def change_status(order_id: int, new_status: str, *, user, note: str = "") -> Or
 def _cancel_paid(order: Order, *, user=None, note: str = "") -> None:
     """ยกเลิกคำสั่งซื้อที่จ่ายแล้ว: คืนสต็อก + ออกใบลดหนี้ (การคืนเงินทำที่ Omise Dashboard)"""
     from apps.billing.services import document_service
-    from apps.catalog.services.product_service import adjust_stock
+    from apps.catalog.services import stock_service
 
     document_service.issue_credit_note(order.pk, reason=note or "ยกเลิกคำสั่งซื้อ", user=user)
-
-    for product_id, qty in order.items.exclude(product=None).values_list("product_id", "quantity"):
-        adjust_stock(product_id, qty)
+    stock_service.restore(order, user=user)
     Order.objects.filter(pk=order.pk).update(status=S.CANCELLED, updated_at=timezone.now())
 
 

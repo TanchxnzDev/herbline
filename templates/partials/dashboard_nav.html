@@ -11,6 +11,9 @@
   {% if perms.catalog.view_product %}
     <a class="dash-nav-link {% if current|slice:':18' == 'dashboard:product' %}active{% endif %}" href="{% url 'dashboard:products' %}">{% icon "box" %} สินค้า</a>
   {% endif %}
+  {% if perms.catalog.view_stockmovement %}
+    <a class="dash-nav-link {% if current|slice:':15' == 'dashboard:stock' %}active{% endif %}" href="{% url 'dashboard:stock' %}">{% icon "box" %} สต็อก</a>
+  {% endif %}
   {% if perms.billing.view_taxdocument %}
     <a class="dash-nav-link {% if current|slice:':19' == 'dashboard:document' %}active{% endif %}" href="{% url 'dashboard:documents' %}">{% icon "file" %} ใบเสร็จ / ใบกำกับภาษี</a>
   {% endif %}

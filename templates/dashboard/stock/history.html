@@ -1,0 +1,63 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}สต็อก | หลังบ้าน{% endblock %}
+{% block page_title %}สต็อก{% if product %} / {{ product.name }}{% endif %}{% endblock %}
+{% block page_actions %}
+  {% if perms.catalog.add_stockmovement %}<a class="btn btn-primary btn-sm" href="{% url 'dashboard:stock_receive' %}">รับสินค้าเข้า</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if low_stock %}
+  <div class="card border-warning mb-4"><div class="card-body p-4">
+    <h2 class="h6">สินค้าใกล้หมด {{ low_stock|length }} รายการ</h2>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>สินค้า</th><th class="text-end">คงเหลือ</th><th class="text-end">แจ้งเตือนที่</th></tr></thead>
+        <tbody class="tabular">
+          {% for p in low_stock %}
+            <tr>
+              <td><a href="{% url 'dashboard:product_edit' p.id %}">{{ p.name }}</a>{% if p.sku %} <span class="small text-ink-3">{{ p.sku }}</span>{% endif %}</td>
+              <td class="text-end"><span class="badge {% if p.stock <= 0 %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">{{ p.stock }}</span></td>
+              <td class="text-end text-ink-3">{{ p.low_stock_level }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div></div>
+{% endif %}
+
+<div class="d-flex gap-2 overflow-auto pb-2 mb-3">
+  <a class="chip {% if not reason %}active{% endif %}" href="?{% if product %}product={{ product.id }}{% endif %}">ทั้งหมด</a>
+  {% for value, label in reasons %}<a class="chip text-nowrap {% if reason == value %}active{% endif %}" href="?reason={{ value }}{% if product %}&product={{ product.id }}{% endif %}">{{ label }}</a>{% endfor %}
+</div>
+<form class="row g-2 mb-3" method="get">
+  <input type="hidden" name="reason" value="{{ reason }}">
+  {% if product %}<input type="hidden" name="product" value="{{ product.id }}">{% endif %}
+  <div class="col-md-6"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="ค้นหา ชื่อสินค้า / รหัส / เลขอ้างอิง" aria-label="ค้นหา"></div>
+  {% if product %}<div class="col-auto align-self-center"><a class="small" href="?reason={{ reason }}">ดูทุกสินค้า</a></div>{% endif %}
+</form>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>เวลา</th><th>สินค้า</th><th>รายการ</th><th class="text-end">จำนวน</th><th class="text-end">คงเหลือ</th><th>อ้างอิง</th><th>ผู้ทำ</th></tr></thead>
+      <tbody class="tabular">
+        {% for m in page_obj %}
+          <tr>
+            <td class="text-nowrap">{{ m.created_at|date:"j/n/Y H:i" }}</td>
+            <td><a href="?product={{ m.product.id }}">{{ m.product.name }}</a></td>
+            <td class="text-nowrap">{{ m.get_reason_display }}{% if m.note %}<div class="small text-ink-3 text-wrap">{{ m.note }}</div>{% endif %}</td>
+            <td class="text-end text-nowrap {% if m.change < 0 %}text-danger{% else %}text-success{% endif %}">{% if m.change > 0 %}+{% endif %}{{ m.change }}</td>
+            <td class="text-end">{{ m.balance_after }}</td>
+            <td class="text-nowrap">{% if m.order %}<a href="{% url 'dashboard:order_detail' m.order.id %}">{{ m.order.number }}</a>{% else %}{{ m.reference|default:"-" }}{% endif %}</td>
+            <td class="text-nowrap">{% if m.created_by %}{{ m.created_by.username }}{% elif m.reason == "sale" %}ลูกค้า{% else %}ระบบ{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center text-ink-3 py-5">ยังไม่มีความเคลื่อนไหว (บันทึกเฉพาะสินค้าที่เปิดตัดสต็อก)</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

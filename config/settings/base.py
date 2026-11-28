@@ -195,6 +195,8 @@ CELERY_TASK_SOFT_TIME_LIMIT = 240
 EMAIL_CONFIG = env.email("EMAIL_URL", default="consolemail://")
 vars().update(EMAIL_CONFIG)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Herbline <no-reply@herblinebloom.com>")
+# อีเมลรับแจ้งสินค้าใกล้หมด (คั่นด้วย ,) เว้นว่าง = ส่งหาพนักงานบทบาทผู้ดูแลระบบ/คลังสินค้า
+STOCK_ALERT_EMAILS = env.list("STOCK_ALERT_EMAILS", default=[])
 
 # ---------------------------------------------------------------------------
 # Integrations (ค่าจริงอยู่ใน .env)

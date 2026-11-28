@@ -1,0 +1,48 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}รับสินค้าเข้า | หลังบ้าน{% endblock %}
+{% block page_title %}<a class="text-ink-3 text-decoration-none" href="{% url 'dashboard:stock' %}">สต็อก</a> / รับสินค้าเข้า{% endblock %}
+
+{% block content %}
+{% if not has_products %}
+  <div class="alert alert-info">ยังไม่มีสินค้าที่เปิด "ตัดสต็อก" เปิดได้ที่หน้าแก้สินค้า แล้วกลับมารับเข้าที่นี่</div>
+{% else %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ formset.management_form }}
+  <div class="row g-4">
+    <div class="col-xl-8">
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>สินค้า</th><th style="width:8rem" class="text-end">จำนวนรับเข้า</th></tr></thead>
+            <tbody>
+              {% for row in formset %}
+                <tr>
+                  <td>
+                    {{ row.product }}
+                    {% if row.non_field_errors %}<div class="small text-danger mt-1">{{ row.non_field_errors|join:" " }}</div>{% endif %}
+                    {% if row.product.errors %}<div class="small text-danger mt-1">{{ row.product.errors|join:" " }}</div>{% endif %}
+                  </td>
+                  <td>
+                    {{ row.quantity }}
+                    {% if row.quantity.errors %}<div class="small text-danger mt-1">{{ row.quantity.errors|join:" " }}</div>{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="small text-ink-3 mt-2">แถวที่เว้นว่างจะไม่ถูกบันทึก ถ้ามีมากกว่า {{ formset.total_form_count }} รายการ บันทึกแล้วรับเข้าอีกรอบ</p>
+    </div>
+    <div class="col-xl-4">
+      <div class="card"><div class="card-body p-4 row g-3">
+        {% include "dashboard/partials/form_field.html" with field=form.reference %}
+        {% include "dashboard/partials/form_field.html" with field=form.note %}
+        <div class="col-12"><button class="btn btn-primary w-100" type="submit">บันทึกรับเข้า</button></div>
+      </div></div>
+    </div>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

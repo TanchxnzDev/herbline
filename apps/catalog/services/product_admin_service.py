@@ -6,7 +6,8 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import FileField
 
-from apps.catalog.models import Product, ProductImage
+from apps.catalog.models import Product, ProductImage, StockMovement
+from apps.catalog.services import stock_service
 from apps.core.services import audit_service
 from apps.core.services.text_service import clean_html, unique_slug
 
@@ -24,6 +25,10 @@ BULK_ACTIONS = {
 def save_product(instance: Product, data: dict, *, user, new_images=()) -> Product:
     """data = form.cleaned_data (ไม่รวมไฟล์แกลเลอรี)"""
     is_new = instance.pk is None
+    # ยอดสต็อกเปลี่ยนผ่าน stock_service เท่านั้น (สินค้าใหม่: ยอดตั้งต้น)
+    opening_stock = data.pop("stock", 0) or 0
+    if is_new:
+        instance.stock = 0
     if "description" in data:
         data["description"] = clean_html(data["description"])
     changes = {} if is_new else audit_service.diff(instance, data)
@@ -42,6 +47,9 @@ def save_product(instance: Product, data: dict, *, user, new_images=()) -> Produ
             for i, f in enumerate(new_images, start=1)
         )
     audit_service.log(user, "product.create" if is_new else "product.update", instance, changes)
+    if is_new and instance.track_stock and opening_stock > 0:
+        stock_service.move(instance.pk, opening_stock, reason=StockMovement.Reason.INITIAL, user=user)
+        instance.stock = opening_stock
     return instance
 
 
@@ -57,10 +65,19 @@ def bulk_action(product_ids: list[int], action: str, *, user) -> int:
 
 
 @transaction.atomic
-def bulk_update_prices(rows: dict[int, dict], *, user) -> int:
-    """แก้ราคา / ราคาสมาชิก / PV / สต็อก หลายรายการจากตารางเดียว"""
+def bulk_update_prices(rows: dict[int, dict], *, user, counts: dict[int, int] | None = None) -> int:
+    """
+    แก้ราคา / ราคาสมาชิก / PV หลายรายการจากตารางเดียว
+    counts = ยอดสต็อกที่พิมพ์ในตาราง ถือเป็นยอดตรวจนับ บันทึกส่วนต่างเป็นประวัติสต็อก
+    """
     products = Product.objects.in_bulk(list(rows))
     changed = []
+    counted = 0
+    for pk, stock in (counts or {}).items():
+        product = products.get(pk)
+        if product and product.track_stock and stock != product.stock:
+            stock_service.set_count(pk, stock, user=user, note="แก้จากตารางสินค้า")
+            counted += 1
     for pk, values in rows.items():
         product = products.get(pk)
         if product is None:
@@ -72,8 +89,8 @@ def bulk_update_prices(rows: dict[int, dict], *, user) -> int:
             setattr(product, field, value)
         changed.append(product)
         audit_service.log(user, "product.quick_edit", product, diff)
-    Product.objects.bulk_update(changed, ["price", "member_price", "pv", "stock"])
-    return len(changed)
+    Product.objects.bulk_update(changed, ["price", "member_price", "pv"])
+    return len(changed) + counted
 
 
 def parse_decimal(value: str) -> Decimal | None:

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from django.db import transaction
 from django.utils import timezone
 
-from apps.catalog.services.product_service import OutOfStockError, adjust_stock
+from apps.catalog.services import stock_service
 from apps.orders.models import Cart, Order, OrderItem
 from apps.orders.services import cart_service
 
@@ -60,12 +60,6 @@ def create_order_from_cart(
     order.number = _order_number(order.pk)
     order.save(update_fields=["number"])
 
-    try:
-        for line in summary.lines:
-            adjust_stock(line.product.pk, -line.quantity)
-    except OutOfStockError as exc:
-        raise CheckoutError("สินค้าบางรายการมีไม่พอ กรุณาตรวจสอบตะกร้าอีกครั้ง") from exc
-
     OrderItem.objects.bulk_create(
         OrderItem(
             order=order,
@@ -79,6 +73,10 @@ def create_order_from_cart(
         )
         for line in summary.lines
     )
+    try:
+        stock_service.sell(order)
+    except stock_service.OutOfStockError as exc:
+        raise CheckoutError("สินค้าบางรายการมีไม่พอ กรุณาตรวจสอบตะกร้าอีกครั้ง") from exc
     cart.items.all().delete()
     return order
 
@@ -101,13 +99,12 @@ def mark_paid(order_id: int) -> bool:
 
 
 @transaction.atomic
-def cancel_order(order_id: int) -> bool:
+def cancel_order(order_id: int, *, user=None) -> bool:
     """ยกเลิกคำสั่งซื้อที่ยังไม่ชำระ และคืนสต็อก"""
     order = Order.objects.select_for_update().filter(pk=order_id, status=Order.Status.PENDING_PAYMENT).first()
     if order is None:
         return False
-    for product_id, qty in order.items.exclude(product=None).values_list("product_id", "quantity"):
-        adjust_stock(product_id, qty)
+    stock_service.restore(order, user=user)
     order.status = Order.Status.CANCELLED
     order.save(update_fields=["status", "updated_at"])
     return True

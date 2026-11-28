@@ -5,7 +5,7 @@
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
     <div class="d-flex align-items-center gap-2 mb-2">
-      <span class="small text-ink-3">แก้ในตารางแล้วกดบันทึก (ราคาสมาชิกเว้นว่าง = ใช้ราคาปกติ)</span>
+      <span class="small text-ink-3">แก้ในตารางแล้วกดบันทึก (ราคาสมาชิกเว้นว่าง = ใช้ราคาปกติ, สต็อกที่แก้ = ยอดตรวจนับ บันทึกในประวัติสต็อก)</span>
       <button class="btn btn-primary btn-sm ms-auto" type="submit">บันทึกทั้งหมด</button>
     </div>
     <div class="table-card">
@@ -19,7 +19,7 @@
                 <td><input class="form-control form-control-sm text-end" name="price_{{ p.id }}" value="{{ p.price|floatformat:'2u' }}" inputmode="decimal" aria-label="ราคา {{ p.name }}"></td>
                 <td><input class="form-control form-control-sm text-end" name="member_price_{{ p.id }}" value="{% if p.member_price is not None %}{{ p.member_price|floatformat:'2u' }}{% endif %}" inputmode="decimal" aria-label="ราคาสมาชิก {{ p.name }}"></td>
                 <td><input class="form-control form-control-sm text-end" name="pv_{{ p.id }}" value="{{ p.pv|floatformat:'u' }}" inputmode="decimal" aria-label="PV {{ p.name }}"></td>
-                <td><input class="form-control form-control-sm text-end" name="stock_{{ p.id }}" value="{{ p.stock }}" inputmode="numeric" aria-label="สต็อก {{ p.name }}"></td>
+                <td>{% if p.track_stock and perms.catalog.add_stockmovement %}<input class="form-control form-control-sm text-end" name="stock_{{ p.id }}" value="{{ p.stock }}" inputmode="numeric" aria-label="สต็อก {{ p.name }}">{% elif p.track_stock %}<span class="d-block text-end tabular">{{ p.stock }}</span>{% else %}<span class="d-block text-end small text-ink-3">ไม่จำกัด</span>{% endif %}</td>
               </tr>
             {% endfor %}
           </tbody>
@@ -57,7 +57,7 @@
                 <td class="text-end">{{ p.price|baht }}</td>
                 <td class="text-end">{% if p.member_price is not None %}{{ p.member_price|baht }}{% else %}<span class="text-ink-3">-</span>{% endif %}</td>
                 <td class="text-end">{% if p.pv %}{{ p.pv|floatformat:0 }}{% else %}<span class="text-ink-3">0</span>{% endif %}</td>
-                <td class="text-end">{% if p.track_stock %}{{ p.stock }}{% else %}<span class="text-ink-3">ไม่จำกัด</span>{% endif %}</td>
+                <td class="text-end">{% if p.track_stock %}<span class="{% if p.is_low_stock %}text-danger fw-semibold{% endif %}">{{ p.stock }}</span>{% else %}<span class="text-ink-3">ไม่จำกัด</span>{% endif %}</td>
                 <td>
                   {% if p.is_active %}<span class="badge badge-soft-success">เปิดขาย</span>{% else %}<span class="badge badge-soft-secondary">ปิด</span>{% endif %}
                   {% if p.is_featured %}<span class="badge badge-soft-info">แนะนำ</span>{% endif %}

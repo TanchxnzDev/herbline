@@ -34,7 +34,7 @@ class ProductForm(BootstrapMixin, forms.ModelForm):
         model = Product
         fields = [
             "name", "category", "sku", "short_description", "description", "registration_no", "package_size",
-            "price", "compare_at_price", "member_price", "pv", "stock", "track_stock", "image",
+            "price", "compare_at_price", "member_price", "pv", "stock", "track_stock", "low_stock_level", "image",
             "is_active", "is_featured", "is_bestseller", "sort_order", "slug",
         ]
         widgets = {"description": forms.Textarea(attrs={"rows": 10})}
@@ -47,6 +47,79 @@ class ProductForm(BootstrapMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["slug"].required = False
+        self.fields["low_stock_level"].required = False
+        if self.instance.pk:
+            # สินค้าที่มีอยู่แล้ว: เปลี่ยนยอดได้ทางการ์ดสต็อกเท่านั้น (ต้องมีเหตุผล + เก็บประวัติ)
+            del self.fields["stock"]
+        else:
+            self.fields["stock"].label = "สต็อกตั้งต้น"
+            self.fields["stock"].min_value = 0
+
+    def clean_low_stock_level(self):
+        value = self.cleaned_data.get("low_stock_level")
+        if value is None:
+            return self.instance.low_stock_level if self.instance.pk else Product._meta.get_field("low_stock_level").default
+        return value
+
+
+class StockAdjustForm(BootstrapMixin, forms.Form):
+    """ปรับสต็อกจากหน้าแก้สินค้า"""
+
+    MODES = [
+        ("receive", "รับเข้า (+)"),
+        ("write_off", "ตัดออก เสียหาย/หมดอายุ/สูญหาย (-)"),
+        ("count", "ตั้งยอดตามที่นับได้"),
+    ]
+    mode = forms.ChoiceField(label="ทำรายการ", choices=MODES)
+    quantity = forms.IntegerField(label="จำนวน", min_value=0, help_text="ตั้งยอดตามที่นับได้ = ใส่จำนวนที่นับได้จริง")
+    reference = forms.CharField(label="อ้างอิง", max_length=60, required=False)
+    note = forms.CharField(label="เหตุผล / หมายเหตุ", max_length=255, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # การ์ดสต็อกอยู่ในฟอร์มหลักของหน้าแก้สินค้า: ผูกช่องกับฟอร์มแยกด้วย attribute form=
+        for field in self.fields.values():
+            field.widget.attrs.update({"form": "stock-adjust", "aria-label": field.label})
+        self.fields["quantity"].widget.attrs["placeholder"] = "จำนวน"
+        self.fields["reference"].widget.attrs["placeholder"] = "อ้างอิง (ถ้ามี)"
+        self.fields["note"].widget.attrs["placeholder"] = "เหตุผล / หมายเหตุ"
+
+    def clean(self):
+        data = super().clean()
+        mode, qty = data.get("mode"), data.get("quantity")
+        if mode in ("receive", "write_off") and qty == 0:
+            self.add_error("quantity", "ต้องมากกว่า 0")
+        if mode in ("write_off", "count") and not data.get("note", "").strip():
+            self.add_error("note", "กรุณาระบุเหตุผล (เก็บเป็นหลักฐาน)")
+        return data
+
+
+class StockReceiveRowForm(forms.Form):
+    """1 แถวในหน้ารับสินค้าเข้า เว้นว่างทั้งแถวได้"""
+
+    product = forms.TypedChoiceField(coerce=int, required=False, empty_value=None,
+                                     widget=forms.Select(attrs={"class": "form-select", "aria-label": "สินค้า"}))
+    quantity = forms.IntegerField(min_value=1, required=False, widget=forms.NumberInput(
+        attrs={"class": "form-control text-end", "inputmode": "numeric", "aria-label": "จำนวนรับเข้า"}))
+
+    def __init__(self, *args, product_choices=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        # choices ส่งเข้ามาจาก view (query ครั้งเดียว) ไม่ให้แต่ละแถว query เอง
+        self.fields["product"].choices = [("", "เลือกสินค้า"), *product_choices]
+
+    def clean(self):
+        data = super().clean()
+        if bool(data.get("product")) != bool(data.get("quantity")):
+            raise forms.ValidationError("ใส่ทั้งสินค้าและจำนวน")
+        return data
+
+
+StockReceiveFormSet = forms.formset_factory(StockReceiveRowForm, extra=8, max_num=30)
+
+
+class StockReceiveForm(BootstrapMixin, forms.Form):
+    reference = forms.CharField(label="อ้างอิง", max_length=60, required=False, help_text="เช่น เลขใบส่งของจากโรงงาน")
+    note = forms.CharField(label="หมายเหตุ", max_length=255, required=False)
 
 
 class OrderTrackingForm(BootstrapMixin, forms.Form):

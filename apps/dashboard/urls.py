@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import billing, content, members, orders, privacy, products, reports, users
+from .views import billing, content, members, orders, privacy, products, reports, stock, users
 
 app_name = "dashboard"
 
@@ -30,6 +30,9 @@ urlpatterns = [
     path("products/quick-save/", products.product_quick_save, name="product_quick_save"),
     path("products/<int:pk>/", products.product_edit, name="product_edit"),
     path("products/images/<int:image_id>/delete/", products.product_image_delete, name="product_image_delete"),
+    path("products/<int:pk>/stock/", stock.stock_adjust, name="stock_adjust"),
+    path("stock/", stock.stock_history, name="stock"),
+    path("stock/receive/", stock.stock_receive, name="stock_receive"),
 
     path("members/", members.member_list, name="members"),
     path("members/<int:pk>/", members.member_detail, name="member_detail"),

@@ -40,6 +40,10 @@ VIEWS = {
 
 
 def create_views(apps, schema_editor):
+    if schema_editor.connection.vendor == "sqlite":
+        # SQLite: สร้างหลัง migrate เสร็จทั้งชุด (apps/ai_analyst/reporting_views.py)
+        # ถ้าสร้างตรงนี้ migration ของตารางที่ view อ้างถึงซึ่งรันทีหลังจะล้ม
+        return
     with schema_editor.connection.cursor() as cursor:
         for name, sql in VIEWS.items():
             cursor.execute(f"DROP VIEW IF EXISTS {name}")

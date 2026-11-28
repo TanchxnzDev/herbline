@@ -11,12 +11,13 @@ ROLES: dict[str, list[str]] = {
         "orders.view_order", "orders.change_order",
         "billing.view_taxdocument", "billing.add_taxdocument",
         "members.view_member", "members.change_member",
-        "catalog.view_product",
+        "catalog.view_product", "catalog.view_stockmovement",
         "dashboard.view_reports", "dashboard.export_data", "dashboard.use_ai",
     ],
     "คลังสินค้า": [
         "orders.view_order", "orders.change_order",
         "catalog.view_product", "catalog.change_product", "catalog.add_product",
+        "catalog.view_stockmovement", "catalog.add_stockmovement",
     ],
     "คอนเทนต์": [
         "catalog.view_product", "catalog.change_product",

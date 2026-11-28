@@ -1,0 +1,36 @@
+{% comment %}
+การ์ดสต็อกในหน้าแก้สินค้า อยู่ในฟอร์มหลัก แต่ช่องทั้งหมดผูกกับ <form id="stock-adjust">
+ที่อยู่นอกฟอร์มหลัก (ฟอร์มซ้อนกันไม่ได้)
+{% endcomment %}
+<div class="card"><div class="card-body p-4">
+  <div class="d-flex justify-content-between align-items-baseline mb-2">
+    <h2 class="h6 mb-0">สต็อก</h2>
+    {% if perms.catalog.view_stockmovement %}<a class="small" href="{% url 'dashboard:stock' %}?product={{ product.id }}">ประวัติทั้งหมด</a>{% endif %}
+  </div>
+  <p class="mb-3"><span class="fs-4 fw-semibold tabular">{{ product.stock }}</span> ชิ้น
+    {% if product.is_low_stock %}<span class="badge {% if product.stock <= 0 %}badge-soft-danger{% else %}badge-soft-warning{% endif %} ms-1">ใกล้หมด</span>{% endif %}
+  </p>
+
+  {% if perms.catalog.add_stockmovement %}
+    <div class="row g-2 mb-3">
+      <div class="col-12">{{ stock_form.mode }}</div>
+      <div class="col-5">{{ stock_form.quantity }}</div>
+      <div class="col-7">{{ stock_form.reference }}</div>
+      <div class="col-12">{{ stock_form.note }}</div>
+      <div class="col-12"><button class="btn btn-outline-ink btn-sm w-100" type="submit" form="stock-adjust">บันทึกสต็อก</button></div>
+    </div>
+  {% endif %}
+
+  {% if movements %}
+    <ul class="list-unstyled small d-grid gap-1 mb-0 tabular">
+      {% for m in movements %}
+        <li class="d-flex justify-content-between gap-2">
+          <span class="text-truncate">{{ m.created_at|date:"j/n H:i" }} {{ m.get_reason_display }}{% if m.order %} {{ m.order.number }}{% endif %}</span>
+          <span class="text-nowrap {% if m.change < 0 %}text-danger{% else %}text-success{% endif %}">{% if m.change > 0 %}+{% endif %}{{ m.change }} = {{ m.balance_after }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="small text-ink-3 mb-0">ยังไม่มีความเคลื่อนไหว</p>
+  {% endif %}
+</div></div>

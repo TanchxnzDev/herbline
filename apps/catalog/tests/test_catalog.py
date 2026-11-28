@@ -7,7 +7,6 @@ from django.urls import reverse
 from apps.catalog.models import Category, Product
 from apps.catalog.selectors import product_selector
 from apps.catalog.services.legacy_import_service import parse_listing, parse_product_page
-from apps.catalog.services.product_service import OutOfStockError, adjust_stock
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -31,26 +30,6 @@ class ProductModelTests(TestCase):
         p = make_product(self.cat, price=Decimal("590"), compare_at_price=Decimal("500"))
         self.assertFalse(p.is_on_sale)
         self.assertEqual(p.discount_percent, 0)
-
-
-class StockServiceTests(TestCase):
-    def setUp(self):
-        self.cat = Category.objects.create(name="เสริมสุขภาพ", slug="health")
-
-    def test_adjust_stock(self):
-        p = make_product(self.cat, stock=5, track_stock=True)
-        self.assertEqual(adjust_stock(p.pk, -2), 3)
-        p.refresh_from_db()
-        self.assertEqual(p.stock, 3)
-
-    def test_cannot_go_negative(self):
-        p = make_product(self.cat, stock=1, track_stock=True)
-        with self.assertRaises(OutOfStockError):
-            adjust_stock(p.pk, -2)
-
-    def test_untracked_stock_unchanged(self):
-        p = make_product(self.cat, stock=0, track_stock=False)
-        self.assertEqual(adjust_stock(p.pk, -3), 0)
 
 
 class SelectorTests(TestCase):
