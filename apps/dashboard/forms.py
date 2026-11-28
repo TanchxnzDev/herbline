@@ -129,3 +129,30 @@ class StaffUserForm(BootstrapMixin, forms.ModelForm):
         if pw:
             validate_password(pw, self.instance)
         return pw
+
+
+class TaxInvoiceForm(BootstrapMixin, forms.Form):
+    """ข้อมูลผู้ซื้อสำหรับใบกำกับภาษีเต็มรูป (ลูกค้าแจ้งทาง LINE/โทร แล้วพนักงานกรอก)"""
+
+    name = forms.CharField(label="ชื่อผู้ซื้อ / บริษัท", max_length=255)
+    tax_id = forms.CharField(label="เลขประจำตัวผู้เสียภาษี", max_length=17)
+    branch = forms.CharField(label="สาขา", max_length=100, initial="สำนักงานใหญ่")
+    address = forms.CharField(label="ที่อยู่", widget=forms.Textarea(attrs={"rows": 3}))
+
+
+class CompanyProfileForm(BootstrapMixin, forms.Form):
+    legal_name = forms.CharField(label="ชื่อนิติบุคคล / ผู้ประกอบการ", max_length=255)
+    tax_id = forms.RegexField(label="เลขประจำตัวผู้เสียภาษี", regex=r"^\d{13}$", required=False,
+                              error_messages={"invalid": "ต้องเป็นตัวเลข 13 หลัก"})
+    branch = forms.CharField(label="สาขา", max_length=100)
+    address = forms.CharField(label="ที่อยู่", widget=forms.Textarea(attrs={"rows": 3}))
+    phone = forms.CharField(label="โทรศัพท์", max_length=100, required=False)
+    email = forms.EmailField(label="อีเมล", required=False)
+    vat_registered = forms.BooleanField(label="จดทะเบียนภาษีมูลค่าเพิ่ม (VAT)", required=False)
+    vat_rate = forms.DecimalField(label="อัตรา VAT (%)", max_digits=4, decimal_places=2, min_value=0, max_value=30)
+
+    def clean(self):
+        data = super().clean()
+        if data.get("vat_registered") and not data.get("tax_id"):
+            self.add_error("tax_id", "ผู้จด VAT ต้องมีเลขประจำตัวผู้เสียภาษี")
+        return data

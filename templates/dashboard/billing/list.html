@@ -1,0 +1,40 @@
+{% extends "layouts/dashboard.html" %}
+{% load ui %}
+{% block title %}ใบเสร็จ / ใบกำกับภาษี | หลังบ้าน{% endblock %}
+{% block page_title %}ใบเสร็จ / ใบกำกับภาษี{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 overflow-auto pb-2 mb-3">
+  <a class="chip {% if not doc_type %}active{% endif %}" href="?">ทั้งหมด</a>
+  {% for value, label in types %}<a class="chip {% if doc_type == value %}active{% endif %}" href="?type={{ value }}">{{ label }}</a>{% endfor %}
+</div>
+<form class="row g-2 mb-3" method="get">
+  <input type="hidden" name="type" value="{{ doc_type }}">
+  <div class="col-md-6"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="ค้นหา เลขที่เอกสาร / เลขคำสั่งซื้อ" aria-label="ค้นหา"></div>
+</form>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>เลขที่</th><th>ประเภท</th><th>วันที่</th><th>คำสั่งซื้อ</th><th>ผู้ซื้อ</th><th class="text-end">VAT</th><th class="text-end">ยอดรวม</th><th></th></tr></thead>
+      <tbody class="tabular">
+        {% for doc in page_obj %}
+          <tr>
+            <td class="text-nowrap"><a href="{% url 'dashboard:document_detail' doc.id %}" target="_blank" rel="noopener">{{ doc.number }}</a></td>
+            <td class="text-nowrap">{{ doc.get_doc_type_display }}</td>
+            <td class="text-nowrap">{{ doc.issued_at|date:"j/n/Y" }}</td>
+            <td><a href="{% url 'dashboard:order_detail' doc.order.id %}">{{ doc.order.number }}</a></td>
+            <td class="text-truncate" style="max-width:14rem">{{ doc.buyer.name }}</td>
+            <td class="text-end">{{ doc.vat_amount|baht:2 }}</td>
+            <td class="text-end">{{ doc.total|baht:2 }}</td>
+            <td>{% if doc.is_cancelled %}<span class="badge badge-soft-secondary">ยกเลิก</span>{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-center text-ink-3 py-5">ยังไม่มีเอกสาร</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}ข้อมูลบริษัท | หลังบ้าน{% endblock %}
+{% block page_title %}ข้อมูลบริษัท{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-7">
+    <form method="post" class="card" novalidate><div class="card-body p-4 d-grid gap-3">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger small mb-0">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      {% for field in form %}
+        {% if field.name == "vat_registered" %}
+          <div class="form-check">{{ field }}<label class="form-check-label" for="{{ field.auto_id }}">{{ field.label }}</label></div>
+        {% else %}
+          <div>
+            <label class="form-label" for="{{ field.auto_id }}">{{ field.label }}</label>
+            {{ field }}
+            {% for e in field.errors %}<div class="small text-danger mt-1">{{ e }}</div>{% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <div><button class="btn btn-primary" type="submit">บันทึก</button></div>
+    </div></form>
+  </div>
+  <div class="col-xl-5">
+    <div class="card"><div class="card-body p-4 small">
+      <h2 class="h6">ใช้ทำอะไร</h2>
+      <p>ข้อมูลนี้พิมพ์บนใบเสร็จ ใบกำกับภาษี และใบลดหนี้ ทุกใบเก็บข้อมูล ณ วันที่ออก แก้ตรงนี้ไม่ทำให้เอกสารเก่าเปลี่ยน</p>
+      <h2 class="h6 mt-3">จด VAT หรือไม่</h2>
+      <ul class="mb-0">
+        <li>ไม่จด: ออก "ใบเสร็จรับเงิน" ไม่แยก VAT</li>
+        <li>จด: ออก "ใบเสร็จรับเงิน/ใบกำกับภาษีอย่างย่อ" อัตโนมัติ และออกใบกำกับภาษีเต็มรูปให้ลูกค้าที่ขอได้</li>
+      </ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -10,6 +10,7 @@ urlpatterns = [
     path("staff/", include("apps.dashboard.urls")),
     path("products/", include("apps.catalog.urls")),
     path("", include("apps.orders.urls")),
+    path("", include("apps.billing.urls")),
     path("account/", include("apps.members.urls")),
     path("r/<str:code>/", member_views.referral_link, name="referral_link"),
     # content มี catch-all "<slug>/" สำหรับหน้าคงที่ จึงต้องอยู่ท้ายสุด

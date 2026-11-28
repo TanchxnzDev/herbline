@@ -43,6 +43,7 @@ LOCAL_APPS = [
     "apps.catalog",
     "apps.content",
     "apps.orders",
+    "apps.billing",
     "apps.members",
     "apps.dashboard",
     "apps.ai_analyst",

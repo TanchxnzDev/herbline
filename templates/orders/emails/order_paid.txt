@@ -4,3 +4,4 @@
 เราจะจัดส่งสินค้าและแจ้งเลขพัสดุให้ทราบอีกครั้ง
 
 ดูคำสั่งซื้อ: {{ site_url }}{{ order.get_absolute_url }}
+{% if receipt %}{{ receipt.title }} เลขที่ {{ receipt.number }}: {{ receipt_url }}{% endif %}

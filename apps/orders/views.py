@@ -8,10 +8,12 @@ from django.shortcuts import redirect, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.billing import selectors as billing_selectors
 from apps.core.selectors import address_selector
 from apps.members.selectors import member_selector
 from apps.members.services import referral_service
 
+from .access import MY_ORDERS_KEY, can_view_order
 from .forms import CheckoutForm
 from .models import Order
 from .payments.base import PaymentGatewayError
@@ -21,18 +23,11 @@ from .tasks import refresh_payment_task, send_order_created_email_task
 
 logger = logging.getLogger(__name__)
 
-MY_ORDERS_KEY = "my_orders"  # public_id ของคำสั่งซื้อที่ลูกค้าทั่วไปสร้างใน session นี้
-
-
-def _can_view(request, order: Order) -> bool:
-    if request.user.is_authenticated and (order.user_id == request.user.pk or request.user.is_staff):
-        return True
-    return str(order.public_id) in request.session.get(MY_ORDERS_KEY, [])
 
 
 def _get_order_or_404(request, public_id) -> Order:
     order = order_selector.get_order_by_public_id(public_id)
-    if order is None or not _can_view(request, order):
+    if order is None or not can_view_order(request, order):
         raise Http404
     return order
 
@@ -154,6 +149,7 @@ def order_detail(request, public_id):
         refresh_payment_task.delay(payment.charge_id)
     return render(request, "orders/order_detail.html", {
         "order": order, "payment": payment, "is_mock": payment and payment.gateway == "mock",
+        "documents": billing_selectors.documents_for_order(order.pk),
     })
 
 

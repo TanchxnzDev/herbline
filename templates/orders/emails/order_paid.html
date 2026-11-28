@@ -5,4 +5,5 @@
 <p>ชำระเงินคำสั่งซื้อ <strong>{{ order.number }}</strong> ยอด {{ order.total|baht:2 }} เรียบร้อยแล้ว</p>
 <p>เราจะจัดส่งสินค้าและแจ้งเลขพัสดุให้ทราบอีกครั้ง</p>
 <p style="margin:24px 0"><a href="{{ site_url }}{{ order.get_absolute_url }}" style="background:#4B7130;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none">ดูคำสั่งซื้อ</a></p>
+{% if receipt %}<p>{{ receipt.title }} เลขที่ {{ receipt.number }} <a href="{{ receipt_url }}">เปิดดู / พิมพ์</a></p>{% endif %}
 {% endblock %}

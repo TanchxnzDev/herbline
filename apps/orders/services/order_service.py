@@ -90,7 +90,11 @@ def mark_paid(order_id: int) -> bool:
         status=Order.Status.PAID, paid_at=timezone.now(), updated_at=timezone.now()
     )
     if updated:
+        from apps.billing.services import document_service
         from apps.orders.tasks import send_order_paid_email_task
+
+        # ออกใบเสร็จใน transaction เดียวกัน: จ่ายสำเร็จ = มีใบเสร็จเสมอ (อีเมลแนบใบเสร็จได้ทันที)
+        document_service.issue_receipt(order_id)
 
         transaction.on_commit(lambda: send_order_paid_email_task.delay(order_id))
     return bool(updated)

@@ -1,0 +1,127 @@
+{% load ui %}<!doctype html>
+{% comment %}
+  เอกสาร A4 ใช้ทั้งหน้าเว็บ (สั่งพิมพ์/บันทึก PDF จาก browser) และสร้าง PDF ด้วย WeasyPrint
+  CSS อยู่ในไฟล์นี้ทั้งหมด ไม่พึ่ง Bootstrap เพื่อให้หน้าตาเหมือนกันทั้งสองแบบ
+  font_base = ที่อยู่โฟลเดอร์ฟอนต์ (เว็บ = /static/fonts/, PDF = file:///...)
+{% endcomment %}
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ doc.title }} {{ doc.number }}</title>
+  <style>
+    @font-face { font-family: "Doc Sans"; font-weight: 400; src: url("{{ font_base }}NotoSansThai-Regular.woff2") format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+    @font-face { font-family: "Doc Sans"; font-weight: 700; src: url("{{ font_base }}NotoSansThai-Bold.woff2") format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+    @font-face { font-family: "Doc Sans"; font-weight: 400; src: url("{{ font_base }}NotoSans-Regular.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+    @font-face { font-family: "Doc Sans"; font-weight: 700; src: url("{{ font_base }}NotoSans-Bold.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+    @page { size: A4; margin: 14mm 14mm 16mm; }
+    * { box-sizing: border-box; }
+    body { font-family: "Doc Sans", sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1d1f21; margin: 0; }
+    .sheet { max-width: 182mm; margin: 0 auto; }
+    @media screen {
+      body { background: #f1f2f3; padding: 24px 12px; }
+      .sheet { background: #fff; padding: 14mm; border: 1px solid #dfe1e3; border-radius: 8px; }
+      .toolbar { max-width: 182mm; margin: 0 auto 12px; display: flex; gap: 8px; justify-content: flex-end; }
+      .toolbar a, .toolbar button { font: inherit; font-size: 10pt; padding: 6px 16px; border-radius: 999px; border: 1px solid #1d1f21; background: #fff; color: #1d1f21; text-decoration: none; cursor: pointer; }
+      .toolbar .primary { background: #4B7130; border-color: #4B7130; color: #fff; }
+    }
+    @media print { .toolbar { display: none; } }
+    .head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #4B7130; padding-bottom: 10px; margin-bottom: 12px; }
+    .seller-name { font-weight: 700; font-size: 13pt; }
+    .muted { color: #5f6368; }
+    .doc-title { text-align: right; flex-shrink: 0; max-width: 70mm; }
+    .doc-title h1 { font-size: 14pt; line-height: 1.3; margin: 0 0 4px; color: #4B7130; }
+    .cancelled { display: inline-block; border: 2px solid #b3261e; color: #b3261e; font-weight: 700; padding: 2px 10px; margin-top: 6px; }
+    .meta { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    .box { border: 1px solid #dfe1e3; border-radius: 6px; padding: 8px 10px; }
+    .box.buyer { flex: 1; }
+    .box.info { min-width: 62mm; }
+    .label { color: #5f6368; font-size: 9pt; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f4f6f1; font-weight: 700; text-align: left; font-size: 9.5pt; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid #e6e8ea; vertical-align: top; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .totals { margin-left: auto; width: 82mm; margin-top: 8px; }
+    .totals td { border: 0; padding: 3px 8px; }
+    .totals .grand td { border-top: 2px solid #1d1f21; font-weight: 700; font-size: 11.5pt; padding-top: 6px; }
+    .words { margin-top: 8px; padding: 6px 10px; background: #f4f6f1; border-radius: 6px; }
+    .note { margin-top: 10px; font-size: 9pt; }
+    .sign { display: flex; justify-content: flex-end; margin-top: 28px; }
+    .sign div { width: 62mm; text-align: center; border-top: 1px solid #1d1f21; padding-top: 4px; font-size: 9.5pt; }
+  </style>
+</head>
+<body>
+  {% if show_toolbar %}
+    <div class="toolbar">
+      {% if back_url %}<a href="{{ back_url }}">กลับ</a>{% endif %}
+      {% if pdf_url %}<a href="{{ pdf_url }}">ดาวน์โหลด PDF</a>{% endif %}
+      <button class="primary" type="button" onclick="window.print()">พิมพ์</button>
+    </div>
+  {% endif %}
+
+  <div class="sheet">
+    <div class="head">
+      <div>
+        <div class="seller-name">{{ doc.seller.name }}</div>
+        <div>{{ doc.seller.address }}</div>
+        {% if doc.seller.tax_id %}<div>เลขประจำตัวผู้เสียภาษี {{ doc.seller.tax_id }} ({{ doc.seller.branch }})</div>{% endif %}
+        <div class="muted">{% if doc.seller.phone %}โทร {{ doc.seller.phone }}{% endif %}{% if doc.seller.email %} · {{ doc.seller.email }}{% endif %}</div>
+      </div>
+      <div class="doc-title">
+        <h1>{{ doc.title }}</h1>
+        <div>{% if doc.doc_type == "credit_note" %}ต้นฉบับ{% else %}ต้นฉบับ (ลูกค้า){% endif %}</div>
+        {% if doc.is_cancelled %}<div class="cancelled">ยกเลิก</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="meta">
+      <div class="box buyer">
+        <div class="label">{% if doc.doc_type == "credit_note" %}ลูกค้า{% else %}ผู้ซื้อ{% endif %}</div>
+        <div><strong>{{ doc.buyer.name }}</strong></div>
+        <div>{{ doc.buyer.address }}</div>
+        {% if doc.buyer.tax_id %}<div>เลขประจำตัวผู้เสียภาษี {{ doc.buyer.tax_id }} ({{ doc.buyer.branch }})</div>{% endif %}
+      </div>
+      <div class="box info">
+        <div><span class="label">เลขที่</span> <strong>{{ doc.number }}</strong></div>
+        <div><span class="label">วันที่</span> {{ doc.issued_at|date:"j/n/Y" }}</div>
+        <div><span class="label">คำสั่งซื้อ</span> {{ doc.order.number }}</div>
+        {% if doc.reference %}<div><span class="label">อ้างอิง</span> {{ doc.reference.number }}</div>{% endif %}
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th style="width:8mm">#</th><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">จำนวนเงิน</th></tr></thead>
+      <tbody>
+        {% for line in doc.lines %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ line.name }}{% if line.sku %} <span class="muted">({{ line.sku }})</span>{% endif %}</td>
+            <td class="num">{{ line.quantity }}</td>
+            <td class="num">{{ line.unit_price|baht:2 }}</td>
+            <td class="num">{{ line.amount|baht:2 }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <table class="totals">
+      {% if doc.vat_registered %}
+        <tr><td>มูลค่าสินค้า/บริการ (ไม่รวม VAT)</td><td class="num">{{ doc.amount_before_vat|baht:2 }}</td></tr>
+        <tr><td>ภาษีมูลค่าเพิ่ม {{ doc.vat_rate|floatformat:0 }}%</td><td class="num">{{ doc.vat_amount|baht:2 }}</td></tr>
+      {% endif %}
+      <tr class="grand"><td>{% if doc.doc_type == "credit_note" %}ยอดลดหนี้{% else %}ยอดรวมทั้งสิ้น{% endif %}</td><td class="num">{{ doc.total|baht:2 }}</td></tr>
+    </table>
+    <div class="words">({{ amount_words }})</div>
+
+    <div class="note muted">
+      {% if doc.reason %}<div>หมายเหตุ: {{ doc.reason }}</div>{% endif %}
+      {% if doc.is_cancelled %}<div>ยกเลิกเมื่อ {{ doc.cancelled_at|date:"j/n/Y" }}: {{ doc.cancel_reason }}</div>{% endif %}
+      {% if doc.vat_registered %}<div>ราคารวมภาษีมูลค่าเพิ่มแล้ว</div>{% endif %}
+      <div>ชำระเงินด้วย {{ doc.order.get_payment_method_display }}{% if doc.order.paid_at %} เมื่อ {{ doc.order.paid_at|date:"j/n/Y H:i" }}{% endif %}</div>
+    </div>
+
+    <div class="sign"><div>ผู้รับเงิน / ผู้มีอำนาจลงนาม</div></div>
+  </div>
+</body>
+</html>

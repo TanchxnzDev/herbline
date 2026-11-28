@@ -9,6 +9,7 @@ ROLES: dict[str, list[str]] = {
     "ผู้ดูแลระบบ": ["*"],
     "ฝ่ายขาย": [
         "orders.view_order", "orders.change_order",
+        "billing.view_taxdocument", "billing.add_taxdocument",
         "members.view_member", "members.change_member",
         "catalog.view_product",
         "dashboard.view_reports", "dashboard.export_data", "dashboard.use_ai",
@@ -22,7 +23,7 @@ ROLES: dict[str, list[str]] = {
         "content.*",
     ],
 }
-OUR_APPS = ("catalog", "content", "orders", "members", "dashboard", "core")
+OUR_APPS = ("catalog", "content", "orders", "billing", "members", "dashboard", "core")
 
 
 def _resolve(codes: list[str]):

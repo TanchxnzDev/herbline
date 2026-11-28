@@ -3,12 +3,14 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
+from apps.billing import selectors as billing_selectors
+from apps.billing.services import document_service
 from apps.core.decorators import staff_required
 from apps.core.services import audit_service
 from apps.orders.models import Order
 from apps.orders.services import order_admin_service
 
-from ..forms import OrderStatusForm, OrderTrackingForm
+from ..forms import OrderStatusForm, OrderTrackingForm, TaxInvoiceForm
 from ..selectors import list_selector
 from .helpers import paginate, parse_date, selected_ids
 
@@ -44,6 +46,9 @@ def order_detail(request, pk: int):
         }),
         "history": audit_service.history_for(order),
         "member": getattr(order.user, "member", None) if order.user_id else None,
+        "documents": billing_selectors.documents_for_order(order.pk),
+        "company": document_service.get_company(),
+        "tax_invoice_form": TaxInvoiceForm(initial={"name": order.full_name, "address": order.full_address}),
     })
 
 

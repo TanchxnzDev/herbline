@@ -48,7 +48,9 @@ jobs:
           cache-dependency-path: requirements/*.txt
 
       - name: Install
-        run: pip install -r requirements/local.txt
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 poppler-utils
+          pip install -r requirements/local.txt
 
       - name: Lint
         run: ruff check .

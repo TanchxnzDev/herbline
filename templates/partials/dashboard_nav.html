@@ -11,6 +11,9 @@
   {% if perms.catalog.view_product %}
     <a class="dash-nav-link {% if current|slice:':18' == 'dashboard:product' %}active{% endif %}" href="{% url 'dashboard:products' %}">{% icon "box" %} สินค้า</a>
   {% endif %}
+  {% if perms.billing.view_taxdocument %}
+    <a class="dash-nav-link {% if current|slice:':19' == 'dashboard:document' %}active{% endif %}" href="{% url 'dashboard:documents' %}">{% icon "file" %} ใบเสร็จ / ใบกำกับภาษี</a>
+  {% endif %}
   {% if perms.dashboard.view_reports %}
     <a class="dash-nav-link {% if current == 'dashboard:reports' %}active{% endif %}" href="{% url 'dashboard:reports' %}">{% icon "chart" %} รายงาน</a>
   {% endif %}
@@ -33,6 +36,9 @@
   <div class="dash-nav-label">เครื่องมือ</div>
   {% if perms.dashboard.use_ai %}
     <a class="dash-nav-link {% if current|slice:':3' == 'ai:' %}active{% endif %}" href="{% url 'ai:index' %}">{% icon "spark" %} ถาม AI</a>
+  {% endif %}
+  {% if perms.billing.change_companyprofile %}
+    <a class="dash-nav-link {% if current == 'dashboard:company_settings' %}active{% endif %}" href="{% url 'dashboard:company_settings' %}">{% icon "settings" %} ข้อมูลบริษัท</a>
   {% endif %}
   {% if perms.dashboard.manage_staff %}
     <a class="dash-nav-link {% if current|slice:':15' == 'dashboard:user' %}active{% endif %}" href="{% url 'dashboard:users' %}">{% icon "settings" %} พนักงานและสิทธิ์</a>

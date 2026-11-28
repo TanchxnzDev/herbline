@@ -25,6 +25,20 @@
           {% if order.tracking_number %}<p class="mt-3 mb-0">เลขพัสดุ <strong class="tabular">{{ order.tracking_number }}</strong> {{ order.carrier }}</p>{% endif %}
         </div></div>
       {% endif %}
+      {% if documents %}
+        <div class="card mt-4"><div class="card-body p-4">
+          <h2 class="h6 mb-3">เอกสาร</h2>
+          <ul class="list-unstyled d-grid gap-2 mb-0 small">
+            {% for doc in documents %}
+              <li class="d-flex justify-content-between gap-2">
+                <a href="{% url 'billing:document' order.public_id doc.number %}" target="_blank" rel="noopener">{{ doc.title }}</a>
+                <span class="tabular text-ink-3">{{ doc.number }}{% if doc.is_cancelled %} · ยกเลิก{% endif %}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          <p class="small text-ink-3 mt-3 mb-0">ต้องการใบกำกับภาษีเต็มรูป แจ้งชื่อ ที่อยู่ และเลขประจำตัวผู้เสียภาษีทาง LINE {{ SITE_CONTACT.line_id }}</p>
+        </div></div>
+      {% endif %}
     </div>
 
     <div class="col-lg-6 order-lg-1">
