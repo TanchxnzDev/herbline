@@ -65,4 +65,17 @@ jobs:
         run: python manage.py build_css
 
       - name: Tests
-        run: python manage.py test --noinput -v 2
+        shell: bash
+        run: |
+          set -o pipefail
+          python manage.py test --noinput -v 2 2>&1 | tee test.log
+
+      # ถ้าเทสต์ล้ม: ส่งส่วนที่ผิดเป็น annotation (อ่านได้จากหน้า run / API โดยไม่ต้องโหลด log ทั้งไฟล์)
+      - name: Report failures
+        if: failure()
+        shell: bash
+        run: |
+          awk '/^(ERROR|FAIL): /{p=1} p' test.log | grep -vE "^(INFO|WARNING) " | head -c 6000 > failures.txt || true
+          [ -s failures.txt ] || tail -c 4000 test.log > failures.txt
+          msg=$(awk 'BEGIN{ORS="%0A"} {gsub(/%/, "%25"); gsub(/\r/, ""); print}' failures.txt)
+          echo "::error title=Test failures::${msg}"
