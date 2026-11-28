@@ -1,7 +1,7 @@
 from django.db import models
 
 
-class DashboardPermission(models.Model):
+class DashboardPermission(models.Model):  # noqa: DJ008 - ไม่มีแถวข้อมูล ไม่ต้องมี __str__
     """ไม่มีตาราง ใช้แค่เป็นที่ผูกสิทธิ์พิเศษของหลังบ้าน"""
 
     class Meta:

@@ -1,7 +1,6 @@
 """
 ทดสอบระบบถาม AI โดยจำลอง Claude (ไม่เรียก API จริง ไม่เสียเงิน)
 """
-import sqlite3
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest import mock

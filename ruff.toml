@@ -1,0 +1,12 @@
+# ตรวจโค้ดด้วย ruff (รันใน CI ทุกครั้งที่ push)
+line-length = 120
+target-version = "py313"
+extend-exclude = ["**/migrations/*", "bootstrap-5.3.9*", "static", "media"]
+
+[lint]
+# E/W = รูปแบบพื้นฐาน, F = บั๊กชัดๆ (ตัวแปรไม่ใช้, import หาย), B = จุดที่มักเป็นบั๊ก, I = เรียง import
+select = ["E", "W", "F", "B", "I", "DJ"]
+ignore = ["E501"]  # บรรทัดยาว: ข้อความไทย/HTML ยาวได้
+
+[lint.isort]
+known-first-party = ["apps", "config"]

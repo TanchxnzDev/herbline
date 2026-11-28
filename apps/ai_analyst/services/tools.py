@@ -221,7 +221,7 @@ def _show_chart(ctx: ToolContext, chart_type: str, title: str, unit: str, labels
         raise ToolError("ต้องมี labels และ datasets อย่างน้อย 1 ชุด")
     if chart_type == "doughnut":
         # สัดส่วน: แสดง 3 อันดับแรก + รวมที่เหลือเป็น "อื่น ๆ" (สีแยกได้ชัดไม่เกิน 4 สี)
-        pairs = sorted(zip(labels, datasets[0]["data"]), key=lambda x: x[1], reverse=True)
+        pairs = sorted(zip(labels, datasets[0]["data"], strict=False), key=lambda x: x[1], reverse=True)
         if len(pairs) > 4:
             pairs = pairs[:3] + [("อื่น ๆ", sum(v for _, v in pairs[3:]))]
         labels = [k for k, _ in pairs]

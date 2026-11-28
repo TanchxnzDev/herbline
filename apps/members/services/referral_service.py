@@ -5,7 +5,7 @@
 - คนที่เข้าผ่านลิงก์จะถูกจำรหัสผู้แนะนำไว้ใน session (ReferralMiddleware)
   แล้วนำไปใช้ตอนสมัครสมาชิก (sponsor) และตอนสั่งซื้อ (Order.referrer_code)
 """
-from urllib.parse import urlencode, urlsplit, urlunsplit, parse_qsl
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.conf import settings
 

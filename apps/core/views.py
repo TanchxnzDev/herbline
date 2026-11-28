@@ -6,7 +6,6 @@ from apps.catalog.selectors import product_selector
 from apps.content.selectors import content_selector
 
 
-
 def home(request):
     return render(
         request,

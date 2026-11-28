@@ -2,8 +2,7 @@
 import re
 
 from django.db import transaction
-from django.db.models import FileField
-from django.db.models import Model
+from django.db.models import FileField, Model
 from django.utils.html import linebreaks
 
 from apps.core.services import audit_service

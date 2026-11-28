@@ -13,7 +13,6 @@ from apps.members.selectors import member_selector
 from apps.members.services import member_service
 from apps.members.services.member_service import LineProfile
 from apps.orders.models import Order
-from apps.orders.services import cart_service
 
 User = get_user_model()
 PASSWORD = "Herb-test-pass-9"

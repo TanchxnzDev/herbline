@@ -1,0 +1,66 @@
+# รันทุกครั้งที่ push หรือเปิด PR: ตรวจโค้ด, migration ค้าง, คอมไพล์ธีม และเทสต์ทั้งหมดบน PostgreSQL
+# (ฐานข้อมูลจริงตอนขึ้นออนไลน์เป็น PostgreSQL จึงทดสอบบนตัวเดียวกัน ไม่ใช่ SQLite ที่ใช้ในเครื่อง)
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: herbline
+          POSTGRES_USER: herbline
+          POSTGRES_PASSWORD: herbline
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U herbline"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      SECRET_KEY: ci-only-not-secret
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      CSRF_TRUSTED_ORIGINS: http://localhost
+      DATABASE_URL: postgres://herbline:herbline@localhost:5432/herbline
+      CELERY_TASK_ALWAYS_EAGER: "True"
+      PAYMENT_GATEWAY: mock
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"  # ตรงกับ Dockerfile
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+
+      - name: Install
+        run: pip install -r requirements/local.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Migrations are up to date
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: System check
+        run: python manage.py check
+
+      - name: Build CSS
+        run: python manage.py build_css
+
+      - name: Tests
+        run: python manage.py test --noinput -v 2
