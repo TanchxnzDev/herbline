@@ -1,0 +1,59 @@
+{% extends "members/_account_layout.html" %}
+{% block title %}ความเป็นส่วนตัว | {{ SITE_NAME }}{% endblock %}
+
+{% block account_content %}
+<div class="row g-4">
+  <div class="col-lg-7 d-grid gap-4 align-content-start">
+    <div class="card"><div class="card-body p-4">
+      <h2 class="h5">ข้อมูลของฉัน</h2>
+      <p class="small text-body-secondary">ดาวน์โหลดข้อมูลบัญชี คำสั่งซื้อ และประวัติการยินยอมของคุณเป็นไฟล์ (JSON) ได้ทันที</p>
+      <a class="btn btn-outline-ink btn-sm" href="{% url 'members:privacy_export' %}">ดาวน์โหลดข้อมูลของฉัน</a>
+    </div></div>
+
+    <div class="card"><div class="card-body p-4">
+      <h2 class="h5">ส่งคำขอถึงเจ้าหน้าที่</h2>
+      <p class="small text-body-secondary">เราจะดำเนินการและแจ้งผลภายใน 30 วัน ข้อมูลที่ต้องเก็บตามกฎหมาย เช่น ใบเสร็จและใบกำกับภาษี จะเก็บไว้ตามระยะเวลาที่กฎหมายกำหนด</p>
+      <form method="post" class="d-grid gap-3" novalidate>
+        {% csrf_token %}
+        <div>
+          <label class="form-label" for="{{ form.kind.auto_id }}">{{ form.kind.label }}</label>
+          <select class="form-select" name="kind" id="{{ form.kind.auto_id }}">
+            {% for value, label in form.fields.kind.choices %}<option value="{{ value }}" {% if form.kind.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="{{ form.details.auto_id }}">{{ form.details.label }}</label>
+          <textarea class="form-control" name="details" id="{{ form.details.auto_id }}" rows="3" maxlength="2000">{{ form.details.value|default:"" }}</textarea>
+        </div>
+        <div><button class="btn btn-primary" type="submit" data-confirm="ส่งคำขอนี้ถึงเจ้าหน้าที่?">ส่งคำขอ</button></div>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-lg-5 d-grid gap-4 align-content-start">
+    <div class="card"><div class="card-body p-4 small">
+      <h2 class="h6">การยินยอม</h2>
+      {% if consent %}
+        <p class="mb-2">ยอมรับนโยบายความเป็นส่วนตัวฉบับ {{ consent.policy_version }} เมื่อ {{ consent.accepted_at|date:"j M Y" }} ({{ consent.get_method_display }})</p>
+      {% else %}
+        <p class="mb-2 text-body-secondary">ไม่มีบันทึก (บัญชีที่สมัครก่อนมีระบบนี้)</p>
+      {% endif %}
+      <a href="{% url 'content:page' 'privacy' %}">อ่านนโยบายความเป็นส่วนตัว</a>
+    </div></div>
+
+    {% if requests %}
+      <div class="card"><div class="card-body p-4 small">
+        <h2 class="h6">คำขอของฉัน</h2>
+        <ul class="list-unstyled d-grid gap-2 mb-0">
+          {% for r in requests %}
+            <li class="d-flex justify-content-between gap-2">
+              <span>{{ r.get_kind_display }} <span class="text-ink-3">{{ r.created_at|date:"j M Y" }}</span></span>
+              <span class="{% if r.status == 'new' %}text-ink-3{% endif %}">{{ r.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

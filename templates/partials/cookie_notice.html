@@ -1,0 +1,11 @@
+{% comment %}
+  แจ้งการใช้คุกกี้: เว็บนี้ใช้เฉพาะคุกกี้ที่จำเป็น (เข้าสู่ระบบ, ตะกร้า, กันปลอมฟอร์ม, ผู้แนะนำ)
+  ไม่มีคุกกี้โฆษณา/วิเคราะห์ จึงเป็นการแจ้งให้ทราบ ไม่ต้องขอความยินยอม จำการกดรับทราบไว้ใน localStorage
+{% endcomment %}
+<div id="cookie-notice" class="cookie-notice card shadow-sm" role="region" aria-label="การใช้คุกกี้" hidden>
+  <div class="card-body p-3 d-flex flex-column flex-sm-row align-items-sm-center gap-2 small">
+    <span class="flex-grow-1">เว็บไซต์นี้ใช้เฉพาะคุกกี้ที่จำเป็นต่อการใช้งาน เช่น การเข้าสู่ระบบและตะกร้าสินค้า ไม่มีคุกกี้โฆษณา
+      <a href="{% url 'content:page' 'privacy' %}">อ่านเพิ่มเติม</a></span>
+    <button type="button" class="btn btn-primary btn-sm flex-shrink-0" id="cookie-ok">รับทราบ</button>
+  </div>
+</div>

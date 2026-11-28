@@ -4,15 +4,18 @@ from asgiref.sync import sync_to_async
 from django.contrib import messages
 from django.contrib.auth import alogin, login
 from django.contrib.auth import views as auth_views
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_GET
 
 from apps.core.services import login_throttle
+from apps.privacy import selectors as privacy_selector
+from apps.privacy.models import ConsentRecord
+from apps.privacy.services import privacy_service
 
 from .decorators import member_required
-from .forms import CeleryPasswordResetForm, MemberLoginForm, ProfileForm, RegisterForm
+from .forms import CeleryPasswordResetForm, DataRequestForm, MemberLoginForm, ProfileForm, RegisterForm
 from .selectors import member_selector
 from .services import line_service, member_service, referral_service
 
@@ -48,6 +51,7 @@ def register(request):
         except member_service.RegistrationError as exc:
             form.add_error(None, str(exc))
         else:
+            privacy_service.record_consent(member.user, ConsentRecord.Method.REGISTER, request)
             login(request, member.user, backend=LOGIN_BACKEND)
             messages.success(request, f"สมัครสมาชิกสำเร็จ รหัสสมาชิกของคุณคือ {member.code}")
             return redirect("members:dashboard")
@@ -102,6 +106,8 @@ async def line_callback(request):
     member, created = await sync_to_async(member_service.get_or_create_line_member)(profile, sponsor_code=ref)
     await alogin(request, member.user, backend=LOGIN_BACKEND)
     if created:
+        # ปุ่ม LINE มีข้อความแจ้งว่าการเข้าสู่ระบบถือว่ายอมรับนโยบาย จึงบันทึกเป็นการยินยอมผ่าน LINE
+        await sync_to_async(privacy_service.record_consent)(member.user, ConsentRecord.Method.LINE, request)
         await sync_to_async(messages.success)(request, f"ยินดีต้อนรับ รหัสสมาชิกของคุณคือ {member.code} กรุณากรอกเบอร์โทรศัพท์")
         return redirect("members:profile")
     nxt = saved.get("next") or ""
@@ -158,6 +164,33 @@ def profile(request):
     return render(request, "members/profile.html", {
         "member": member, "form": form, "line_enabled": line_service.is_configured(),
     })
+
+
+@member_required
+def privacy(request):
+    """สิทธิตาม PDPA: ดาวน์โหลดข้อมูลของตัวเองได้ทันที ส่วนขอแก้/ลบ/คัดค้าน ส่งเป็นคำขอให้พนักงานดำเนินการ"""
+    form = DataRequestForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            privacy_service.submit_request(request.user, **form.cleaned_data)
+        except privacy_service.PrivacyError as exc:
+            messages.error(request, str(exc))
+        else:
+            messages.success(request, "ส่งคำขอแล้ว เจ้าหน้าที่จะติดต่อกลับภายใน 30 วัน")
+            return redirect("members:privacy")
+    return render(request, "members/privacy.html", {
+        "member": request.member, "form": form,
+        "requests": privacy_selector.requests_for_user(request.user),
+        "consent": privacy_selector.latest_consent(request.user),
+    })
+
+
+@member_required
+def privacy_export(request):
+    data = privacy_service.export_user_data(request.user)
+    resp = JsonResponse(data, json_dumps_params={"ensure_ascii": False, "indent": 2})
+    resp["Content-Disposition"] = f'attachment; filename="my-data-{request.member.code}.json"'
+    return resp
 
 
 class PasswordResetView(auth_views.PasswordResetView):

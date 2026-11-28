@@ -1,0 +1,64 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}คำขอข้อมูลส่วนบุคคล | หลังบ้าน{% endblock %}
+{% block page_title %}<a class="text-ink-3 text-decoration-none" href="{% url 'dashboard:privacy' %}">คำขอข้อมูลส่วนบุคคล</a> / {{ req.get_kind_display }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="card"><div class="card-body p-4">
+      <dl class="row small mb-0">
+        <dt class="col-sm-4">สมาชิก</dt>
+        <dd class="col-sm-8">{% if req.user.member %}<a href="{% url 'dashboard:member_detail' req.user.member.id %}">{{ req.member_code }}</a>{% else %}{{ req.member_code|default:"-" }}{% endif %}</dd>
+        <dt class="col-sm-4">คำขอ</dt><dd class="col-sm-8">{{ req.get_kind_display }}</dd>
+        <dt class="col-sm-4">รายละเอียด</dt><dd class="col-sm-8">{{ req.details|default:"-"|linebreaksbr }}</dd>
+        <dt class="col-sm-4">วันที่ขอ</dt><dd class="col-sm-8">{{ req.created_at|date:"j M Y H:i" }}</dd>
+        <dt class="col-sm-4">ต้องตอบภายใน</dt><dd class="col-sm-8 {% if req.is_overdue %}text-danger fw-semibold{% endif %}">{{ req.due_at|date:"j M Y" }}</dd>
+        <dt class="col-sm-4">สถานะ</dt><dd class="col-sm-8">{{ req.get_status_display }}{% if req.handled_at %} โดย {{ req.handled_by.username|default:"-" }} เมื่อ {{ req.handled_at|date:"j M Y H:i" }}{% endif %}</dd>
+        {% if req.staff_note %}<dt class="col-sm-4">บันทึก</dt><dd class="col-sm-8">{{ req.staff_note|linebreaksbr }}</dd>{% endif %}
+      </dl>
+    </div></div>
+  </div>
+
+  <div class="col-xl-5 d-grid gap-4 align-content-start">
+    {% if req.user %}
+      <div class="card"><div class="card-body p-4">
+        <h2 class="h6">สำเนาข้อมูล</h2>
+        <p class="small text-ink-3">ไฟล์ข้อมูลทั้งหมดของบุคคลนี้ ใช้ตอบคำขอสำเนาข้อมูล</p>
+        <a class="btn btn-outline-ink btn-sm" href="{% url 'dashboard:privacy_export' req.id %}">ดาวน์โหลด (JSON)</a>
+      </div></div>
+    {% endif %}
+
+    {% if req.status == "new" and perms.privacy.change_datarequest %}
+      {% if req.kind == "delete" and req.user and req.user.is_active %}
+        <div class="card border-danger"><div class="card-body p-4">
+          <h2 class="h6">ปิดบังข้อมูลและปิดบัญชี</h2>
+          <ul class="small text-ink-3 ps-3">
+            <li>ลบชื่อ เบอร์โทร อีเมล และ LINE ของบัญชี และลบชื่อ/ที่อยู่ออกจากคำสั่งซื้อทั้งหมด</li>
+            <li>ปิดการเข้าสู่ระบบทันที</li>
+            <li>เก็บรหัสสมาชิกและตำแหน่งในสายงานไว้ (สายงานของคนอื่นไม่ขาด)</li>
+            <li>ใบเสร็จ/ใบกำกับภาษีที่ออกแล้วเก็บไว้ตามกฎหมายภาษี</li>
+            <li>ย้อนกลับไม่ได้</li>
+          </ul>
+          <form method="post" action="{% url 'dashboard:privacy_anonymize' req.id %}" class="d-grid gap-2">
+            {% csrf_token %}
+            <input class="form-control" name="note" placeholder="บันทึก (ไม่บังคับ)" aria-label="บันทึก">
+            <button class="btn btn-danger" type="submit" data-confirm="ปิดบังข้อมูลของ {{ req.member_code }} ถาวร? ย้อนกลับไม่ได้">ปิดบังข้อมูล</button>
+          </form>
+        </div></div>
+      {% endif %}
+      <div class="card"><div class="card-body p-4">
+        <h2 class="h6">ปิดคำขอ</h2>
+        <form method="post" action="{% url 'dashboard:privacy_close' req.id %}" class="d-grid gap-2">
+          {% csrf_token %}
+          <select class="form-select" name="status" aria-label="ผลการดำเนินการ">
+            <option value="done">ดำเนินการแล้ว</option>
+            <option value="rejected">ปฏิเสธ</option>
+          </select>
+          <textarea class="form-control" name="note" rows="3" placeholder="สิ่งที่ทำ / เหตุผล (เก็บเป็นหลักฐาน)" aria-label="บันทึก"></textarea>
+          <button class="btn btn-outline-ink" type="submit">บันทึก</button>
+        </form>
+      </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

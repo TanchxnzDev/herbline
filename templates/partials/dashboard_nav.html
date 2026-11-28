@@ -37,6 +37,9 @@
   {% if perms.dashboard.use_ai %}
     <a class="dash-nav-link {% if current|slice:':3' == 'ai:' %}active{% endif %}" href="{% url 'ai:index' %}">{% icon "spark" %} ถาม AI</a>
   {% endif %}
+  {% if perms.privacy.view_datarequest %}
+    <a class="dash-nav-link {% if current|slice:':17' == 'dashboard:privacy' %}active{% endif %}" href="{% url 'dashboard:privacy' %}">{% icon "user" %} คำขอข้อมูลส่วนบุคคล</a>
+  {% endif %}
   {% if perms.billing.change_companyprofile %}
     <a class="dash-nav-link {% if current == 'dashboard:company_settings' %}active{% endif %}" href="{% url 'dashboard:company_settings' %}">{% icon "settings" %} ข้อมูลบริษัท</a>
   {% endif %}

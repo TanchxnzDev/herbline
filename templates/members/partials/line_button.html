@@ -4,5 +4,6 @@
      href="{% url 'members:line_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
     {% icon "chat" %} {{ label|default:"เข้าสู่ระบบด้วย LINE" }}
   </a>
+  <p class="small text-ink-3 text-center mt-2 mb-0">การเข้าสู่ระบบด้วย LINE ถือว่ายอมรับ<a href="{% url 'content:page' 'privacy' %}" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a></p>
   <div class="d-flex align-items-center gap-3 my-4 small text-ink-3"><hr class="flex-grow-1 m-0">หรือ<hr class="flex-grow-1 m-0"></div>
 {% endif %}

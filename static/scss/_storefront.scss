@@ -150,6 +150,19 @@
   gap: .5rem;
 }
 
+// แจ้งการใช้คุกกี้: มุมซ้ายล่าง ไม่ทับปุ่มติดต่อที่อยู่ขวา (มือถือ: เต็มความกว้าง เหนือปุ่มติดต่อ)
+.cookie-notice {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: $zindex-fixed + 1;
+  max-width: 30rem;
+  @include media-breakpoint-down(sm) {
+    right: 1rem;
+    bottom: 4.5rem;
+  }
+}
+
 .site-footer .site-logo { height: 64px; width: auto; }
 
 // รูปเล็กในหน้าสินค้า

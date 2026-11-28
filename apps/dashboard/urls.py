@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import billing, content, members, orders, products, reports, users
+from .views import billing, content, members, orders, privacy, products, reports, users
 
 app_name = "dashboard"
 
@@ -18,6 +18,11 @@ urlpatterns = [
     path("documents/<int:pk>/", billing.document_detail, name="document_detail"),
     path("documents/<int:pk>/pdf/", billing.document_pdf, name="document_pdf"),
     path("settings/company/", billing.company_settings, name="company_settings"),
+    path("privacy/", privacy.request_list, name="privacy"),
+    path("privacy/<int:pk>/", privacy.request_detail, name="privacy_detail"),
+    path("privacy/<int:pk>/export/", privacy.request_export, name="privacy_export"),
+    path("privacy/<int:pk>/anonymize/", privacy.request_anonymize, name="privacy_anonymize"),
+    path("privacy/<int:pk>/close/", privacy.request_close, name="privacy_close"),
 
     path("products/", products.product_list, name="products"),
     path("products/new/", products.product_edit, name="product_new"),

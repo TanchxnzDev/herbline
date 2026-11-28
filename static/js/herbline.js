@@ -31,3 +31,19 @@ document.addEventListener("click", function (e) {
     setTimeout(function () { btn.textContent = old; }, 1500);
   });
 });
+
+// แจ้งการใช้คุกกี้: แสดงครั้งเดียว กดรับทราบแล้วจำไว้ในเครื่อง
+(function () {
+  var KEY = "hb-cookie-notice";
+  function init() {
+    var box = document.getElementById("cookie-notice");
+    if (!box) return;
+    try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
+    box.hidden = false;
+    document.getElementById("cookie-ok").addEventListener("click", function () {
+      try { localStorage.setItem(KEY, "1"); } catch (e) { /* โหมดส่วนตัวบางเบราว์เซอร์เขียนไม่ได้ */ }
+      box.hidden = true;
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

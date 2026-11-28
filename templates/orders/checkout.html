@@ -87,6 +87,7 @@
             <dt class="col-7">ยอดรวม</dt><dd class="col-5 text-end fs-5 fw-semibold">{{ summary.total|baht:2 }}</dd>
           </dl>
           <button class="btn btn-primary btn-lg w-100 mt-3" type="submit">ยืนยันการสั่งซื้อ</button>
+          <p class="small text-ink-3 mt-2 mb-0">เราใช้ชื่อ ที่อยู่ และเบอร์โทรเพื่อจัดส่งและออกใบเสร็จเท่านั้น อ่าน<a href="{% url 'content:page' 'privacy' %}" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a></p>
           <a class="btn btn-link w-100 mt-1" href="{% url 'orders:cart' %}">กลับไปแก้ไขตะกร้า</a>
         </div></div>
       </div>

@@ -44,6 +44,7 @@ LOCAL_APPS = [
     "apps.content",
     "apps.orders",
     "apps.billing",
+    "apps.privacy",
     "apps.members",
     "apps.dashboard",
     "apps.ai_analyst",
@@ -252,3 +253,6 @@ AI_PRICING = {
     "claude-haiku-5-5": (0.10, 0.50, 0.01),
     "claude-opus-4-8": (5.00, 25.00, 0.50),
 }
+
+# PDPA: ฉบับของนโยบายความเป็นส่วนตัว (เปลี่ยนเมื่อแก้เนื้อหานโยบาย ระบบจะบันทึกว่าใครยอมรับฉบับไหน)
+PRIVACY_POLICY_VERSION = env("PRIVACY_POLICY_VERSION", default="2026-11-28")

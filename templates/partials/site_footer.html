@@ -35,6 +35,9 @@
       </div>
     </div>
     <hr class="my-4">
-    <p class="small text-ink-3 mb-0">&copy; {% now "Y" %} {{ SITE_NAME }} สงวนลิขสิทธิ์</p>
+    <div class="d-flex flex-wrap justify-content-between gap-2 small text-ink-3">
+      <p class="mb-0">&copy; {% now "Y" %} {{ SITE_NAME }} สงวนลิขสิทธิ์</p>
+      <a class="text-ink-3" href="{% url 'content:page' 'privacy' %}">นโยบายความเป็นส่วนตัว</a>
+    </div>
   </div>
 </footer>

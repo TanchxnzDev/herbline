@@ -19,6 +19,7 @@
     <li class="nav-item"><a class="nav-link text-nowrap {% if current == 'orders' %}active{% endif %}" href="{% url 'members:orders' %}">คำสั่งซื้อ</a></li>
     <li class="nav-item"><a class="nav-link text-nowrap {% if current == 'team' %}active{% endif %}" href="{% url 'members:team' %}">ทีมของฉัน</a></li>
     <li class="nav-item"><a class="nav-link text-nowrap {% if current == 'profile' %}active{% endif %}" href="{% url 'members:profile' %}">ข้อมูลส่วนตัว</a></li>
+    <li class="nav-item"><a class="nav-link text-nowrap {% if current == 'privacy' %}active{% endif %}" href="{% url 'members:privacy' %}">ความเป็นส่วนตัว</a></li>
   </ul>
 
   {% block account_content %}{% endblock %}

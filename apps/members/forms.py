@@ -59,3 +59,14 @@ class CeleryPasswordResetForm(PasswordResetForm):
         # ส่งเฉพาะค่าที่แปลงเป็น JSON ได้ (ตัด object user ออก)
         safe = {k: context[k] for k in ("email", "domain", "site_name", "uid", "token", "protocol") if k in context}
         send_password_reset_email_task.delay(subject_template_name, email_template_name, safe, from_email, to_email)
+
+
+class DataRequestForm(forms.Form):
+    KIND_CHOICES = [
+        ("correct", "ขอแก้ไขข้อมูล"),
+        ("delete", "ขอลบข้อมูล / ปิดบัญชี"),
+        ("object", "คัดค้าน / ขอให้หยุดใช้ข้อมูล"),
+    ]
+    kind = forms.ChoiceField(label="ต้องการ", choices=KIND_CHOICES)
+    details = forms.CharField(label="รายละเอียด (ไม่บังคับ)", required=False, max_length=2000,
+                              widget=forms.Textarea(attrs={"rows": 3}))

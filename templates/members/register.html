@@ -20,7 +20,7 @@
   <div class="col-12">
     <div class="form-check">
       <input class="form-check-input {% if form.accept.errors %}is-invalid{% endif %}" type="checkbox" id="id_accept" name="accept" {% if form.accept.value %}checked{% endif %}>
-      <label class="form-check-label small" for="id_accept">{{ form.accept.label }}</label>
+      <label class="form-check-label small" for="id_accept">ยอมรับเงื่อนไขการเป็นสมาชิกและ<a href="{% url 'content:page' 'privacy' %}" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a></label>
       {% if form.accept.errors %}<div class="invalid-feedback">กรุณายอมรับเงื่อนไข</div>{% endif %}
     </div>
   </div>

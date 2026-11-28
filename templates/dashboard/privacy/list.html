@@ -1,0 +1,31 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}คำขอข้อมูลส่วนบุคคล | หลังบ้าน{% endblock %}
+{% block page_title %}คำขอข้อมูลส่วนบุคคล{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 overflow-auto pb-2 mb-3">
+  {% for value, label in statuses %}<a class="chip {% if status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}
+</div>
+<p class="small text-ink-3">กฎหมาย (PDPA) ให้ตอบคำขอภายใน 30 วันนับจากวันที่ได้รับ</p>
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>วันที่ขอ</th><th>สมาชิก</th><th>คำขอ</th><th>ต้องตอบภายใน</th><th>สถานะ</th></tr></thead>
+      <tbody class="tabular">
+        {% for r in page_obj %}
+          <tr>
+            <td class="text-nowrap"><a href="{% url 'dashboard:privacy_detail' r.id %}">{{ r.created_at|date:"j/n/Y" }}</a></td>
+            <td>{{ r.member_code|default:"-" }}</td>
+            <td class="text-nowrap">{{ r.get_kind_display }}</td>
+            <td class="text-nowrap {% if r.is_overdue %}text-danger fw-semibold{% endif %}">{{ r.due_at|date:"j/n/Y" }}{% if r.is_overdue %} (เกินกำหนด){% endif %}</td>
+            <td>{{ r.get_status_display }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-ink-3 py-5">ไม่มีคำขอ</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}
