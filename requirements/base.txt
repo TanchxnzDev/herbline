@@ -3,6 +3,7 @@ django-environ>=0.14
 django-htmx>=1.29
 celery>=5.7
 redis>=8.2
+packaging>=24.0
 whitenoise>=6.12
 libsass>=0.23
 psycopg[binary]>=3.3

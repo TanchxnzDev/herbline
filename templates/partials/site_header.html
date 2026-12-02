@@ -42,6 +42,11 @@
               <li><a class="dropdown-item" href="{% url 'content:contact' %}">ติดต่อเรา</a></li>
             </ul>
           </li>
+          {% if user.is_authenticated %}
+            <li class="nav-item d-sm-none"><a class="nav-link" href="{% if user.is_staff and not user.member %}{% url 'core:dashboard' %}{% else %}{% url 'members:dashboard' %}{% endif %}">บัญชีของฉัน</a></li>
+          {% else %}
+            <li class="nav-item d-sm-none"><a class="nav-link" href="{% url 'members:login' %}">เข้าสู่ระบบ</a></li>
+          {% endif %}
         </ul>
       </div>
     </div>

@@ -1,0 +1,26 @@
+{% extends "layouts/site.html" %}
+
+{% block title %}ไม่พบหน้าที่ต้องการ — {{ SITE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container py-lg-4">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card border rounded-4 p-4 p-md-5 text-center bg-white">
+          <p class="text-muted small fw-semibold mb-2">รหัส 404</p>
+          <h1 class="h3 fw-semibold mb-3">ไม่พบหน้าที่ต้องการ</h1>
+          <p class="text-secondary mb-4">
+            ลิงก์นี้อาจถูกย้าย ลบออก หรือพิมพ์ที่อยู่ไม่ถูกต้อง ลองกลับไปหน้าแรกหรือเลือกดูสินค้าของเราต่อได้เลยครับ
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{% url 'core:home' %}" class="btn btn-primary rounded-pill px-4">กลับหน้าแรก</a>
+            <a href="{% url 'catalog:list' %}" class="btn btn-outline-secondary rounded-pill px-4">ดูสินค้าทั้งหมด</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
