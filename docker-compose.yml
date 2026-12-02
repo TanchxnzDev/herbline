@@ -1,9 +1,8 @@
-# ใช้ได้ทั้ง dev (เฉพาะ db + redis) และ production (ทุก service)
-#   dev:  docker compose up -d db redis
-#   prod: docker compose up -d --build
+# สำหรับเครื่อง dev: ฐานข้อมูลและ Redis เท่านั้น (production ใช้ docker-compose.prod.yml)
+#   docker compose up -d
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-herbline}
@@ -24,39 +23,5 @@ services:
     ports:
       - "127.0.0.1:6379:6379"
 
-  web:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_started
-    volumes:
-      - media:/app/media
-    ports:
-      - "127.0.0.1:8000:8000"
-    profiles: ["prod"]
-
-  worker:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    command: celery -A config worker -l info --concurrency 2
-    depends_on: [db, redis]
-    volumes:
-      - media:/app/media
-    profiles: ["prod"]
-
-  beat:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    command: celery -A config beat -l info
-    depends_on: [db, redis]
-    profiles: ["prod"]
-
 volumes:
   pgdata:
-  media:

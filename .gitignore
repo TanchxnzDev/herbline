@@ -13,3 +13,7 @@ htmlcov/
 bootstrap-5.3.9/
 bootstrap-5.3.9-dist/
 .claude/settings.local.json
+
+# ไฟล์สำรองและบันทึกเวอร์ชันบนเซิร์ฟเวอร์
+backups/
+deploy/versions.log

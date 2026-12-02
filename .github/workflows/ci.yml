@@ -79,3 +79,92 @@ jobs:
           [ -s failures.txt ] || tail -c 4000 test.log > failures.txt
           msg=$(awk 'BEGIN{ORS="%0A"} {gsub(/%/, "%25"); gsub(/\r/, ""); print}' failures.txt)
           echo "::error title=Test failures::${msg}"
+
+  # ลองขึ้นเซิร์ฟเวอร์ทั้งชุดเหมือนของจริง: build image, Nginx + HTTPS, deploy.sh,
+  # สำรองข้อมูล -> ลบข้อมูล -> restore.sh -> ข้อมูลกลับมา, rollback.sh
+  # (ใช้ใบรับรองชั่วคราวแทน Let's Encrypt เพราะ CI ไม่มีโดเมนจริง)
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_FILE: docker-compose.prod.yml
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write .env
+        run: |
+          cat > .env <<'EOF'
+          SECRET_KEY=ci-deploy-only-not-secret-4f9a1c7e2b8d5a3f6e0c9b1d7a2e8f4c
+          ALLOWED_HOSTS=www.herbline.test,herbline.test
+          CSRF_TRUSTED_ORIGINS=https://www.herbline.test
+          SITE_HOST=www.herbline.test
+          REDIRECT_HOST=herbline.test
+          SITE_URL=https://www.herbline.test
+          POSTGRES_PASSWORD=ci-db-pass
+          DATABASE_URL=postgres://herbline:ci-db-pass@db:5432/herbline
+          REDIS_URL=redis://redis:6379/0
+          CELERY_BROKER_URL=redis://redis:6379/1
+          PAYMENT_GATEWAY=omise
+          TRUSTED_PROXY_COUNT=1
+          EOF
+
+      - name: Certificate (self-signed)
+        run: SELF_SIGNED=1 sh deploy/init-letsencrypt.sh
+
+      - name: Deploy
+        run: sh deploy/deploy.sh
+
+      - name: Smoke test through Nginx
+        shell: bash
+        run: |
+          set -euxo pipefail
+          R="--resolve www.herbline.test:443:127.0.0.1 --resolve herbline.test:443:127.0.0.1 --resolve www.herbline.test:80:127.0.0.1 --resolve herbline.test:80:127.0.0.1"
+          curl -fsS -k $R https://www.herbline.test/healthz | grep '"status": "ok"'
+          test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $R http://herbline.test/abc)" = "301 https://www.herbline.test/abc"
+          test "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $R http://www.herbline.test/abc)" = "301 https://www.herbline.test/abc"
+          test "$(curl -s -k -o /dev/null -w '%{http_code} %{redirect_url}' $R https://herbline.test/abc)" = "301 https://www.herbline.test/abc"
+          curl -fsS -k $R https://www.herbline.test/ -o home.html
+          grep -q "Herbline" home.html
+          css=$(grep -oE '/static/[^"]+\.css' home.html | head -n 1)
+          curl -fsS -k $R -o /dev/null "https://www.herbline.test$css"
+          curl -fsS -k $R -o /dev/null https://www.herbline.test/robots.txt
+          # โดเมนอื่น/ยิงตรง IP: ตัดการเชื่อมต่อ
+          ! curl -s -k --resolve other.test:443:127.0.0.1 https://other.test/
+          # รูปที่อัปโหลด: Nginx เสิร์ฟเอง, SVG ห้ามรันสคริปต์
+          docker compose exec -T web sh -c 'mkdir -p /app/media/ci && printf "<svg xmlns=\"http://www.w3.org/2000/svg\"/>" > /app/media/ci/x.svg'
+          curl -fsS -k $R -D headers.txt -o /dev/null https://www.herbline.test/media/ci/x.svg
+          grep -qi "content-security-policy:.*sandbox" headers.txt
+
+      - name: Backup, wipe, restore
+        shell: bash
+        run: |
+          set -euxo pipefail
+          R="--resolve www.herbline.test:443:127.0.0.1"
+          docker compose exec -T web python manage.py shell -c "from apps.catalog.models import Category; Category.objects.create(name='ci-restore', slug='ci-restore')"
+          docker compose run --rm --no-deps backup sh /scripts/backup.sh once
+          dump=$(ls -t backups/db-*.dump | head -n 1)
+          media=$(ls -t backups/media-*.tar.gz | head -n 1)
+          docker compose exec -T web python manage.py shell -c "from apps.catalog.models import Category; Category.objects.filter(slug='ci-restore').delete()"
+          docker compose exec -T web rm -rf /app/media/ci
+          RESTORE_YES=1 sh deploy/restore.sh "$dump" "$media"
+          docker compose exec -T web python manage.py shell -c "from apps.catalog.models import Category; assert Category.objects.filter(slug='ci-restore').exists(); print('database restored')"
+          curl -fsS -k $R -o /dev/null https://www.herbline.test/media/ci/x.svg
+          curl -fsS -k $R https://www.herbline.test/healthz
+
+      - name: Rollback
+        shell: bash
+        run: |
+          set -euxo pipefail
+          docker tag herbline:current herbline:ci-previous
+          sh deploy/rollback.sh ci-previous
+          curl -fsS -k --resolve www.herbline.test:443:127.0.0.1 https://www.herbline.test/healthz
+
+      - name: Report failures
+        if: failure()
+        shell: bash
+        run: |
+          docker compose ps -a > deploy.log 2>&1 || true
+          docker compose logs --no-color --tail 40 >> deploy.log 2>&1 || true
+          tail -c 6000 deploy.log > failures.txt
+          msg=$(awk 'BEGIN{ORS="%0A"} {gsub(/%/, "%25"); gsub(/\r/, ""); print}' failures.txt)
+          echo "::error title=Deploy failures::${msg}"

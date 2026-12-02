@@ -1,0 +1,136 @@
+# ชุด production ทั้งหมดบนเครื่องเดียว (วิธีใช้: docs/DEPLOY.md)
+#   ติดตั้งครั้งแรก: deploy/init-letsencrypt.sh แล้ว deploy/deploy.sh
+#   อัปเดตเวอร์ชัน: git pull && deploy/deploy.sh
+#   ย้อนเวอร์ชัน:    deploy/rollback.sh <เวอร์ชัน>
+#
+# เปิดสู่ภายนอกแค่ Nginx (80/443) ฐานข้อมูลและ Redis อยู่ในเครือข่ายภายในของ Docker เท่านั้น
+
+# log ทุก service เก็บเป็นไฟล์ JSON ของ Docker หมุนเวียนที่ 10MB x 5 ไฟล์ (ไม่ล้นดิสก์)
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-app: &app
+  build: .
+  # deploy.sh build เป็น herbline:<git commit> แล้วติดป้าย herbline:current ให้เวอร์ชันที่ใช้งานอยู่
+  # คำสั่งอื่น (restore, รันมือ) จึงได้เวอร์ชันที่ใช้งานอยู่เสมอ และย้อนกลับได้โดยไม่ต้อง build ใหม่
+  image: herbline:${APP_VERSION:-current}
+  restart: unless-stopped
+  env_file: .env
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+  volumes:
+    - media:/app/media
+  logging: *logging
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-herbline}
+      POSTGRES_USER: ${POSTGRES_USER:-herbline}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ตั้ง POSTGRES_PASSWORD ใน .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # เก็บคิวงาน Celery ลงดิสก์ รีสตาร์ตแล้วอีเมลที่ค้างคิวไม่หาย
+    command: redis-server --appendonly yes
+    volumes:
+      - redisdata:/data
+    logging: *logging
+
+  web:
+    <<: *app
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --timeout 60 --access-logfile -
+    healthcheck:
+      test: ["CMD", "python", "deploy/healthcheck.py"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  worker:
+    <<: *app
+    command: celery -A config worker -l info --concurrency 2
+
+  beat:
+    <<: *app
+    command: celery -A config beat -l info --schedule /tmp/celerybeat-schedule
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST:?ตั้ง SITE_HOST ใน .env เช่น www.herblinebloom.com}
+      REDIRECT_HOST: ${REDIRECT_HOST:?ตั้ง REDIRECT_HOST ใน .env เช่น herblinebloom.com}
+    # โหลดใบรับรองใหม่ทุก 6 ชั่วโมง (certbot ต่ออายุให้เอง)
+    command: ["/bin/sh", "-c", "while :; do sleep 6h & wait $${!}; nginx -s reload; done & exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx:/etc/nginx/templates:ro
+      - media:/srv/media:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot-www:/var/www/certbot:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    logging: *logging
+
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+    logging: *logging
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    command: ["sh", "/scripts/backup.sh", "loop"]
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-herbline}
+      PGUSER: ${POSTGRES_USER:-herbline}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      # 19:00 UTC = ตี 2 เวลาไทย
+      BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-19}
+    volumes:
+      - ./backups:/backups
+      - ./deploy/backup:/scripts:ro
+      - media:/media:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    # ไม่มีไฟล์สำรองใหม่ภายใน 26 ชั่วโมง = unhealthy (ดูได้จาก docker compose ps)
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -maxdepth 1 -name 'db-*.dump' -mmin -1560 | grep -q ."]
+      interval: 10m
+      start_period: 5m
+      start_interval: 10s
+    logging: *logging
+
+volumes:
+  pgdata:
+  redisdata:
+  media:
+  letsencrypt:
+  certbot-www:

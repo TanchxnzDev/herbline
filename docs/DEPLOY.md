@@ -1,0 +1,177 @@
+# คู่มือขึ้นเซิร์ฟเวอร์และดูแลระบบ (Production)
+
+อ้างอิงชุดไฟล์ [docker-compose.prod.yml](../docker-compose.prod.yml) และสคริปต์ใน `deploy/`
+
+## 1. สิ่งที่ต้องเตรียมก่อนติดตั้ง
+
+* เซิร์ฟเวอร์ Linux ที่มี **Docker** และ **Docker Compose v2** (`docker compose`)
+* ชี้ DNS (`A` record) ทั้งโดเมนหลัก (`SITE_HOST` เช่น `www.herblinebloom.com`) และโดเมนรอง (`REDIRECT_HOST` เช่น `herblinebloom.com`) มาที่ IP ของเซิร์ฟเวอร์
+* เปิด Firewall เฉพาะพอร์ต `22` (SSH), `80` (HTTP สำหรับ Let's Encrypt), `443` (HTTPS) — ส่วน PostgreSQL และ Redis อยู่ในเครือข่ายภายในของ Docker เท่านั้น
+
+---
+
+## 2. ติดตั้งครั้งแรก
+
+### 2.1 ดาวน์โหลดโค้ดและตั้งค่า `.env`
+
+```sh
+git clone <REPO_URL> herbline
+cd herbline
+cp .env.example .env
+```
+
+แก้ค่าใน `.env` ให้ครบ (ห้าม commit `.env` ขึ้น git):
+
+* **ความปลอดภัยและโดเมน:** `SECRET_KEY` (สุ่มข้อความยาวๆ ใหม่), `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `SITE_URL`, `SITE_HOST`, `REDIRECT_HOST`, `LETSENCRYPT_EMAIL`
+* **ฐานข้อมูล:** `POSTGRES_PASSWORD` และ `DATABASE_URL` (ให้รหัสผ่านตรงกัน)
+* **การชำระเงิน:** `PAYMENT_GATEWAY=omise`, `OMISE_PUBLIC_KEY`, `OMISE_SECRET_KEY` (production ห้ามตั้ง `PAYMENT_GATEWAY=mock` ระบบจะไม่ยอมสตาร์ต)
+* **อีเมลและแจ้งเตือน:** `EMAIL_URL`, `DEFAULT_FROM_EMAIL`, `ADMINS` (รับแจ้ง error 500 และงาน Celery ที่ล้ม), `STOCK_ALERT_EMAILS`
+* **อื่นๆ (ถ้าใช้):** `LINE_CHANNEL_ID`, `LINE_CHANNEL_SECRET`, `ANTHROPIC_API_KEY`
+
+### 2.2 ขอใบรับรอง HTTPS (Let's Encrypt)
+
+ถ้าอยากทดสอบกับเซิร์ฟเวอร์ทดสอบของ Let's Encrypt ก่อนเพื่อไม่ให้ติดโควตา:
+
+```sh
+STAGING=1 sh deploy/init-letsencrypt.sh
+```
+
+เมื่อมั่นใจแล้ว ขอใบรับรองจริง:
+
+```sh
+sh deploy/init-letsencrypt.sh
+```
+
+(หลังจากนี้ container `certbot` จะต่ออายุให้อัตโนมัติทุก 12 ชั่วโมง และ `nginx` จะ reload ทุก 6 ชั่วโมง)
+
+### 2.3 เปิดระบบครั้งแรก
+
+```sh
+sh deploy/deploy.sh
+```
+
+สคริปต์ `deploy.sh` จะทำงาน 5 ขั้นตอนตามลำดับ:
+1. Build Docker image เป็น `herbline:<git_commit>` และติด tag `herbline:current`
+2. เปิด `db` และ `redis`
+3. สำรองข้อมูลก่อน migrate
+4. รัน `python manage.py migrate --noinput`
+5. เปิดทุก service (`web`, `worker`, `beat`, `nginx`, `certbot`, `backup`) และรอ healthcheck
+
+### 2.4 ข้อมูลเริ่มต้นหลังติดตั้ง
+
+สร้างบัญชีผู้ดูแลระบบ และนำเข้าข้อมูลที่อยู่ไทย (ถ้ายังไม่มี):
+
+```sh
+docker compose -f docker-compose.prod.yml exec web python manage.py createsuperuser
+docker compose -f docker-compose.prod.yml exec web python manage.py import_thai_address data/thai_address
+```
+
+> **ถ้าเปิดใช้ฟีเจอร์ถาม AI (`/staff/ai/`):** สร้าง PostgreSQL user `herbline_ai` ที่อ่านได้เฉพาะ view `rpt_*` ตามคำสั่ง SQL ใน [docs/DEV.md](DEV.md) แล้วตั้ง `DATABASE_READONLY_URL` ใน `.env`
+
+ตรวจความพร้อมหลังเปิด:
+
+```sh
+docker compose -f docker-compose.prod.yml ps
+curl -fsS https://www.herblinebloom.com/healthz
+```
+
+ผลลัพธ์ของ `/healthz` ต้องได้ `{"status": "ok", ...}`
+
+---
+
+## 3. อัปเดตเวอร์ชันใหม่
+
+```sh
+git pull
+sh deploy/deploy.sh
+```
+
+`deploy.sh` จะสำรองฐานข้อมูลและ `media` เก็บไว้ให้ก่อนรัน `migrate` ทุกครั้ง และจด commit hash ลงใน `deploy/versions.log`
+
+---
+
+## 4. ย้อนเวอร์ชัน (Rollback)
+
+### กรณีโค้ดใหม่ไม่มี migration ที่เปลี่ยนโครงตาราง
+
+```sh
+# ย้อนกลับไปเวอร์ชันก่อนล่าสุดใน deploy/versions.log
+sh deploy/rollback.sh
+
+# หรือระบุ commit hash เอง
+sh deploy/rollback.sh <commit_hash>
+```
+
+### กรณีโค้ดใหม่มี migration ที่เปลี่ยนโครงตาราง
+
+โค้ดเวอร์ชันเก่าอาจทำงานกับตารางใหม่ไม่ได้ ให้กู้ฐานข้อมูลกลับไปไฟล์สำรองที่ `deploy.sh` สร้างไว้ก่อน migrate ด้วย:
+
+```sh
+sh deploy/rollback.sh <commit_hash>
+sh deploy/restore.sh backups/db-<ก่อน_migrate>.dump
+```
+
+---
+
+## 5. สำรองและกู้คืนข้อมูล
+
+### การสำรองอัตโนมัติ
+
+Service `backup` จะสำรองข้อมูลทุกวันเวลา `BACKUP_HOUR_UTC` (ค่าเริ่มต้น `19` = ตี 2 เวลาไทย) เก็บไว้ในโฟลเดอร์ `backups/` นาน `BACKUP_KEEP_DAYS` วัน (ค่าเริ่มต้น 14 วัน) โดยได้ไฟล์คู่กัน:
+
+* `backups/db-YYYYmmdd-HHMMSS.dump` (ฐานข้อมูล PostgreSQL แบบ custom format)
+* `backups/media-YYYYmmdd-HHMMSS.tar.gz` (รูปสินค้าและไฟล์ที่อัปโหลดทั้งหมด)
+
+หากต้องการสั่งสำรองทันทีด้วยมือ:
+
+```sh
+docker compose -f docker-compose.prod.yml run --rm --no-deps backup sh /scripts/backup.sh once
+```
+
+### การกู้คืนข้อมูล (Restore)
+
+> **คำเตือน:** การกู้คืนจะเขียนทับข้อมูลปัจจุบันทั้งหมด และปิดเว็บชั่วคราวประมาณ 1–2 นาที
+
+```sh
+# กู้ทั้งฐานข้อมูลและรูป/ไฟล์ที่อัปโหลด
+sh deploy/restore.sh backups/db-YYYYmmdd-HHMMSS.dump backups/media-YYYYmmdd-HHMMSS.tar.gz
+
+# หรือกู้เฉพาะฐานข้อมูล
+sh deploy/restore.sh backups/db-YYYYmmdd-HHMMSS.dump
+```
+
+สคริปต์จะปิด `nginx`, `web`, `worker`, `beat` ชั่วคราว, ล้างและนำเข้าฐานข้อมูลใหม่ (พร้อมคืนสิทธิ์ให้ `herbline_ai` ถ้ามี), คืน `/app/media` แล้วเปิดระบบกลับมา
+
+---
+
+## 6. เก็บสำเนาไฟล์สำรองนอกเซิร์ฟเวอร์ (สำคัญ)
+
+โฟลเดอร์ `backups/` อยู่บนดิสก์เครื่องเดียวกับเซิร์ฟเวอร์ หากเครื่องหรือดิสก์เสียหายไฟล์สำรองจะหายไปด้วย ควรซิงก์โฟลเดอร์ `backups/` ออกไปเก็บที่อื่นเป็นประจำทุกวัน (เช่น หลังเวลาตี 2 ในช่วงตี 3)
+
+ตัวอย่างการใช้ `rclone` ไปยัง Object Storage (เช่น Cloudflare R2 / AWS S3) ผ่าน `cron` บนโฮสต์:
+
+```cron
+0 3 * * * rclone sync /path/to/herbline/backups remote:herbline-backups --quiet
+```
+
+หรือใช้ `rsync` ดึงจากเครื่องสำรองอีกเครื่องหนึ่ง:
+
+```sh
+rsync -az --delete user@server:/path/to/herbline/backups/ /local/herbline-backups/
+```
+
+---
+
+## 7. การตรวจสอบและดู Log
+
+* **ดูสถานะทุก container และ healthcheck:**
+  ```sh
+  docker compose -f docker-compose.prod.yml ps
+  ```
+  (service `backup` มี healthcheck ที่จะขึ้น `unhealthy` หากไม่มีไฟล์สำรองใหม่เกิน 26 ชั่วโมง)
+* **ดู log แบบเรียลไทม์:**
+  ```sh
+  docker compose -f docker-compose.prod.yml logs -f web worker
+  ```
+  (Docker หมุนไฟล์ log อัตโนมัติที่ 10MB x 5 ไฟล์ต่อ service)
+* **แจ้งเตือน Error 500:** เมื่อเกิด error 500 หรือ Celery task ล้มเหลว ระบบจะส่งอีเมลหา `ADMINS` โดยจำกัดความถี่ 1 ครั้งต่อ 10 นาทีสำหรับ error เดิม

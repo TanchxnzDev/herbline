@@ -197,6 +197,9 @@ vars().update(EMAIL_CONFIG)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Herbline <no-reply@herblinebloom.com>")
 # อีเมลรับแจ้งสินค้าใกล้หมด (คั่นด้วย ,) เว้นว่าง = ส่งหาพนักงานบทบาทผู้ดูแลระบบ/คลังสินค้า
 STOCK_ALERT_EMAILS = env.list("STOCK_ALERT_EMAILS", default=[])
+# อีเมลรับแจ้ง error 500 (คั่นด้วย ,) ใช้ใน production
+ADMINS = env.list("ADMINS", default=[])
+SERVER_EMAIL = env("SERVER_EMAIL", default=DEFAULT_FROM_EMAIL)
 
 # ---------------------------------------------------------------------------
 # Integrations (ค่าจริงอยู่ใน .env)

@@ -23,6 +23,35 @@ SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
+# Docker เช็ก /healthz ทาง http ภายในเครื่อง ไม่ผ่าน Nginx จึงไม่ต้อง redirect ไป https
+SECURE_REDIRECT_EXEMPT = [r"^healthz$"]
+
+# ---------------------------------------------------------------------------
+# Logging: ทุกอย่างออก stdout (Docker เก็บเป็นไฟล์และหมุนเวียนให้ ดู docker-compose.prod.yml)
+# error 500 และงาน Celery ที่ล้ม ส่งอีเมลหา ADMINS (ส่งผ่าน SMTP ของเราเอง ไม่ใช้บริการเฝ้า error ภายนอก)
+# ---------------------------------------------------------------------------
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"require_debug_false": {"()": "django.utils.log.RequireDebugFalse"}},
+    "formatters": {"simple": {"format": "{levelname} {asctime} {name} {message}", "style": "{"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "simple"},
+        "mail_admins": {
+            "level": "ERROR",
+            "filters": ["require_debug_false"],
+            "class": "apps.core.log_handlers.ThrottledAdminEmailHandler",
+        },
+        "null": {"class": "logging.NullHandler"},
+    },
+    "root": {"handlers": ["console"], "level": env("LOG_LEVEL", default="INFO")},
+    "loggers": {
+        "django.request": {"handlers": ["console", "mail_admins"], "level": "ERROR", "propagate": False},
+        "celery.app.trace": {"handlers": ["console", "mail_admins"], "level": "INFO", "propagate": False},
+        # บอตยิงด้วยโดเมนแปลก ๆ ทุกวัน ไม่ต้องแจ้ง
+        "django.security.DisallowedHost": {"handlers": ["null"], "propagate": False},
+    },
+}
 
 # กันลืมเปิดโหมดจำลองการชำระเงินบนเว็บจริง
 from django.core.exceptions import ImproperlyConfigured  # noqa: E402

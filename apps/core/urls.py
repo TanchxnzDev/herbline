@@ -7,6 +7,7 @@ from apps.dashboard.views import overview
 
 from . import legacy_redirects, views
 from .forms import ThrottledAuthenticationForm
+from .health import healthz
 from .sitemaps import SITEMAPS
 
 app_name = "core"
@@ -15,6 +16,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("styleguide/", views.styleguide, name="styleguide"),
     path("robots.txt", views.robots_txt, name="robots"),
+    path("healthz", healthz, name="healthz"),
     # cache 1 ชั่วโมง: สินค้า ~130 รายการ สร้างใหม่ทุกครั้งไม่จำเป็น
     path("sitemap.xml", cache_page(3600)(sitemap), {"sitemaps": SITEMAPS}, name="sitemap"),
     path(

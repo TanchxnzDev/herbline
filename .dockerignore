@@ -6,3 +6,8 @@ media
 staticfiles
 bootstrap-5.3.9
 **/__pycache__
+
+backups
+deploy/versions.log
+docs
+.github
