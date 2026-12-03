@@ -19,8 +19,6 @@ VERSION="$(git rev-parse --short HEAD)"
 
 echo "2/5 เปิดฐานข้อมูล"
 $COMPOSE up -d --wait db redis
-# ให้ user app เป็นเจ้าของ volume media ก่อน (กันกรณี backup ที่รันเป็น root สร้าง volume เปล่าขึ้นมาก่อน)
-$COMPOSE run --rm --no-deps --user root --entrypoint sh web -c 'chown -R app:app /app/media && chmod 755 /app/media'
 
 echo "3/5 สำรองข้อมูลก่อน migrate (ถ้า migrate พัง กู้จากไฟล์นี้ได้)"
 $COMPOSE run --rm --no-deps backup sh /scripts/backup.sh once
@@ -30,6 +28,7 @@ $COMPOSE run --rm --no-deps web python manage.py migrate --noinput
 
 echo "5/5 เปิด service เวอร์ชันใหม่"
 $COMPOSE up -d --wait --remove-orphans
+$COMPOSE exec -T --user root web chown -R app:app /app/media
 
 echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $VERSION" >> deploy/versions.log
 $COMPOSE ps
