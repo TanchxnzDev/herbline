@@ -85,7 +85,7 @@ class ReviewCase(TimeStampedModel):
     body = models.TextField("รายละเอียด", blank=True)
     sort_order = models.PositiveIntegerField("ลำดับ", default=0)
     is_published = models.BooleanField("เผยแพร่", default=True)
-    legacy_url = models.CharField(max_length=500, blank=True, db_index=True)
+    legacy_url = models.CharField(max_length=1000, blank=True, db_index=True)
 
     class Meta:
         verbose_name = "เคสรีวิว"
@@ -104,7 +104,7 @@ class ResearchDoc(TimeStampedModel):
     external_url = models.URLField("ลิงก์ภายนอก", max_length=500, blank=True)
     sort_order = models.PositiveIntegerField("ลำดับ", default=0)
     is_published = models.BooleanField("เผยแพร่", default=True)
-    legacy_url = models.CharField(max_length=500, blank=True, db_index=True)
+    legacy_url = models.CharField(max_length=1000, blank=True, db_index=True)
 
     class Meta:
         verbose_name = "งานวิจัย"

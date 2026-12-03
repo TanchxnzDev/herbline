@@ -1,0 +1,20 @@
+# ใช้ทับ docker-compose.prod.yml เมื่อเครื่องมี reverse proxy ของระบบอื่นถือพอร์ต 80/443 อยู่แล้ว
+#   ตั้ง DEPLOY_MODE=shared ใน .env แล้วใช้ deploy.sh / rollback.sh / restore.sh ตามปกติ (ไม่เปิด certbot)
+#
+# ไม่เปิดพอร์ตสู่ภายนอก: proxy หน้าบ้านต่อเข้ามาทาง network herbline_edge ที่ชื่อ herbline_nginx:80
+# network นี้มีแค่ nginx ของเรา proxy หน้าบ้านจึงเข้าไม่ถึงฐานข้อมูล Herbline และ Herbline เข้าไม่ถึงระบบอื่น
+services:
+  nginx:
+    ports: !reset []
+    command: !reset null
+    volumes: !override
+      - ./deploy/shared/nginx:/etc/nginx/conf.d:ro
+      - media:/srv/media:ro
+    networks:
+      default:
+      edge:
+        aliases: [herbline_nginx]
+
+networks:
+  edge:
+    name: herbline_edge

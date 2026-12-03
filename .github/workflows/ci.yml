@@ -130,7 +130,7 @@ jobs:
           curl -fsS -k $R -o /dev/null "https://www.herbline.test$css"
           curl -fsS -k $R -o /dev/null https://www.herbline.test/robots.txt
           # โดเมนอื่น/ยิงตรง IP: ตัดการเชื่อมต่อ
-          ! curl -s -k --resolve other.test:443:127.0.0.1 https://other.test/
+          if curl -s -k --resolve other.test:443:127.0.0.1 https://other.test/; then echo "unknown host was served"; exit 1; fi
           # รูปที่อัปโหลด: Nginx เสิร์ฟเอง, SVG ห้ามรันสคริปต์
           docker compose exec -T web sh -c 'id; ls -ld /app /app/media; mkdir -p /app/media/ci && printf "<svg xmlns=\"http://www.w3.org/2000/svg\"/>" > /app/media/ci/x.svg'
           curl -fsS -k $R -D headers.txt -o /dev/null https://www.herbline.test/media/ci/x.svg
@@ -143,6 +143,9 @@ jobs:
           R="--resolve www.herbline.test:443:127.0.0.1"
           docker compose exec -T web python manage.py shell -c "from apps.catalog.models import Category; Category.objects.create(name='ci-restore', slug='ci-restore')"
           docker compose run --rm --no-deps backup sh /scripts/backup.sh once
+          # ไฟล์สำรองอ่านได้เฉพาะ root
+          test "$(stat -c %a backups)" = 700
+          sudo chown -R "$USER" backups
           dump=$(ls -t backups/db-*.dump | head -n 1)
           media=$(ls -t backups/media-*.tar.gz | head -n 1)
           docker compose exec -T web python manage.py shell -c "from apps.catalog.models import Category; Category.objects.filter(slug='ci-restore').delete()"
@@ -156,9 +159,31 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          docker tag herbline:current herbline:ci-previous
+          # image ต่างจากเดิมจริง container จึงถูกสร้างใหม่ (IP อาจเปลี่ยน) Nginx ต้องยังต่อได้
+          { echo 'FROM herbline:current'; echo 'LABEL ci=previous'; } | docker build -q -t herbline:ci-previous -
+          before=$(docker compose ps -q web)
           sh deploy/rollback.sh ci-previous
-          curl -fsS -k --resolve www.herbline.test:443:127.0.0.1 https://www.herbline.test/healthz
+          test "$before" != "$(docker compose ps -q web)"
+          curl -fsS -k --retry 8 --retry-all-errors --retry-delay 2 --resolve www.herbline.test:443:127.0.0.1 https://www.herbline.test/healthz
+
+      # ชุดที่อยู่ร่วมเครื่องกับระบบอื่น: ไม่เปิดพอร์ต และ deploy ปกติต้องไม่ทับพอร์ตของคนอื่น
+      - name: Shared host mode
+        shell: bash
+        run: |
+          set -euxo pipefail
+          exec > >(tee -a step.log) 2>&1
+          docker compose stop nginx certbot
+          docker compose rm -f nginx
+          docker run -d --name other -p 80:80 nginx:1.27-alpine
+          if sh deploy/deploy.sh; then echo "deploy ignored a busy port"; exit 1; fi
+          echo DEPLOY_MODE=shared >> .env
+          sh deploy/deploy.sh
+          test -z "$(docker port herbline-nginx-1)"
+          for i in 1 2 3 4 5 6; do
+            code=$(docker run --rm --network herbline_edge nginx:1.27-alpine curl -s -o /dev/null -w '%{http_code}' -H 'Host: www.herbline.test' -H 'X-Forwarded-Proto: https' -H 'X-Forwarded-For: 1.2.3.4' http://herbline_nginx/ || true)
+            [ "$code" = 200 ] && break; sleep 3
+          done
+          test "$code" = 200
 
       - name: Report failures
         if: failure()

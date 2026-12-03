@@ -4,7 +4,7 @@
 # รันจากโฟลเดอร์โปรเจกต์บนเซิร์ฟเวอร์ ระหว่างกู้ เว็บจะปิดชั่วคราว (ประมาณ 1-2 นาที)
 set -eu
 
-COMPOSE="docker compose -f docker-compose.prod.yml"
+. deploy/lib.sh
 DUMP="${1:-}"
 MEDIA="${2:-}"
 

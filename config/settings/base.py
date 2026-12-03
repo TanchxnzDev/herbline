@@ -7,6 +7,7 @@ local.py / production.py จะ import จากไฟล์นี้แล้�
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -20,6 +21,8 @@ environ.Env.read_env(BASE_DIR / ".env")
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
+# เว็บทดสอบ: ห้าม search engine เก็บ, มีแถบแจ้ง, ปิด HSTS
+SITE_IS_TEST = env.bool("SITE_IS_TEST", default=False)
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 
@@ -52,6 +55,7 @@ LOCAL_APPS = [
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
+    "apps.core.middleware.NoIndexTestSiteMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -188,6 +192,21 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_TIME_LIMIT = 300
 CELERY_TASK_SOFT_TIME_LIMIT = 240
+# งานตามเวลา (service beat) expires: ถ้า worker ดับนาน ไม่ให้งานเก่ากองรันซ้ำ
+CELERY_BEAT_SCHEDULE = {
+    "recheck-payments": {
+        "task": "apps.orders.tasks.recheck_payments_task",
+        "schedule": crontab(minute="*/10"), "options": {"expires": 540},
+    },
+    "cancel-unpaid-orders": {
+        "task": "apps.orders.tasks.cancel_unpaid_orders_task",
+        "schedule": crontab(minute="5,35"), "options": {"expires": 1500},
+    },
+    "clear-sessions": {
+        "task": "apps.core.tasks.clear_sessions_task",
+        "schedule": crontab(hour=4, minute=0), "options": {"expires": 3600},
+    },
+}
 
 # ---------------------------------------------------------------------------
 # Email
@@ -236,6 +255,8 @@ PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="mock")
 # ชำระด้วยบัตรต้องโหลด Omise.js จากเว็บ Omise (ข้อกำหนดความปลอดภัยบัตร) จึงปิดไว้จนกว่าจะอนุมัติ
 PAYMENT_CARD_ENABLED = env.bool("PAYMENT_CARD_ENABLED", default=False)
 SHIPPING_FEE = env.float("SHIPPING_FEE", default=0)
+# ยกเลิกคำสั่งซื้อที่ไม่จ่ายเกินกี่ชั่วโมง และคืนสต็อก (0 = ไม่ยกเลิกอัตโนมัติ)
+UNPAID_ORDER_HOURS = env.int("UNPAID_ORDER_HOURS", default=48)
 FREE_SHIPPING_MIN = env.float("FREE_SHIPPING_MIN", default=0)
 
 # สมาชิก: ยอด PV ขั้นต่ำต่อเดือนเพื่อรับรายได้ตามแผน Affiliate

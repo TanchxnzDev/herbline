@@ -1,0 +1,40 @@
+# Herbline (เว็บทดสอบ) ใน Nginx ของ TSPI ไฟล์นี้วางที่ /opt/tspi/nginx/templates/herbline.conf.template
+# ต้องต่อ network ก่อน (และต่อใหม่ทุกครั้งที่สร้าง container tspi_nginx ใหม่ ไม่งั้นขึ้น 502 เฉพาะ Herbline):
+#   docker network connect --gw-priority -1 herbline_edge tspi_nginx
+# ใช้ resolver + ตัวแปร: Herbline ดับหรือยังไม่ต่อ network Nginx ก็ยังเปิด EMR ได้
+server {
+    listen 80;
+    listen [::]:80;
+    server_name herbline.tspi-th.com;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name herbline.tspi-th.com;
+
+    ssl_certificate     /etc/letsencrypt/live/herbline.tspi-th.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/herbline.tspi-th.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    client_max_body_size 25M;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    location / {
+        set $herbline http://herbline_nginx:80;
+        proxy_pass $herbline;
+        proxy_set_header Host $host;
+        # ไม่ต่อท้ายค่าที่ผู้ใช้ส่งมา: กันปลอม IP
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 90s;
+    }
+}

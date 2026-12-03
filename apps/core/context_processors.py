@@ -14,4 +14,5 @@ def site(request):
         "SITE_NAME": settings.SITE_NAME,
         "SITE_URL": settings.SITE_URL.rstrip("/"),
         "SITE_CONTACT": SITE_CONTACT,
+        "SITE_IS_TEST": settings.SITE_IS_TEST,
     }

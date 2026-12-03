@@ -4,7 +4,8 @@
 # เวอร์ชัน = git commit ปัจจุบัน ถูกจดไว้ใน deploy/versions.log (ใช้กับ rollback.sh)
 set -eu
 
-COMPOSE="docker compose -f docker-compose.prod.yml"
+. deploy/lib.sh
+check_ports_free
 APP_VERSION="$(git rev-parse --short HEAD)"
 export APP_VERSION
 
@@ -27,7 +28,10 @@ echo "4/5 migrate"
 $COMPOSE run --rm --no-deps web python manage.py migrate --noinput
 
 echo "5/5 เปิด service เวอร์ชันใหม่"
-$COMPOSE up -d --wait --remove-orphans
+# shellcheck disable=SC2086  # SERVICES ว่าง = ทุก service
+$COMPOSE up -d --wait --no-build $SERVICES
+# ไฟล์ตั้งค่า Nginx อ่านตอนเริ่มเท่านั้น
+$COMPOSE restart nginx
 $COMPOSE exec -T --user root web chown -R app:app /app/media
 
 echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $VERSION" >> deploy/versions.log

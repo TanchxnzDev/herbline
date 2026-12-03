@@ -94,3 +94,17 @@ def send_order_shipped_email_task(self, order_id: int) -> None:
             _send("order_shipped", order, f"จัดส่งคำสั่งซื้อ {order.number} แล้ว")
         except OSError as exc:
             raise self.retry(exc=exc) from exc
+
+
+@shared_task
+def recheck_payments_task() -> int:
+    from apps.orders.services import payment_service
+
+    return payment_service.recheck_payments()
+
+
+@shared_task
+def cancel_unpaid_orders_task() -> int:
+    from apps.orders.services import payment_service
+
+    return payment_service.cancel_unpaid_orders()

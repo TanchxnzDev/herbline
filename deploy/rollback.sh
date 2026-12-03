@@ -7,7 +7,7 @@
 # ให้กู้ฐานข้อมูลจากไฟล์สำรองที่ deploy.sh ทำไว้ก่อน migrate ด้วย (ดู docs/DEPLOY.md)
 set -eu
 
-COMPOSE="docker compose -f docker-compose.prod.yml"
+. deploy/lib.sh
 
 if [ -n "${1:-}" ]; then
     VERSION="$1"

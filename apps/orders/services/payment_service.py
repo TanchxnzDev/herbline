@@ -8,14 +8,22 @@
 """
 from __future__ import annotations
 
+import logging
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.utils import timezone
 
+from apps.core.services import audit_service
 from apps.orders.models import Order, Payment
 from apps.orders.payments.base import ChargeResult, PaymentGatewayError, get_gateway
 from apps.orders.services import order_service
+
+logger = logging.getLogger(__name__)
+# production ส่ง logger นี้เป็นอีเมลหา ADMINS
+alerts = logging.getLogger("herbline.alerts")
 
 ACTIVE = (Payment.Status.PENDING, Payment.Status.AWAITING)
 
@@ -89,7 +97,66 @@ def apply_result(payment: Payment, result: ChargeResult) -> None:
         payment.qr_image.save(f"{result.charge_id}{result.qr_image_ext}", ContentFile(result.qr_image_bytes), save=False)
     payment.save()
     if payment.status == Payment.Status.SUCCESSFUL:
-        order_service.mark_paid(payment.order_id)
+        _order_paid(payment)
+
+
+def _order_paid(payment: Payment) -> None:
+    if order_service.mark_paid(payment.order_id):
+        return
+    order = Order.objects.only("number", "status").get(pk=payment.order_id)
+    if order.status == Order.Status.CANCELLED:
+        # เงินเข้าหลังยกเลิก (สต็อกคืนไปแล้ว): ต้องมีคนตัดสินใจคืนเงินหรือส่งของ
+        alerts.error("ลูกค้าจ่ายเงินหลังคำสั่งซื้อถูกยกเลิก: %s ยอด %s บาท charge %s ต้องคืนเงินหรือสร้างคำสั่งซื้อใหม่",
+                     order.number, payment.amount, payment.charge_id)
+
+
+def recheck_payments(*, days: int = 3, limit: int = 50) -> int:
+    """
+    ถาม gateway ซ้ำสำหรับรายการที่ยังรอจ่าย กันกรณี webhook มาไม่ถึง
+    เรียงจากที่ไม่ได้ตรวจนานสุด (apply_result อัปเดต updated_at) จึงวนครบทุกรายการ
+    """
+    payments = Payment.objects.filter(
+        status__in=ACTIVE, gateway="omise", created_at__gte=timezone.now() - timedelta(days=days),
+    ).exclude(charge_id="").order_by("updated_at").values_list("charge_id", flat=True)[:limit]
+    checked = 0
+    for charge_id in payments:
+        try:
+            refresh_payment(charge_id)
+            checked += 1
+        except PaymentGatewayError as exc:
+            logger.warning("recheck payment %s: %s", charge_id, exc)
+    return checked
+
+
+def cancel_unpaid_orders(*, limit: int = 100) -> int:
+    """
+    ยกเลิกคำสั่งซื้อที่ไม่จ่ายเกิน UNPAID_ORDER_HOURS และคืนสต็อก (0 = ปิด)
+    ก่อนยกเลิกถาม gateway อีกครั้ง ถ้าถามไม่ได้หรือ QR ยังไม่หมดอายุ จะข้ามไปรอบหน้า
+    """
+    hours = settings.UNPAID_ORDER_HOURS
+    if not hours:
+        return 0
+    now = timezone.now()
+    orders = Order.objects.filter(
+        status=Order.Status.PENDING_PAYMENT, created_at__lt=now - timedelta(hours=hours),
+    ).prefetch_related("payments").order_by("created_at")[:limit]
+    cancelled = 0
+    for order in orders:
+        active = [p for p in order.payments.all() if p.status in ACTIVE and p.charge_id]
+        if any(p.expires_at and p.expires_at > now for p in active):
+            continue
+        try:
+            for payment in active:
+                if payment.gateway != "mock":
+                    refresh_payment(payment.charge_id)
+        except PaymentGatewayError as exc:
+            logger.warning("cancel unpaid %s: %s", order.number, exc)
+            continue
+        # cancel_order ล็อกแถวและตรวจสถานะซ้ำ ถ้าเพิ่งจ่ายจะไม่ถูกยกเลิก
+        if order_service.cancel_order(order.pk):
+            audit_service.log(None, "order.auto_cancel", order, {"reason": f"ไม่ชำระภายใน {hours} ชั่วโมง"})
+            cancelled += 1
+    return cancelled
 
 
 def refresh_payment(charge_id: str) -> None:

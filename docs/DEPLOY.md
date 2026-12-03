@@ -26,6 +26,8 @@ cp .env.example .env
 * **ฐานข้อมูล:** `POSTGRES_PASSWORD` และ `DATABASE_URL` (ให้รหัสผ่านตรงกัน)
 * **การชำระเงิน:** `PAYMENT_GATEWAY=omise`, `OMISE_PUBLIC_KEY`, `OMISE_SECRET_KEY` (production ห้ามตั้ง `PAYMENT_GATEWAY=mock` ระบบจะไม่ยอมสตาร์ต)
 * **อีเมลและแจ้งเตือน:** `EMAIL_URL`, `DEFAULT_FROM_EMAIL`, `ADMINS` (รับแจ้ง error 500 และงาน Celery ที่ล้ม), `STOCK_ALERT_EMAILS`
+* **เว็บทดสอบ:** ตั้ง `SITE_IS_TEST=True` (ห้าม Google เก็บ, มีแถบแจ้ง, ปิด HSTS) ตอนเปิดจริงเปลี่ยนเป็น `False`
+* **คำสั่งซื้อที่ไม่จ่าย:** `UNPAID_ORDER_HOURS` (ค่าเริ่ม 48 ชั่วโมง) ยกเลิกและคืนสต็อกเอง 0 = ปิด
 * **อื่นๆ (ถ้าใช้):** `LINE_CHANNEL_ID`, `LINE_CHANNEL_SECRET`, `ANTHROPIC_API_KEY`
 
 ### 2.2 ขอใบรับรอง HTTPS (Let's Encrypt)
@@ -41,6 +43,8 @@ STAGING=1 sh deploy/init-letsencrypt.sh
 ```sh
 sh deploy/init-letsencrypt.sh
 ```
+
+รันซ้ำได้ ถ้าขอใบใหม่ไม่ผ่าน ระบบใช้ใบเดิมต่อ
 
 (หลังจากนี้ container `certbot` จะต่ออายุให้อัตโนมัติทุก 12 ชั่วโมง และ `nginx` จะ reload ทุก 6 ชั่วโมง)
 
@@ -175,3 +179,36 @@ rsync -az --delete user@server:/path/to/herbline/backups/ /local/herbline-backup
   ```
   (Docker หมุนไฟล์ log อัตโนมัติที่ 10MB x 5 ไฟล์ต่อ service)
 * **แจ้งเตือน Error 500:** เมื่อเกิด error 500 หรือ Celery task ล้มเหลว ระบบจะส่งอีเมลหา `ADMINS` โดยจำกัดความถี่ 1 ครั้งต่อ 10 นาทีสำหรับ error เดิม
+* **เงินเข้าหลังยกเลิกคำสั่งซื้อ:** ระบบส่งอีเมลหา `ADMINS` ให้ตัดสินใจคืนเงินหรือสร้างคำสั่งซื้อใหม่
+* ระบบไม่ยอมสตาร์ตถ้า `SECRET_KEY` หรือรหัสฐานข้อมูลยังเป็นค่าตัวอย่าง
+
+---
+
+## 8. ย้ายสินค้าและเนื้อหาจากเครื่อง dev (ฐานข้อมูลปลายทางต้องใหม่)
+
+ตัวนำเข้า (`import_legacy_*`) ดึงจากโดเมนเว็บเดิม ต้องทำให้เสร็จก่อนย้าย DNS หรือใช้วิธีนี้แทน (ไม่เอาสมาชิกและคำสั่งซื้อ):
+
+```sh
+# เครื่อง dev
+python manage.py dumpdata catalog.category catalog.product catalog.productimage content -o content.json
+# เซิร์ฟเวอร์: ล้างหน้าที่ migration สร้าง (slug ซ้ำ) แล้วโหลด
+$COMPOSE exec -T web python manage.py shell -c "from apps.content.models import Page; Page.objects.all().delete()"
+$COMPOSE exec -T web python manage.py loaddata --format=json - < content.json
+tar -C media --exclude=./payments -czf - . | ssh เซิร์ฟเวอร์ "cd /opt/herbline && $COMPOSE exec -T web tar -C /app/media -xzf -"
+```
+
+สต็อกในไฟล์ไม่มีประวัติ ให้ปิดตัดสต็อกในชุดที่ย้าย แล้วรับเข้าใหม่จากหลังบ้าน
+
+---
+
+## 9. อยู่ร่วมเครื่องกับระบบอื่น (`DEPLOY_MODE=shared`)
+
+ใช้เมื่อพอร์ต 80/443 เป็นของ proxy ระบบอื่น Herbline จะไม่เปิดพอร์ตและไม่ใช้ certbot ของตัวเอง `deploy.sh`, `rollback.sh`, `restore.sh` ใช้ได้ตามปกติ (ถ้าไม่ตั้งค่านี้ `deploy.sh` จะหยุดเมื่อพบว่าพอร์ตไม่ว่าง)
+
+1. ตั้ง `DEPLOY_MODE=shared` ใน `.env` แล้วรัน `sh deploy/deploy.sh`
+2. ต่อ proxy หน้าบ้านเข้า network (priority ต่ำ ไม่ให้ย้ายทางออกและพอร์ตของ proxy):
+   `docker network connect --gw-priority -1 herbline_edge <ชื่อ proxy>`
+   ต้องทำใหม่ทุกครั้งที่ container ของ proxy ถูกสร้างใหม่ ไม่งั้น Herbline ขึ้น 502 (ระบบอื่นไม่กระทบ)
+3. เพิ่ม server block ตาม `deploy/shared/front-proxy.conf.template`: วางส่วน HTTP ก่อน ขอใบรับรอง แล้วจึงวางส่วน HTTPS และ `nginx -t` ก่อน reload ทุกครั้ง
+
+ห้ามลบใบรับรองขณะที่ server block ยังอยู่ proxy จะเปิดใหม่ไม่ได้และระบบอื่นดับไปด้วย

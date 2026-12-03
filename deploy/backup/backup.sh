@@ -8,6 +8,8 @@
 #   media-YYYYmmdd-HHMMSS.tar.gz   รูปและไฟล์ที่อัปโหลด
 # เก็บไว้ BACKUP_KEEP_DAYS วัน (ค่าเริ่ม 14) ไฟล์เก่ากว่านั้นลบอัตโนมัติ
 set -eu
+# ไฟล์สำรองมีข้อมูลลูกค้า: อ่านได้เฉพาะ root
+umask 077
 
 KEEP_DAYS="${BACKUP_KEEP_DAYS:-14}"
 HOUR_UTC="${BACKUP_HOUR_UTC:-19}"
@@ -35,6 +37,7 @@ run_backup() {
 }
 
 mkdir -p "$DIR"
+chmod 700 "$DIR"
 
 case "${1:-once}" in
     once)

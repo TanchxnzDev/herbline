@@ -21,6 +21,7 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% if SITE_IS_TEST %}<div class="bg-warning-subtle text-center small py-1 d-print-none">เว็บทดสอบ กรุณาใช้ข้อมูลสมมติ</div>{% endif %}
   {% block body %}{% endblock %}
   <div id="toast-area" class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite"></div>
 
