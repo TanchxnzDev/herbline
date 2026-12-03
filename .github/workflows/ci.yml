@@ -132,7 +132,7 @@ jobs:
           # โดเมนอื่น/ยิงตรง IP: ตัดการเชื่อมต่อ
           ! curl -s -k --resolve other.test:443:127.0.0.1 https://other.test/
           # รูปที่อัปโหลด: Nginx เสิร์ฟเอง, SVG ห้ามรันสคริปต์
-          docker compose exec -T web sh -c 'mkdir -p /app/media/ci && printf "<svg xmlns=\"http://www.w3.org/2000/svg\"/>" > /app/media/ci/x.svg'
+          docker compose exec -T web sh -c 'id; ls -ld /app /app/media; mkdir -p /app/media/ci && printf "<svg xmlns=\"http://www.w3.org/2000/svg\"/>" > /app/media/ci/x.svg'
           curl -fsS -k $R -D headers.txt -o /dev/null https://www.herbline.test/media/ci/x.svg
           grep -qi "content-security-policy:.*sandbox" headers.txt
 
