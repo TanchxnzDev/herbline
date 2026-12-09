@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -41,15 +42,20 @@ def create_order_from_cart(
     สร้างคำสั่งซื้อ + ตัดสต็อก ใน transaction เดียว
     (ถ้าสต็อกไม่พอ ทุกอย่างจะถูก rollback ไม่มีคำสั่งซื้อครึ่ง ๆ กลาง ๆ)
     """
-    summary = cart_service.summarize(cart, member_pricing=member_pricing)
+    summary = cart_service.summarize(cart, member_pricing=member_pricing, payment_method=payment_method)
     if summary.is_empty:
         raise CheckoutError("ไม่มีสินค้าในตะกร้า")
     if payment_method not in Order.PaymentMethod.values:
         raise CheckoutError("วิธีชำระเงินไม่ถูกต้อง")
+    is_cod = payment_method == Order.PaymentMethod.COD
+    if is_cod and not settings.COD_ENABLED:
+        raise CheckoutError("ยังไม่เปิดเก็บเงินปลายทาง")
 
     order = Order.objects.create(
         user=user if user and user.is_authenticated else None,
         payment_method=payment_method,
+        # เก็บเงินปลายทาง: ไม่ต้องรอจ่าย ส่งเข้าคิวเตรียมสินค้าเลย (ชำระเมื่อพนักงานปิดงานว่าได้เงินแล้ว)
+        status=Order.Status.PREPARING if is_cod else Order.Status.PENDING_PAYMENT,
         subtotal=summary.subtotal,
         shipping_fee=summary.shipping_fee,
         total=summary.total,
@@ -95,6 +101,19 @@ def mark_paid(order_id: int) -> bool:
         document_service.issue_receipt(order_id)
 
         transaction.on_commit(lambda: send_order_paid_email_task.delay(order_id))
+    return bool(updated)
+
+
+@transaction.atomic
+def confirm_cod_payment(order_id: int, *, user=None) -> bool:
+    """เก็บเงินปลายทางได้แล้ว: บันทึกเวลาชำระ (นับเป็นยอดขายวันนี้) และออกเอกสาร"""
+    updated = Order.objects.filter(
+        pk=order_id, payment_method=Order.PaymentMethod.COD, paid_at__isnull=True,
+    ).update(paid_at=timezone.now(), updated_at=timezone.now())
+    if updated:
+        from apps.billing.services import document_service
+
+        document_service.issue_receipt(order_id, user=user)
     return bool(updated)
 
 

@@ -1,5 +1,5 @@
 """
-ออกเอกสารการเงิน: ใบเสร็จ (อัตโนมัติเมื่อชำระเงิน), ใบกำกับภาษีเต็มรูป (เมื่อลูกค้าขอ), ใบลดหนี้ (เมื่อยกเลิกหลังชำระ)
+ออกเอกสารการเงิน: ใบเสร็จหรือใบส่งสินค้าชั่วคราว (อัตโนมัติเมื่อชำระเงิน), ใบกำกับภาษีเต็มรูป (เมื่อลูกค้าขอ), ใบลดหนี้ (เมื่อยกเลิกหลังชำระ)
 
 ทุกฟังก์ชันทำใน transaction เดียวกับการออกเลขที่ ถ้าบันทึกเอกสารไม่สำเร็จ เลขที่จะไม่ถูกใช้ (ไม่มีเลขข้าม)
 """
@@ -101,15 +101,16 @@ def _lines(order: Order) -> list[dict]:
 
 
 def _create(order: Order, doc_type: str, *, title: str, buyer: dict, company: CompanyProfile,
-            user=None, reference: TaxDocument | None = None, reason: str = "") -> TaxDocument:
+            user=None, reference: TaxDocument | None = None, reason: str = "", show_vat: bool = True) -> TaxDocument:
     now = timezone.now()
-    rate = company.vat_rate if company.vat_registered else Decimal("0")
+    show_vat = show_vat and company.vat_registered
+    rate = company.vat_rate if show_vat else Decimal("0")
     before_vat, vat = split_vat(order.total, rate)
     return TaxDocument.objects.create(
         doc_type=doc_type, number=_next_number(doc_type, now), order=order, issued_at=now,
         reference=reference, reason=reason, title=title,
         seller=_seller(company), buyer=buyer, lines=_lines(order),
-        vat_registered=company.vat_registered, vat_rate=rate,
+        vat_registered=show_vat, vat_rate=rate,
         subtotal=order.subtotal, shipping_fee=order.shipping_fee, total=order.total,
         amount_before_vat=before_vat, vat_amount=vat,
         created_by=user if getattr(user, "is_authenticated", False) else None,
@@ -130,14 +131,21 @@ def _lock_order(order_id: int) -> Order:
 # ---------------------------------------------------------------------------
 @transaction.atomic
 def issue_receipt(order_id: int, *, user=None) -> TaxDocument:
-    """ใบเสร็จของคำสั่งซื้อที่ชำระแล้ว เรียกซ้ำได้ (คืนใบเดิม)"""
+    """
+    เอกสารอัตโนมัติของคำสั่งซื้อที่ชำระแล้ว เรียกซ้ำได้ (คืนใบเดิม)
+    ตามที่ตั้งในข้อมูลบริษัท: ใบเสร็จรับเงิน หรือใบส่งสินค้าชั่วคราว (ไม่แยก VAT ใบกำกับภาษีออกเมื่อลูกค้าขอ)
+    """
     order = _lock_order(order_id)
-    if order.status not in PAID_STATUSES:
-        raise DocumentError("ออกใบเสร็จได้เฉพาะคำสั่งซื้อที่ชำระเงินแล้ว")
-    existing = order.tax_documents.filter(doc_type__in=[T.RECEIPT, T.TAX_INVOICE]).order_by("id").first()
+    # เก็บเงินปลายทาง: สถานะเตรียม/ส่งแล้วแต่ยังไม่ได้เงิน จึงดูที่ paid_at ด้วย
+    if order.status not in PAID_STATUSES or order.paid_at is None:
+        raise DocumentError("ออกเอกสารได้เฉพาะคำสั่งซื้อที่ชำระเงินแล้ว")
+    existing = order.tax_documents.filter(doc_type__in=[T.RECEIPT, T.TAX_INVOICE, T.DELIVERY_NOTE]).order_by("id").first()
     if existing:
         return existing
     company = get_company()
+    if company.auto_document == CompanyProfile.AutoDocument.DELIVERY_NOTE:
+        return _create(order, T.DELIVERY_NOTE, title="ใบส่งสินค้าชั่วคราว", buyer=_buyer_from_order(order),
+                       company=company, user=user, show_vat=False)
     title = "ใบเสร็จรับเงิน/ใบกำกับภาษีอย่างย่อ" if company.vat_registered else "ใบเสร็จรับเงิน"
     return _create(order, T.RECEIPT, title=title, buyer=_buyer_from_order(order), company=company, user=user)
 
@@ -164,7 +172,8 @@ def issue_tax_invoice(order_id: int, *, name: str, tax_id: str, branch: str, add
     if not name.strip() or not address.strip():
         raise DocumentError("กรุณากรอกชื่อและที่อยู่ผู้ซื้อ")
 
-    receipt = _active(order, T.RECEIPT)
+    # ใบเดิม (ใบเสร็จอย่างย่อ หรือใบส่งสินค้าชั่วคราว) ถูกแทนด้วยใบกำกับภาษี
+    receipt = _active(order, T.RECEIPT) or _active(order, T.DELIVERY_NOTE)
     buyer = {"name": name.strip(), "tax_id": tax_id, "branch": branch.strip() or "สำนักงานใหญ่",
              "address": address.strip(), "phone": order.phone}
     doc = _create(order, T.TAX_INVOICE, title="ใบกำกับภาษี/ใบเสร็จรับเงิน", buyer=buyer, company=company,
@@ -189,6 +198,12 @@ def issue_credit_note(order_id: int, *, reason: str, user=None) -> TaxDocument |
         return existing
     original = _active(order, T.TAX_INVOICE) or _active(order, T.RECEIPT)
     if original is None:
+        # ใบส่งสินค้าชั่วคราวไม่ใช่เอกสารภาษี ไม่ต้องออกใบลดหนี้ แค่ยกเลิก
+        note = _active(order, T.DELIVERY_NOTE)
+        if note:
+            note.cancelled_at = timezone.now()
+            note.cancel_reason = reason or "ยกเลิกคำสั่งซื้อ"
+            note.save(update_fields=["cancelled_at", "cancel_reason", "updated_at"])
         return None
     company = get_company()
     return _create(order, T.CREDIT_NOTE, title="ใบลดหนี้", buyer=original.buyer, company=company, user=user,

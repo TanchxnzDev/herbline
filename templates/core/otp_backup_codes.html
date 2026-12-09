@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}รหัสสำรอง | {{ SITE_NAME }}{% endblock %}
+{% block body_class %}dash-body{% endblock %}
+
+{% block body %}
+<main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+  <div class="card w-100" style="max-width:460px">
+    <div class="card-body p-4 p-sm-5">
+      <h1 class="h4 mb-1">ตั้งค่าเสร็จแล้ว</h1>
+      <p class="small text-body-secondary">เก็บรหัสสำรองนี้ไว้ที่ปลอดภัย ใช้แทนรหัสจากแอปได้ตอนไม่มีโทรศัพท์ รหัสละครั้ง <strong>หน้านี้แสดงครั้งเดียว</strong></p>
+      <ul class="list-unstyled row row-cols-2 g-2 tabular fs-5 text-center my-4 user-select-all">
+        {% for code in codes %}<li class="col"><code>{{ code }}</code></li>{% endfor %}
+      </ul>
+      <a class="btn btn-primary w-100" href="{{ next }}">บันทึกแล้ว เข้าหลังบ้าน</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

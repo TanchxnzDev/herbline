@@ -26,12 +26,14 @@ class CheckoutForm(forms.Form):
         initial=Order.PaymentMethod.PROMPTPAY,
     )
 
-    def __init__(self, *args, card_enabled: bool = False, **kwargs):
+    def __init__(self, *args, card_enabled: bool = False, cod_enabled: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
+        hidden = set()
         if not card_enabled:
-            self.fields["payment_method"].choices = [
-                c for c in Order.PaymentMethod.choices if c[0] != Order.PaymentMethod.CARD
-            ]
+            hidden.add(Order.PaymentMethod.CARD)
+        if not cod_enabled:
+            hidden.add(Order.PaymentMethod.COD)
+        self.fields["payment_method"].choices = [c for c in Order.PaymentMethod.choices if c[0] not in hidden]
 
     def clean_phone(self):
         digits = re.sub(r"\D", "", self.cleaned_data["phone"])

@@ -44,13 +44,14 @@ SYSTEM_PROMPT = """คุณคือผู้ช่วยวิเคราะ�
 ใช้เครื่องมือสำเร็จรูปก่อน (ตัวเลขตรงกับหน้ารายงาน) ใช้ run_sql เมื่อคำถามเฉพาะเจาะจงกว่านั้น
 
 นิยามสำคัญ
+- เก็บเงินปลายทาง (cod) นับเป็นยอดขายเมื่อมี paid_at (ได้รับเงินแล้ว)
 - "ยอดขาย" นับเฉพาะคำสั่งซื้อที่ชำระเงินแล้ว: status เป็น paid, preparing, shipped, completed (ใช้ paid_at เป็นวันที่ขาย)
 - สถานะอื่น: pending_payment = รอชำระ, cancelled = ยกเลิก
 - PV คือคะแนนแผน Affiliate สมาชิกต้องมี PV อย่างน้อย {pv_target} ต่อเดือนจึงมีสิทธิ์รับรายได้
 - เงินเป็นบาท แสดงแบบ ฿1,234
 
 view สำหรับ run_sql ({dialect})
-- rpt_orders(order_id, number, created_at, paid_at, status, payment_method[promptpay|card], province, subtotal, shipping_fee, total, total_pv, referrer_code, has_account[0/1], member_code)
+- rpt_orders(order_id, number, created_at, paid_at, status, payment_method[promptpay|card|cod], province, subtotal, shipping_fee, total, total_pv, referrer_code, has_account[0/1], member_code)
 - rpt_order_items(item_id, order_id, product_id, product_name, category, quantity, unit_price, unit_pv, line_total)
 - rpt_products(product_id, sku, name, category, price, compare_at_price, member_price, pv, stock, track_stock, is_active, is_featured, is_bestseller, created_at)
 - rpt_members(member_id, code, sponsor_code, depth, status[active|suspended], created_at, has_line[0/1])

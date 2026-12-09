@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}ตั้งค่ายืนยันตัวตน 2 ขั้น | {{ SITE_NAME }}{% endblock %}
+{% block body_class %}dash-body{% endblock %}
+
+{% block body %}
+<main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+  <div class="card w-100" style="max-width:460px">
+    <div class="card-body p-4 p-sm-5">
+      <h1 class="h4 mb-1">ตั้งค่ายืนยันตัวตน 2 ขั้น</h1>
+      <p class="text-body-secondary small mb-4">พนักงานทุกคนต้องตั้งก่อนเข้าหลังบ้าน ทำครั้งเดียว</p>
+      <ol class="small ps-3 d-grid gap-2">
+        <li>ติดตั้งแอป Google Authenticator หรือ Microsoft Authenticator ในโทรศัพท์</li>
+        <li>ในแอปกด เพิ่ม แล้วสแกน QR นี้
+          <div class="text-center my-3">{{ qr|safe }}</div>
+          <div class="text-ink-3">สแกนไม่ได้? เลือก "ใส่คีย์เอง" แล้วพิมพ์ <code class="user-select-all">{{ secret }}</code></div>
+        </li>
+        <li>ใส่รหัส 6 หลักที่แอปแสดง</li>
+      </ol>
+      {% if error %}<div class="alert alert-danger small" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <label class="form-label" for="otp-code">รหัสจากแอป</label>
+        <input class="form-control form-control-lg text-center tabular mb-3" id="otp-code" name="code" inputmode="numeric"
+               autocomplete="one-time-code" maxlength="6" required>
+        <button class="btn btn-primary w-100" type="submit">ยืนยัน</button>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -14,7 +14,14 @@
 
   <div class="row g-4">
     <div class="col-lg-6 order-lg-2">
-      {% if order.is_payable %}
+      {% if order.is_cod and not order.paid_at and order.status != "cancelled" %}
+        <div class="card"><div class="card-body p-4">
+          <h2 class="h5">เก็บเงินปลายทาง</h2>
+          <p class="mb-1">เตรียมเงินสด <strong class="tabular">{{ order.total|baht:2 }}</strong> บาท ชำระกับพนักงานส่งของ</p>
+          <p class="small text-body-secondary mb-0">เราจะแจ้งเลขพัสดุทางอีเมล {{ order.email }}</p>
+          {% if order.tracking_number %}<p class="mt-3 mb-0">เลขพัสดุ <strong class="tabular">{{ order.tracking_number }}</strong> {{ order.carrier }}</p>{% endif %}
+        </div></div>
+      {% elif order.is_payable %}
         <div id="payment-box">{% include "orders/partials/payment_box.html" %}</div>
       {% elif order.status == "cancelled" %}
         <div class="card"><div class="card-body p-4"><h2 class="h5">คำสั่งซื้อถูกยกเลิก</h2><p class="small text-body-secondary mb-0">หากมีข้อสงสัย ติดต่อ LINE {{ SITE_CONTACT.line_id }}</p></div></div>

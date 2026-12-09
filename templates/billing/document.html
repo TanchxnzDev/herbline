@@ -120,6 +120,7 @@
       {% if doc.reason %}<div>หมายเหตุ: {{ doc.reason }}</div>{% endif %}
       {% if doc.is_cancelled %}<div>ยกเลิกเมื่อ {{ doc.cancelled_at|date:"j/n/Y" }}: {{ doc.cancel_reason }}</div>{% endif %}
       {% if doc.vat_registered %}<div>ราคารวมภาษีมูลค่าเพิ่มแล้ว</div>{% endif %}
+      {% if doc.doc_type == "delivery_note" %}<div>เอกสารนี้ไม่ใช่ใบกำกับภาษี หากต้องการใบกำกับภาษีเต็มรูป แจ้งชื่อ ที่อยู่ และเลขประจำตัวผู้เสียภาษีที่ร้าน</div>{% endif %}
       <div>ชำระเงินด้วย {{ doc.order.get_payment_method_display }}{% if doc.order.paid_at %} เมื่อ {{ doc.order.paid_at|date:"j/n/Y H:i" }}{% endif %}</div>
     </div>
 

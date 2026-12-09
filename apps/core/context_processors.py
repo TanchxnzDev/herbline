@@ -15,4 +15,5 @@ def site(request):
         "SITE_URL": settings.SITE_URL.rstrip("/"),
         "SITE_CONTACT": SITE_CONTACT,
         "SITE_IS_TEST": settings.SITE_IS_TEST,
+        "AFFILIATE_INCOME_ENABLED": settings.AFFILIATE_INCOME_ENABLED,
     }

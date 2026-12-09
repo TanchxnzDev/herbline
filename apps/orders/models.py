@@ -55,6 +55,7 @@ class Order(TimeStampedModel):
     class PaymentMethod(models.TextChoices):
         PROMPTPAY = "promptpay", "QR PromptPay"
         CARD = "card", "บัตรเครดิต / เดบิต"
+        COD = "cod", "เก็บเงินปลายทาง"
 
     # ใช้ public_id ใน URL แทนเลขลำดับ (เดาเลขคำสั่งซื้อคนอื่นไม่ได้)
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -103,6 +104,10 @@ class Order(TimeStampedModel):
     @property
     def is_payable(self) -> bool:
         return self.status == self.Status.PENDING_PAYMENT
+
+    @property
+    def is_cod(self) -> bool:
+        return self.payment_method == self.PaymentMethod.COD
 
     @property
     def full_address(self) -> str:

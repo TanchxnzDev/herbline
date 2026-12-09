@@ -11,6 +11,7 @@
   <tr><td style="padding:8px 0">ค่าจัดส่ง</td><td style="padding:8px 0;text-align:right">{{ order.shipping_fee|baht:2 }}</td></tr>
   <tr><td style="padding:8px 0;font-weight:600">ยอดรวม</td><td style="padding:8px 0;text-align:right;font-weight:600">{{ order.total|baht:2 }}</td></tr>
 </table>
-<p style="margin:24px 0"><a href="{{ site_url }}{{ order.get_absolute_url }}" style="background:#4B7130;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none">ดูคำสั่งซื้อ / ชำระเงิน</a></p>
+<p style="margin:24px 0"><a href="{{ site_url }}{{ order.get_absolute_url }}" style="background:#4B7130;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none">{% if order.is_cod %}ดูคำสั่งซื้อ{% else %}ดูคำสั่งซื้อ / ชำระเงิน{% endif %}</a></p>
+{% if order.is_cod %}<p>ชำระเงินปลายทาง: เตรียมเงินสด {{ order.total|baht:2 }} บาท ให้พนักงานส่งของ</p>{% endif %}
 <p style="font-size:14px;color:#50555E">จัดส่งถึง: {{ order.full_name }} {{ order.phone }}<br>{{ order.full_address }}</p>
 {% endblock %}

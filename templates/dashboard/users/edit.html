@@ -22,6 +22,21 @@
       <div class="col-12"><button class="btn btn-primary" type="submit">บันทึก</button></div>
     </div></form>
   </div>
-  <div class="col-xl-5">{% if obj.pk %}{% include "dashboard/partials/history.html" %}{% endif %}</div>
+  <div class="col-xl-5 d-grid gap-4 align-content-start">
+    {% if obj.pk %}
+      <div class="card"><div class="card-body p-4">
+        <h2 class="h6">ยืนยันตัวตน 2 ขั้น</h2>
+        {% if otp_set_up %}
+          <p class="small text-ink-3">ตั้งค่าแล้ว ถ้าพนักงานทำโทรศัพท์หายและไม่มีรหัสสำรอง ล้างแล้วให้ตั้งใหม่ตอนล็อกอิน</p>
+          <form method="post" action="{% url 'dashboard:user_otp_reset' obj.id %}">{% csrf_token %}
+            <button class="btn btn-outline-danger btn-sm" type="submit" data-confirm="ล้างการยืนยันตัวตน 2 ขั้นของ {{ obj.username }}?">ล้างการตั้งค่า</button>
+          </form>
+        {% else %}
+          <p class="small text-ink-3 mb-0">ยังไม่ได้ตั้ง ระบบจะให้ตั้งตอนล็อกอินครั้งแรก</p>
+        {% endif %}
+      </div></div>
+      {% include "dashboard/partials/history.html" %}
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

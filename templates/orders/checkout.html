@@ -62,7 +62,7 @@
                 {{ choice.tag }}
                 <span>
                   <span class="d-block fw-medium">{{ choice.choice_label }}</span>
-                  <span class="small text-body-secondary">{% if choice.data.value == "promptpay" %}สแกนจ่ายผ่านแอปธนาคารได้ทุกธนาคาร{% else %}Visa / Mastercard / JCB{% endif %}</span>
+                  <span class="small text-body-secondary">{% if choice.data.value == "promptpay" %}สแกนจ่ายผ่านแอปธนาคารได้ทุกธนาคาร{% elif choice.data.value == "cod" %}จ่ายเงินสดกับพนักงานส่งของ ค่าส่ง {{ cod.fee|baht:0 }} บาท{% else %}Visa / Mastercard / JCB{% endif %}</span>
                 </span>
               </label>
             {% endfor %}
@@ -83,8 +83,9 @@
           </ul>
           <dl class="row mb-0 tabular border-top pt-3">
             <dt class="col-7 fw-normal text-body-secondary">ราคาสินค้า</dt><dd class="col-5 text-end">{{ summary.subtotal|baht:2 }}</dd>
-            <dt class="col-7 fw-normal text-body-secondary">ค่าจัดส่ง</dt><dd class="col-5 text-end">{% if summary.shipping_fee %}{{ summary.shipping_fee|baht:2 }}{% else %}ฟรี{% endif %}</dd>
-            <dt class="col-7">ยอดรวม</dt><dd class="col-5 text-end fs-5 fw-semibold">{{ summary.total|baht:2 }}</dd>
+            {# เลือกเก็บเงินปลายทาง ค่าส่งเปลี่ยน (เซิร์ฟเวอร์คิดใหม่ตอนสร้างคำสั่งซื้อเสมอ ตัวเลขนี้แค่แสดงผล) #}
+            <dt class="col-7 fw-normal text-body-secondary">ค่าจัดส่ง</dt><dd class="col-5 text-end" id="ship-fee" data-other="{% if summary.shipping_fee %}{{ summary.shipping_fee|baht:2 }}{% else %}ฟรี{% endif %}" data-cod="{{ cod.fee|baht:2 }}">{% if summary.shipping_fee %}{{ summary.shipping_fee|baht:2 }}{% else %}ฟรี{% endif %}</dd>
+            <dt class="col-7">ยอดรวม</dt><dd class="col-5 text-end fs-5 fw-semibold" id="order-total" data-other="{{ summary.total|baht:2 }}" data-cod="{{ cod.total|baht:2 }}">{{ summary.total|baht:2 }}</dd>
           </dl>
           <button class="btn btn-primary btn-lg w-100 mt-3" type="submit">ยืนยันการสั่งซื้อ</button>
           <p class="small text-ink-3 mt-2 mb-0">เราใช้ชื่อ ที่อยู่ และเบอร์โทรเพื่อจัดส่งและออกใบเสร็จเท่านั้น อ่าน<a href="{% url 'content:page' 'privacy' %}" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a></p>
@@ -98,6 +99,18 @@
 
 {% block extra_js %}
 <script>
+  // ค่าส่ง/ยอดรวมตามวิธีชำระเงินที่เลือก
+  function showShipping() {
+    var cod = document.querySelector('input[name="payment_method"][value="cod"]');
+    var key = cod && cod.checked ? "cod" : "other";
+    ["ship-fee", "order-total"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = el.dataset[key];
+    });
+  }
+  document.addEventListener("change", function (e) { if (e.target.name === "payment_method") showShipping(); });
+  showShipping();
+
   // เลือกตำบลแล้วเติมรหัสไปรษณีย์ให้อัตโนมัติ
   document.addEventListener("change", function (e) {
     if (e.target.id !== "subdistrict-select") return;

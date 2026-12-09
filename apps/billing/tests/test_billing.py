@@ -234,10 +234,11 @@ class DocumentPageTests(TestCase):
         self.client.force_login(admin)
         url = reverse("dashboard:company_settings")
         data = {"legal_name": "บริษัท ก", "tax_id": "", "branch": "สำนักงานใหญ่", "address": "ที่อยู่",
-                "vat_registered": "on", "vat_rate": "7"}
+                "vat_registered": "on", "vat_rate": "7", "auto_document": "delivery_note"}
         self.assertContains(self.client.post(url, data), "ผู้จด VAT ต้องมีเลขประจำตัวผู้เสียภาษี")
         self.assertRedirects(self.client.post(url, {**data, "tax_id": VALID_TAX_ID}), url)
-        self.assertTrue(document_service.get_company().vat_registered)
+        company = document_service.get_company()
+        self.assertEqual((company.vat_registered, company.auto_document), (True, "delivery_note"))
 
 
 # บน CI (GitHub ตั้ง CI=true) ห้ามข้าม: ถ้าสร้าง PDF ไม่ได้ให้เทสต์ล้ม จะได้รู้ว่า Docker/เซิร์ฟเวอร์ก็จะพังเหมือนกัน

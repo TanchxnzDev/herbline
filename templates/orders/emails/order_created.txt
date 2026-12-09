@@ -7,7 +7,8 @@
 ค่าจัดส่ง {{ order.shipping_fee }} บาท
 ยอดรวม {{ order.total }} บาท
 
-ชำระเงินได้ที่: {{ site_url }}{{ order.get_absolute_url }}
+{% if order.is_cod %}ชำระเงินปลายทาง: เตรียมเงินสด {{ order.total }} บาท ให้พนักงานส่งของ
+ดูคำสั่งซื้อ: {% else %}ชำระเงินได้ที่: {% endif %}{{ site_url }}{{ order.get_absolute_url }}
 
 จัดส่งถึง: {{ order.full_name }} {{ order.phone }}
 {{ order.full_address }}

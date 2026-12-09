@@ -17,3 +17,5 @@ openpyxl>=3.1
 markdown>=3.7
 # PDF ใบเสร็จ (ต้องมี Pango ในเครื่อง: Docker/Linux มี, Windows ไม่มีก็ทำงานได้แค่ไม่มี PDF)
 weasyprint>=66
+# QR สำหรับตั้งค่ายืนยันตัวตน 2 ขั้น (สร้างในเครื่อง ไม่ส่ง secret ไปบริการภายนอก)
+segno>=1.6

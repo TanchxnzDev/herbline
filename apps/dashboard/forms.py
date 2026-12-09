@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
 
+from apps.billing.models import CompanyProfile
 from apps.catalog.models import Product
 from apps.content.models import Article, Award, Page, ResearchDoc, ReviewCase
 from apps.orders.models import Order
@@ -223,6 +224,10 @@ class CompanyProfileForm(BootstrapMixin, forms.Form):
     email = forms.EmailField(label="อีเมล", required=False)
     vat_registered = forms.BooleanField(label="จดทะเบียนภาษีมูลค่าเพิ่ม (VAT)", required=False)
     vat_rate = forms.DecimalField(label="อัตรา VAT (%)", max_digits=4, decimal_places=2, min_value=0, max_value=30)
+    auto_document = forms.ChoiceField(
+        label="เอกสารที่ออกอัตโนมัติเมื่อชำระเงิน", choices=CompanyProfile.AutoDocument.choices,
+        help_text="ใบกำกับภาษีเต็มรูปออกให้เฉพาะลูกค้าที่ขอ จากหน้าคำสั่งซื้อ",
+    )
 
     def clean(self):
         data = super().clean()

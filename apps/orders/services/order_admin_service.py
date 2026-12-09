@@ -25,15 +25,26 @@ class OrderActionError(Exception):
     pass
 
 
+def _next_statuses(order: Order) -> set[str]:
+    allowed = set(TRANSITIONS.get(order.status, set()))
+    if order.is_cod and order.paid_at is None:
+        # เก็บเงินปลายทาง: ยังไม่ได้เงิน ห้ามกดชำระแล้วเอง (ใช้ "สำเร็จ" เมื่อได้เงิน)
+        allowed.discard(S.PAID)
+        if order.status == S.SHIPPED:
+            allowed.add(S.CANCELLED)  # ลูกค้าไม่รับของ พัสดุตีกลับ
+    return allowed
+
+
 def allowed_next(order: Order) -> list[tuple[str, str]]:
-    return [(s, S(s).label) for s in S.values if s in TRANSITIONS.get(order.status, set())]
+    allowed = _next_statuses(order)
+    return [(s, S(s).label) for s in S.values if s in allowed]
 
 
 @transaction.atomic
 def change_status(order_id: int, new_status: str, *, user, note: str = "") -> Order:
     order = Order.objects.select_for_update().get(pk=order_id)
     old = order.status
-    if new_status not in TRANSITIONS.get(old, set()):
+    if new_status not in _next_statuses(order):
         raise OrderActionError(f"เปลี่ยนจาก '{S(old).label}' เป็น '{S(new_status).label}' ไม่ได้")
     if new_status == S.SHIPPED and not order.tracking_number:
         raise OrderActionError("กรุณาใส่เลขพัสดุก่อนเปลี่ยนเป็นจัดส่งแล้ว")
@@ -47,6 +58,8 @@ def change_status(order_id: int, new_status: str, *, user, note: str = "") -> Or
             _cancel_paid(order, user=user, note=note)
     else:
         Order.objects.filter(pk=order.pk).update(status=new_status, updated_at=timezone.now())
+        if new_status == S.COMPLETED and order.is_cod:
+            order_service.confirm_cod_payment(order.pk, user=user)
 
     order.refresh_from_db()
     audit_service.log(user, "order.status", order, {"status": [old, new_status], "note": note})

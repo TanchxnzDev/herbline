@@ -4,7 +4,7 @@
 
 {% block box %}
 <h1 class="h3 mb-1 text-center">สมัครสมาชิกฟรี</h1>
-<p class="text-center text-body-secondary small mb-4">ซื้อสินค้าราคาสมาชิก และรับรายได้จากการแนะนำ · มีบัญชีแล้ว? <a href="{% url 'members:login' %}">เข้าสู่ระบบ</a></p>
+<p class="text-center text-body-secondary small mb-4">ซื้อสินค้าราคาสมาชิก{% if AFFILIATE_INCOME_ENABLED %} และรับรายได้จากการแนะนำ{% endif %} · มีบัญชีแล้ว? <a href="{% url 'members:login' %}">เข้าสู่ระบบ</a></p>
 
 {% include "members/partials/line_button.html" with label="สมัครด้วย LINE" %}
 

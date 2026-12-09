@@ -23,6 +23,8 @@ SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
 # เว็บทดสอบ: ห้าม search engine เก็บ, มีแถบแจ้ง, ปิด HSTS
 SITE_IS_TEST = env.bool("SITE_IS_TEST", default=False)
+# พนักงานต้องใช้รหัสจากแอป Authenticator ทุกครั้งที่ล็อกอิน (local.py ปิดไว้ให้ลองในเครื่องสะดวก)
+STAFF_2FA_REQUIRED = env.bool("STAFF_2FA_REQUIRED", default=True)
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 
@@ -258,8 +260,13 @@ SHIPPING_FEE = env.float("SHIPPING_FEE", default=0)
 # ยกเลิกคำสั่งซื้อที่ไม่จ่ายเกินกี่ชั่วโมง และคืนสต็อก (0 = ไม่ยกเลิกอัตโนมัติ)
 UNPAID_ORDER_HOURS = env.int("UNPAID_ORDER_HOURS", default=48)
 FREE_SHIPPING_MIN = env.float("FREE_SHIPPING_MIN", default=0)
+# เก็บเงินปลายทาง: ค่าส่งคงที่ต่อคำสั่งซื้อ ไม่ได้รับส่งฟรีตามยอดขั้นต่ำ
+COD_ENABLED = env.bool("COD_ENABLED", default=True)
+COD_SHIPPING_FEE = env.float("COD_SHIPPING_FEE", default=70)
 
 # สมาชิก: ยอด PV ขั้นต่ำต่อเดือนเพื่อรับรายได้ตามแผน Affiliate
+# ค่าคอมมิชชั่นยังไม่เปิด: ซ่อนข้อความเรื่องรายได้ (ระบบยังเก็บผู้แนะนำและ PV ไว้ใช้ตอนเปิด)
+AFFILIATE_INCOME_ENABLED = env.bool("AFFILIATE_INCOME_ENABLED", default=False)
 MEMBER_MONTHLY_PV_TARGET = env.int("MEMBER_MONTHLY_PV_TARGET", default=400)
 
 # ---------------------------------------------------------------------------

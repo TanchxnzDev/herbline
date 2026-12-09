@@ -49,4 +49,5 @@ urlpatterns = [
     path("users/", users.user_list, name="users"),
     path("users/new/", users.user_edit, name="user_new"),
     path("users/<int:pk>/", users.user_edit, name="user_edit"),
+    path("users/<int:pk>/2fa-reset/", users.user_otp_reset, name="user_otp_reset"),
 ]

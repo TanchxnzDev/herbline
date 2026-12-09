@@ -15,7 +15,7 @@ from django.db.models import F, Sum
 from django.utils import timezone
 
 from apps.catalog.models import Product
-from apps.orders.models import Cart, CartItem
+from apps.orders.models import Cart, CartItem, Order
 
 CART_SESSION_KEY = "cart_id"
 CART_COUNT_KEY = "cart_count"
@@ -128,15 +128,20 @@ class CartSummary:
         return any(not line.in_stock for line in self.lines)
 
 
-def shipping_fee_for(subtotal: Decimal) -> Decimal:
+def shipping_fee_for(subtotal: Decimal, payment_method: str = "") -> Decimal:
+    """ส่งฟรีเมื่อยอดสินค้าถึง FREE_SHIPPING_MIN ยกเว้นเก็บเงินปลายทาง (ค่าส่งคงที่ COD_SHIPPING_FEE)"""
+    if subtotal <= 0:
+        return Decimal("0")
+    if payment_method == Order.PaymentMethod.COD:
+        return Decimal(str(settings.COD_SHIPPING_FEE))
     fee = Decimal(str(settings.SHIPPING_FEE))
     free_min = Decimal(str(settings.FREE_SHIPPING_MIN))
-    if subtotal <= 0 or (free_min > 0 and subtotal >= free_min):
+    if free_min > 0 and subtotal >= free_min:
         return Decimal("0")
     return fee
 
 
-def summarize(cart: Cart | None, *, member_pricing: bool = False) -> CartSummary:
+def summarize(cart: Cart | None, *, member_pricing: bool = False, payment_method: str = "") -> CartSummary:
     """
     รายการในตะกร้า + ยอดรวม (สินค้าทั้งหมดดึงใน query เดียว)
     member_pricing=True -> ใช้ราคาสมาชิกถ้าสินค้ามีกำหนดไว้
@@ -158,7 +163,7 @@ def summarize(cart: Cart | None, *, member_pricing: bool = False) -> CartSummary
                 price = it.product.member_price
             lines.append(CartLine(it.id, it.product, it.quantity, price, price * it.quantity))
     subtotal = sum((line.line_total for line in lines), Decimal("0"))
-    shipping = shipping_fee_for(subtotal)
+    shipping = shipping_fee_for(subtotal, payment_method)
     total_pv = sum((line.product.pv * line.quantity for line in lines), Decimal("0"))
     return CartSummary(
         lines=lines,

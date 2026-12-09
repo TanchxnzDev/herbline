@@ -34,3 +34,6 @@ class AuditLog(models.Model):
 
     def __str__(self) -> str:
         return f"{self.action} {self.target_type}:{self.target_id}"
+
+
+from .otp_models import StaffOTP  # noqa: E402,F401

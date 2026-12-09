@@ -85,7 +85,8 @@ def checkout(request):
     initial = {}
     if member:
         initial = {"full_name": member.user.get_full_name(), "phone": member.phone, "email": member.user.email}
-    form = CheckoutForm(request.POST or None, initial=initial, card_enabled=settings.PAYMENT_CARD_ENABLED)
+    form = CheckoutForm(request.POST or None, initial=initial, card_enabled=settings.PAYMENT_CARD_ENABLED,
+                        cod_enabled=settings.COD_ENABLED)
     if request.method == "POST" and form.is_valid():
         data = form.cleaned_data
         shipping = order_service.ShippingInfo(**{
@@ -104,12 +105,15 @@ def checkout(request):
         request.session[cart_service.CART_COUNT_KEY] = 0
         request.session[MY_ORDERS_KEY] = [*request.session.get(MY_ORDERS_KEY, [])[-19:], str(order.public_id)]
         send_order_created_email_task.delay(order.pk)
-        payment_service.start_payment(order)
+        if not order.is_cod:
+            payment_service.start_payment(order)
         return redirect(order.get_absolute_url())
 
+    cod_fee = cart_service.shipping_fee_for(summary.subtotal, Order.PaymentMethod.COD)
     return render(request, "orders/checkout.html", {
         "form": form,
         "summary": summary,
+        "cod": {"fee": cod_fee, "total": summary.subtotal + cod_fee},
         "has_address_data": address_selector.has_address_data(),
         "provinces": address_selector.list_provinces(),
         "address": _selected_address(request),

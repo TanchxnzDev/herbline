@@ -21,7 +21,8 @@
         <div class="progress-bar bg-primary" style="width:{{ stats.pv_percent }}%"></div>
       </div>
       <p class="small text-body-secondary mb-0">
-        {% if stats.pv_remaining %}อีก {{ stats.pv_remaining|floatformat:0|intcomma }} PV จึงจะมีสิทธิ์รับรายได้ตามแผน Affiliate เดือนนี้
+        {% if not AFFILIATE_INCOME_ENABLED %}PV สะสมจากการซื้อของคุณ
+        {% elif stats.pv_remaining %}อีก {{ stats.pv_remaining|floatformat:0|intcomma }} PV จึงจะมีสิทธิ์รับรายได้ตามแผน Affiliate เดือนนี้
         {% else %}ถึงเป้าหมายแล้ว มีสิทธิ์รับรายได้ตามแผน Affiliate เดือนนี้{% endif %}
       </p>
     </div></div>

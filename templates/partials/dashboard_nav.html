@@ -24,7 +24,6 @@
   {% if perms.members.view_member %}
     <div class="dash-nav-label">สมาชิก</div>
     <a class="dash-nav-link {% if current|slice:':17' == 'dashboard:member' %}active{% endif %}" href="{% url 'dashboard:members' %}">{% icon "users" %} สมาชิก</a>
-    <a class="dash-nav-link" href="#" aria-disabled="true" title="เฟส 5">{% icon "share" %} Affiliate <span class="badge badge-soft-secondary ms-auto">เร็ว ๆ นี้</span></a>
   {% endif %}
 
   {% if perms.content.view_article %}

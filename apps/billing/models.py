@@ -29,6 +29,16 @@ class CompanyProfile(models.Model):
         help_text="เปิด = ออกใบเสร็จรับเงิน/ใบกำกับภาษีอย่างย่อ และออกใบกำกับภาษีเต็มรูปได้",
     )
     vat_rate = models.DecimalField("อัตรา VAT (%)", max_digits=4, decimal_places=2, default=Decimal("7.00"))
+
+    class AutoDocument(models.TextChoices):
+        RECEIPT = "receipt", "ใบเสร็จรับเงิน"
+        DELIVERY_NOTE = "delivery_note", "ใบส่งสินค้าชั่วคราว (ไม่แยก VAT)"
+
+    auto_document = models.CharField(
+        "เอกสารที่ออกให้อัตโนมัติเมื่อชำระเงิน", max_length=20, choices=AutoDocument.choices,
+        default=AutoDocument.RECEIPT,
+        help_text="ใบกำกับภาษีเต็มรูปออกให้เฉพาะลูกค้าที่ขอ จากหน้าคำสั่งซื้อในหลังบ้าน",
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -58,8 +68,9 @@ class TaxDocument(TimeStampedModel):
         RECEIPT = "receipt", "ใบเสร็จรับเงิน"
         TAX_INVOICE = "tax_invoice", "ใบกำกับภาษีเต็มรูป"
         CREDIT_NOTE = "credit_note", "ใบลดหนี้"
+        DELIVERY_NOTE = "delivery_note", "ใบส่งสินค้าชั่วคราว"
 
-    PREFIX = {Type.RECEIPT: "RC", Type.TAX_INVOICE: "TX", Type.CREDIT_NOTE: "CN"}
+    PREFIX = {Type.RECEIPT: "RC", Type.TAX_INVOICE: "TX", Type.CREDIT_NOTE: "CN", Type.DELIVERY_NOTE: "DN"}
 
     doc_type = models.CharField("ประเภท", max_length=20, choices=Type.choices)
     number = models.CharField("เลขที่", max_length=30, unique=True)

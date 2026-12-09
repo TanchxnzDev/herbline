@@ -2,7 +2,7 @@
 {# กล่องเอกสารในหน้าคำสั่งซื้อ (หลังบ้าน) #}
 {% if perms.billing.view_taxdocument %}
   <div class="card"><div class="card-body p-4">
-    <h2 class="h6 mb-3">ใบเสร็จ / ใบกำกับภาษี</h2>
+    <h2 class="h6 mb-3">เอกสารขาย</h2>
     {% if documents %}
       <ul class="list-unstyled d-grid gap-2 small mb-3">
         {% for doc in documents %}
@@ -13,14 +13,14 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p class="small text-ink-3">{% if order.paid_at %}ยังไม่มีเอกสาร{% else %}ออกใบเสร็จอัตโนมัติเมื่อชำระเงิน{% endif %}</p>
+      <p class="small text-ink-3">{% if order.paid_at %}ยังไม่มีเอกสาร{% else %}ออกเอกสารอัตโนมัติเมื่อชำระเงิน{% endif %}</p>
     {% endif %}
 
     {% if perms.billing.add_taxdocument and order.paid_at and order.status != "cancelled" %}
       {% if not documents %}
         <form method="post" action="{% url 'dashboard:issue_receipt' order.id %}">
           {% csrf_token %}
-          <button class="btn btn-outline-ink btn-sm" type="submit">ออกใบเสร็จ</button>
+          <button class="btn btn-outline-ink btn-sm" type="submit">ออก{{ company.get_auto_document_display }}</button>
         </form>
       {% elif company.vat_registered %}
         <details>
@@ -30,7 +30,7 @@
             {% for field in tax_invoice_form %}
               <div><label class="form-label small" for="{{ field.auto_id }}">{{ field.label }}</label>{{ field }}</div>
             {% endfor %}
-            <p class="small text-ink-3 mb-0">ใบเสร็จอย่างย่อเดิมจะถูกยกเลิกและอ้างถึงในใบใหม่</p>
+            <p class="small text-ink-3 mb-0">เอกสารเดิมจะถูกยกเลิกและอ้างถึงในใบใหม่</p>
             <button class="btn btn-primary btn-sm" type="submit" data-confirm="ออกใบกำกับภาษีเต็มรูป? แก้ไขภายหลังไม่ได้">ออกใบกำกับภาษี</button>
           </form>
         </details>

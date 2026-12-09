@@ -5,7 +5,7 @@ from django.views.decorators.cache import cache_page
 
 from apps.dashboard.views import overview
 
-from . import legacy_redirects, views
+from . import legacy_redirects, otp_views, views
 from .forms import ThrottledAuthenticationForm
 from .health import healthz
 from .sitemaps import SITEMAPS
@@ -27,6 +27,8 @@ urlpatterns = [
         ),
         name="login",
     ),
+    path("staff/2fa/", otp_views.otp_verify, name="otp_verify"),
+    path("staff/2fa/setup/", otp_views.otp_setup, name="otp_setup"),
     path("staff/logout/", auth_views.LogoutView.as_view(next_page="core:login"), name="logout"),
     path("staff/", overview.overview, name="dashboard"),
     # URL จากเว็บเดิม -> หน้าใหม่ (301)

@@ -27,6 +27,8 @@ cp .env.example .env
 * **การชำระเงิน:** `PAYMENT_GATEWAY=omise`, `OMISE_PUBLIC_KEY`, `OMISE_SECRET_KEY` (production ห้ามตั้ง `PAYMENT_GATEWAY=mock` ระบบจะไม่ยอมสตาร์ต)
 * **อีเมลและแจ้งเตือน:** `EMAIL_URL`, `DEFAULT_FROM_EMAIL`, `ADMINS` (รับแจ้ง error 500 และงาน Celery ที่ล้ม), `STOCK_ALERT_EMAILS`
 * **เว็บทดสอบ:** ตั้ง `SITE_IS_TEST=True` (ห้าม Google เก็บ, มีแถบแจ้ง, ปิด HSTS) ตอนเปิดจริงเปลี่ยนเป็น `False`
+* **ค่าส่ง:** `FREE_SHIPPING_MIN` (ยอดสินค้าถึงเท่านี้ส่งฟรี), `SHIPPING_FEE` (ต่ำกว่านั้น), เก็บเงินปลายทาง `COD_ENABLED` / `COD_SHIPPING_FEE` (คงที่ต่อคำสั่งซื้อ ไม่ได้ส่งฟรี)
+* **พนักงาน:** `STAFF_2FA_REQUIRED=True` ทุกคนต้องตั้งแอป Authenticator ตอนล็อกอินครั้งแรก ทำโทรศัพท์หายให้ผู้ดูแลกด "ล้างการตั้งค่า" ที่หน้าพนักงาน
 * **คำสั่งซื้อที่ไม่จ่าย:** `UNPAID_ORDER_HOURS` (ค่าเริ่ม 48 ชั่วโมง) ยกเลิกและคืนสต็อกเอง 0 = ปิด
 * **อื่นๆ (ถ้าใช้):** `LINE_CHANNEL_ID`, `LINE_CHANNEL_SECRET`, `ANTHROPIC_API_KEY`
 
