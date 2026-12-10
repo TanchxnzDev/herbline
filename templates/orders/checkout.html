@@ -3,8 +3,9 @@
 {% block title %}สั่งซื้อสินค้า | {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container py-4 py-lg-5">
-  <h1 class="section-title mb-4">สั่งซื้อสินค้า</h1>
+{% url 'orders:cart' as cart_url %}
+{% include "partials/page_header.html" with page_title="สั่งซื้อสินค้า" crumb_url=cart_url crumb_label="ตะกร้าสินค้า" %}
+<div class="container-lg py-5">
 
   <form method="post" novalidate>
     {% csrf_token %}
@@ -12,7 +13,7 @@
     <div class="row g-4">
       <div class="col-lg-7">
         <div class="card mb-4"><div class="card-body p-4">
-          <h2 class="h5 mb-3">ที่อยู่จัดส่ง</h2>
+          <h2 class="h4 mb-3">ที่อยู่จัดส่ง</h2>
           <div class="row g-3">
             {% include "orders/partials/field.html" with field=form.full_name col="col-12" autocomplete="name" %}
             {% include "orders/partials/field.html" with field=form.phone col="col-md-6" autocomplete="tel" inputmode="tel" %}
@@ -55,14 +56,14 @@
         </div></div>
 
         <div class="card"><div class="card-body p-4">
-          <h2 class="h5 mb-3">วิธีชำระเงิน</h2>
+          <h2 class="h4 mb-3">วิธีชำระเงิน</h2>
           <div class="d-grid gap-2">
             {% for choice in form.payment_method %}
               <label class="d-flex align-items-center gap-3 border rounded-3 p-3" for="{{ choice.id_for_label }}">
                 {{ choice.tag }}
                 <span>
-                  <span class="d-block fw-medium">{{ choice.choice_label }}</span>
-                  <span class="small text-body-secondary">{% if choice.data.value == "promptpay" %}สแกนจ่ายผ่านแอปธนาคารได้ทุกธนาคาร{% elif choice.data.value == "cod" %}จ่ายเงินสดกับพนักงานส่งของ ค่าส่ง {{ cod.fee|baht:0 }} บาท{% else %}Visa / Mastercard / JCB{% endif %}</span>
+                  <span class="d-block text-dark fw-semibold">{{ choice.choice_label }}</span>
+                  <span class="small text-body-secondary" style="line-height:1.5">{% if choice.data.value == "promptpay" %}สแกนจ่ายผ่านแอปธนาคารได้ทุกธนาคาร{% elif choice.data.value == "cod" %}จ่ายเงินสดกับพนักงานส่งของ ค่าส่ง {{ cod.fee|baht:0 }} บาท{% else %}Visa / Mastercard / JCB{% endif %}</span>
                 </span>
               </label>
             {% endfor %}
@@ -72,7 +73,7 @@
 
       <div class="col-lg-5">
         <div class="card position-sticky" style="top:96px"><div class="card-body p-4">
-          <h2 class="h5 mb-3">สรุปคำสั่งซื้อ</h2>
+          <h2 class="h4 mb-3">สรุปคำสั่งซื้อ</h2>
           <ul class="list-unstyled small d-grid gap-2 mb-3">
             {% for line in summary.lines %}
               <li class="d-flex justify-content-between gap-3">
@@ -85,7 +86,7 @@
             <dt class="col-7 fw-normal text-body-secondary">ราคาสินค้า</dt><dd class="col-5 text-end">{{ summary.subtotal|baht:2 }}</dd>
             {# เลือกเก็บเงินปลายทาง ค่าส่งเปลี่ยน (เซิร์ฟเวอร์คิดใหม่ตอนสร้างคำสั่งซื้อเสมอ ตัวเลขนี้แค่แสดงผล) #}
             <dt class="col-7 fw-normal text-body-secondary">ค่าจัดส่ง</dt><dd class="col-5 text-end" id="ship-fee" data-other="{% if summary.shipping_fee %}{{ summary.shipping_fee|baht:2 }}{% else %}ฟรี{% endif %}" data-cod="{{ cod.fee|baht:2 }}">{% if summary.shipping_fee %}{{ summary.shipping_fee|baht:2 }}{% else %}ฟรี{% endif %}</dd>
-            <dt class="col-7">ยอดรวม</dt><dd class="col-5 text-end fs-5 fw-semibold" id="order-total" data-other="{{ summary.total|baht:2 }}" data-cod="{{ cod.total|baht:2 }}">{{ summary.total|baht:2 }}</dd>
+            <dt class="col-7 text-dark">ยอดรวม</dt><dd class="col-5 text-end fs-5 fw-bold text-dark" id="order-total" data-other="{{ summary.total|baht:2 }}" data-cod="{{ cod.total|baht:2 }}">{{ summary.total|baht:2 }}</dd>
           </dl>
           <button class="btn btn-primary btn-lg w-100 mt-3" type="submit">ยืนยันการสั่งซื้อ</button>
           <p class="small text-ink-3 mt-2 mb-0">เราใช้ชื่อ ที่อยู่ และเบอร์โทรเพื่อจัดส่งและออกใบเสร็จเท่านั้น อ่าน<a href="{% url 'content:page' 'privacy' %}" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a></p>

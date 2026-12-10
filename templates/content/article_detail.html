@@ -8,23 +8,19 @@
 {% block extra_head %}{% jsonld_article article %}{% endblock %}
 
 {% block content %}
-<article class="container py-4 py-lg-5" style="max-width:52rem">
-  <nav aria-label="breadcrumb">
-    <ol class="breadcrumb small">
-      <li class="breadcrumb-item"><a href="{% url 'core:home' %}">หน้าแรก</a></li>
-      <li class="breadcrumb-item"><a href="{% url 'content:articles' %}">ข่าวสาร</a></li>
-    </ol>
-  </nav>
-  <div class="small text-ink-3 mb-2">{{ article.published_at|date:"j F Y" }}</div>
-  <h1 class="h2 mb-4">{{ article.title }}</h1>
+{% url 'content:articles' as articles_url %}
+{% include "partials/page_header.html" with page_title="ข่าวสาร" crumb_url=articles_url crumb_label="ข่าวสาร" crumb_current=article.title %}
+<article class="container-lg py-5" style="max-width:56rem">
+  <div class="post-meta small text-uppercase mb-2"><svg width="16" height="16" aria-hidden="true" style="vertical-align:-3px"><use href="#og-calendar"></use></svg> {{ article.published_at|date:"j F Y" }}</div>
+  <h1 class="h2 mb-4" style="line-height:1.35">{{ article.title }}</h1>
   {% if article.cover %}<img class="img-fluid rounded-4 border mb-4" src="{{ article.cover.url }}" alt="">{% endif %}
   <div class="rich-text">{{ article.body|safe }}</div>
 </article>
 
 {% if recent %}
-  <section class="section section-alt">
-    <div class="container">
-      <h2 class="h4 mb-4">ข่าวอื่น ๆ</h2>
+  <section class="py-5 bg-light">
+    <div class="container-lg">
+      <h2 class="section-title mb-4">ข่าวอื่น ๆ</h2>
       <div class="row g-4">
         {% for article in recent %}<div class="col-md-4">{% include "content/partials/article_card.html" %}</div>{% endfor %}
       </div>

@@ -2,9 +2,8 @@
 {% block title %}เคสรีวิว | {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container py-4 py-lg-5">
-  <div class="section-eyebrow mb-2">Reviews</div>
-  <h1 class="section-title mb-2">เคสรีวิว</h1>
+{% include "partials/page_header.html" with page_title="เคสรีวิว" %}
+<div class="container-lg py-5">
   <p class="section-lead mb-4">ประสบการณ์จริงจากผู้ใช้ผลิตภัณฑ์ แยกตามกลุ่มอาการ</p>
 
   <div class="d-flex gap-2 flex-wrap mb-4" hx-target="#review-results" hx-push-url="true">

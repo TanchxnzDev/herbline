@@ -3,7 +3,8 @@
 {% block title %}คำสั่งซื้อ {{ order.number }} | {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container py-4 py-lg-5" style="max-width:64rem">
+{% include "partials/page_header.html" with page_title="รายละเอียดคำสั่งซื้อ" crumb_current=order.number %}
+<div class="container-lg py-5" style="max-width:68rem">
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
     <div>
       <div class="small text-ink-3">คำสั่งซื้อ</div>

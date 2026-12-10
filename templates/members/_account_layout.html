@@ -3,7 +3,8 @@
 {# เลย์เอาต์พื้นที่สมาชิก: เมนูซ้าย (มือถือเป็นแท็บด้านบน) + เนื้อหา #}
 {% block content %}
 {% with current=request.resolver_match.url_name %}
-<div class="container py-4 py-lg-5">
+{% include "partials/page_header.html" with page_title="บัญชีของฉัน" %}
+<div class="container-lg py-5">
   <div class="d-flex align-items-center gap-3 mb-4">
     {# ไม่แสดงรูปโปรไฟล์ LINE เพราะต้องโหลดรูปจากโดเมนอื่น #}
     <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-brand-soft text-primary" style="width:56px;height:56px">{% icon "user" "icon-lg" %}</span>

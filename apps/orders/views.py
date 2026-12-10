@@ -43,6 +43,15 @@ def cart_detail(request):
     return render(request, template, {"summary": summary})
 
 
+@require_GET
+def cart_mini(request):
+    """ตะกร้าย่อในแถบด้านขวาของหน้าร้าน (HTMX โหลดตอนเปิดแถบ)"""
+    summary = cart_service.summarize(
+        cart_service.get_cart(request), member_pricing=member_selector.is_active_member(request.user)
+    )
+    return render(request, "orders/partials/cart_mini.html", {"summary": summary})
+
+
 @require_POST
 def cart_add(request):
     try:

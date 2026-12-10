@@ -3,7 +3,7 @@
 {% block title %}Styleguide | {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container section">
+<div class="container-lg py-5">
   <h1 class="section-title">ชุดคอมโพเนนต์ UI</h1>
   <p class="section-lead">หน้ารวมคอมโพเนนต์สำหรับตรวจหน้าตา (เปิดเฉพาะตอน DEBUG หรือพนักงาน)</p>
 
@@ -38,17 +38,19 @@
   </div>
 
   <h2 class="h5 mt-5 mb-3">การ์ดสินค้า</h2>
-  <div class="row g-4">
+  <div class="product-grid row row-cols-2 row-cols-md-4">
     {% for p in "123" %}
-    <div class="col-6 col-md-3">
-      <a class="product-card" href="#">
-        <div class="product-media">{% if forloop.first %}<span class="product-badge">-10%</span>{% endif %}</div>
-        <div class="product-name">ตัวอย่างชื่อสินค้าสมุนไพร {{ p }}</div>
-        <div class="d-flex gap-2 align-items-baseline mt-1">
-          <span class="product-price">{{ 590|baht }}</span>
-          {% if forloop.first %}<span class="product-price-old">{{ 650|baht }}</span>{% endif %}
+    <div class="col">
+      <div class="product-item">
+        <figure><span class="product-item-badge">{% if forloop.first %}-10%{% endif %}</span><a href="#" class="bg-light rounded-3"></a></figure>
+        <div class="text-center">
+          <div class="product-item-cat">หมวดตัวอย่าง</div>
+          <h3 class="product-item-title">ตัวอย่างชื่อสินค้าสมุนไพร {{ p }}</h3>
+          <div class="d-flex justify-content-center gap-2 align-items-center">
+            {% if forloop.first %}<del>{{ 650|baht }}</del>{% endif %}<span class="product-item-price">{{ 590|baht }}</span>
+          </div>
         </div>
-      </a>
+      </div>
     </div>
     {% endfor %}
   </div>

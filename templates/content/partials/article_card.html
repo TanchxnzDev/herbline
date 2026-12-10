@@ -1,12 +1,15 @@
-<a class="card card-hover h-100 text-decoration-none text-body" href="{{ article.get_absolute_url }}">
-  {% if article.cover %}
-    <div class="ratio ratio-16x9 bg-body-tertiary">
-      <img src="{{ article.cover.url }}" alt="" loading="lazy" style="object-fit:cover">
+{% load ui %}
+{# การ์ดบทความ (post-item ของเทมเพลต Organic) #}
+<article class="post-item card border-0 p-3">
+  <a class="image-holder d-block" href="{{ article.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% if article.cover %}<img src="{{ article.cover.url }}" alt="" loading="lazy">{% endif %}
+  </a>
+  <div class="card-body px-0 pb-0">
+    <div class="post-meta d-flex text-uppercase gap-3 my-2 align-items-center">
+      <div class="meta-date"><svg width="16" height="16" aria-hidden="true"><use href="#og-calendar"></use></svg>{{ article.published_at|date:"j M Y" }}</div>
+      <div class="meta-categories"><svg width="16" height="16" aria-hidden="true"><use href="#og-category"></use></svg>ข่าวสาร</div>
     </div>
-  {% endif %}
-  <div class="card-body">
-    <div class="small text-ink-3 mb-1">{{ article.published_at|date:"j M Y" }}</div>
-    <h2 class="h6 mb-2">{{ article.title }}</h2>
-    {% if article.excerpt %}<p class="small text-body-secondary mb-0">{{ article.excerpt|truncatechars:120 }}</p>{% endif %}
+    <h3 class="post-title"><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3>
+    {% if article.excerpt %}<p class="mb-0">{{ article.excerpt|truncatechars:120 }}</p>{% endif %}
   </div>
-</a>
+</article>

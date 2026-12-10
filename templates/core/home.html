@@ -1,88 +1,220 @@
 {% extends "layouts/site.html" %}
-{% load ui seo %}
+{% load static ui seo %}
 {% block title %}{{ SITE_NAME }} | ผลิตภัณฑ์สมุนไพรเพื่อสุขภาพ{% endblock %}
 {% block extra_head %}{% jsonld_organization %}{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <div class="container text-center">
-    <div class="section-eyebrow mb-3">Be Nature... Be Back</div>
-    <h1 class="hero-title mx-auto" style="max-width:44rem"><span class="text-nowrap">ผลิตภัณฑ์สุขภาพ</span><wbr><span class="text-nowrap">และความงาม</span><br><span class="text-nowrap">จากสมุนไพรไทย</span></h1>
-    <p class="hero-lead mx-auto mt-3">ผู้ผลิตและจัดจำหน่ายตำรับสมุนไพรที่ผ่านงานวิจัย ดูแลร่างกายทั้งระบบอย่างสมดุลและยั่งยืน</p>
-    <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
-      <a class="btn btn-primary btn-lg" href="{% url 'catalog:list' %}">ดูผลิตภัณฑ์</a>
-      <a class="btn btn-outline-ink btn-lg" href="https://line.me/ti/p/~{{ SITE_CONTACT.line_id }}" target="_blank" rel="noopener">ขอคำปรึกษา</a>
+{% get_media_prefix as MEDIA %}
+
+{# ---------- แบนเนอร์บน ---------- #}
+<section class="og-hero">
+  <div class="container-lg">
+    <div class="row">
+      <div class="col-lg-6 pt-5 mt-lg-5">
+        <h1 class="og-hero-title"><span class="fw-bold text-primary text-nowrap">สมุนไพรไทย</span> <span class="text-nowrap">เพื่อสุขภาพ</span> <span class="fw-bold text-nowrap">ส่งถึงบ้าน</span></h1>
+        <p class="og-hero-lead mt-3">ตำรับสมุนไพรที่ผ่านงานวิจัย จากโรงงานที่ได้รับอนุญาตผลิตยาแผนโบราณ</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a class="btn btn-primary og-hero-btn mt-3" href="{% url 'catalog:list' %}">เลือกซื้อสินค้า</a>
+          {% if user.is_authenticated %}
+            <a class="btn btn-dark og-hero-btn mt-3" href="{% url 'members:dashboard' %}">บัญชีของฉัน</a>
+          {% else %}
+            <a class="btn btn-dark og-hero-btn mt-3" href="{% url 'members:register' %}">สมัครสมาชิก</a>
+          {% endif %}
+        </div>
+        <div class="row my-5 gy-3">
+          <div class="col-auto col-sm">
+            <div class="row text-dark g-2 align-items-center">
+              <div class="col-auto"><p class="og-hero-stat mb-0">{{ nav_product_total }}</p></div>
+              <div class="col"><p class="lh-sm mb-0">รายการ<br>ผลิตภัณฑ์</p></div>
+            </div>
+          </div>
+          <div class="col-auto col-sm">
+            <div class="row text-dark g-2 align-items-center">
+              <div class="col-auto"><p class="og-hero-stat mb-0">20+</p></div>
+              <div class="col"><p class="lh-sm mb-0">ปีของ<br>โรงงานผลิต</p></div>
+            </div>
+          </div>
+          <div class="col-auto col-sm">
+            <div class="row text-dark g-2 align-items-center">
+              <div class="col-auto"><p class="og-hero-stat mb-0">{{ categories|length }}</p></div>
+              <div class="col"><p class="lh-sm mb-0">หมวด<br>สินค้า</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% if hero_product %}
+        <div class="col-lg-6 d-none d-lg-block">
+          <a class="og-hero-media py-5" href="{{ hero_product.get_absolute_url }}">
+            <img src="{{ hero_product.image.url }}" alt="{{ hero_product.name }}" width="460" height="460">
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-3 g-0 justify-content-center">
+      <div class="col">
+        <div class="card og-feature border-0 bg-primary rounded-0 p-4">
+          <div class="row">
+            <div class="col-md-3 text-center"><svg width="60" height="60" aria-hidden="true"><use href="#og-fresh"></use></svg></div>
+            <div class="col-md-9"><div class="card-body p-0">
+              <h5>ตำรับสมุนไพรไทย</h5>
+              <p class="card-text">คัดสรรสมุนไพรและผลิตตามตำรับเวชศาสตร์สมุฏฐาน</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card og-feature border-0 bg-secondary rounded-0 p-4">
+          <div class="row">
+            <div class="col-md-3 text-center"><svg width="60" height="60" aria-hidden="true"><use href="#og-organic"></use></svg></div>
+            <div class="col-md-9"><div class="card-body p-0">
+              <h5>ผ่านงานวิจัย</h5>
+              <p class="card-text">พัฒนาต่อยอดจากงานวิจัยด้านสมุนไพรของเราเอง</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card og-feature border-0 bg-danger rounded-0 p-4">
+          <div class="row">
+            <div class="col-md-3 text-center"><svg width="60" height="60" aria-hidden="true"><use href="#og-delivery"></use></svg></div>
+            <div class="col-md-9"><div class="card-body p-0">
+              {% if free_shipping_min %}
+                <h5>ส่งฟรีเมื่อซื้อครบ {{ free_shipping_min|floatformat:0 }} บาท</h5>
+              {% else %}
+                <h5>จัดส่งทั่วประเทศ</h5>
+              {% endif %}
+              <p class="card-text">โอน สแกน QR หรือเก็บเงินปลายทาง</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
+{# ---------- หมวดสินค้า ---------- #}
 {% if categories %}
-<section class="section section-alt">
-  <div class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-      <div>
-        <div class="section-eyebrow mb-2">ร้านค้าออนไลน์</div>
-        <h2 class="section-title mb-0">หมวดผลิตภัณฑ์</h2>
+<section class="py-5 overflow-hidden">
+  <div class="container-lg">
+    <div class="section-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+      <h2 class="section-title">หมวดสินค้า</h2>
+      <div class="d-flex align-items-center">
+        <a class="btn btn-primary me-2" href="{% url 'catalog:list' %}">ดูทั้งหมด</a>
+        <button class="og-swiper-btn me-1" type="button" data-carousel-prev="#cat-carousel" aria-label="เลื่อนไปทางซ้าย">&#10094;</button>
+        <button class="og-swiper-btn" type="button" data-carousel-next="#cat-carousel" aria-label="เลื่อนไปทางขวา">&#10095;</button>
       </div>
-      <a class="btn btn-outline-ink" href="{% url 'catalog:list' %}">ดูทั้งหมด {% icon "arrow-right" "icon-sm" %}</a>
     </div>
-    <div class="row g-3">
+    <div class="og-carousel og-carousel-categories" id="cat-carousel">
       {% for c in categories %}
-        <div class="col-sm-6 col-lg-4">
-          <a class="category-card" href="{{ c.get_absolute_url }}">
-            <span>{{ c.name }} <span class="d-block small fw-normal text-ink-3">{{ c.product_count }} รายการ</span></span>
-            {% icon "chevron-right" %}
-          </a>
-        </div>
+        <a class="og-category" href="{{ c.get_absolute_url }}">
+          <div class="og-category-img">
+            {% if c.cover %}<img src="{{ MEDIA }}{{ c.cover }}" alt="" loading="lazy" width="120" height="120">{% else %}<svg width="48" height="48" aria-hidden="true"><use href="#og-organic"></use></svg>{% endif %}
+          </div>
+          <h3 class="og-category-title">{{ c.name }}</h3>
+        </a>
       {% endfor %}
     </div>
   </div>
 </section>
 {% endif %}
 
-{% if featured %}
-<section class="section">
-  <div class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-      <h2 class="section-title mb-0">สินค้าแนะนำ</h2>
-      <a class="btn btn-outline-ink" href="{% url 'catalog:list' %}?best=1">สินค้าขายดี {% icon "arrow-right" "icon-sm" %}</a>
+{# ---------- สินค้าขายดี (ตาราง) ---------- #}
+{% with grid=bestsellers|default:featured %}
+{% if grid %}
+<section class="pb-5">
+  <div class="container-lg">
+    <div class="section-header d-flex flex-wrap justify-content-between align-items-center gap-3 my-4">
+      <h2 class="section-title">{% if bestsellers %}สินค้าขายดี{% else %}สินค้าแนะนำ{% endif %}</h2>
+      <a class="btn btn-primary rounded-1" href="{% url 'catalog:list' %}{% if bestsellers %}?best=1{% endif %}">ดูทั้งหมด</a>
     </div>
-    <div class="row g-3 g-lg-4">
-      {% for product in featured %}<div class="col-6 col-md-4 col-lg-3">{% include "catalog/partials/product_card.html" %}</div>{% endfor %}
+    <div class="product-grid row row-cols-2 row-cols-md-3 row-cols-xl-4 row-cols-xxl-5">
+      {% for product in grid %}<div class="col">{% include "catalog/partials/product_card.html" %}</div>{% endfor %}
     </div>
   </div>
 </section>
 {% endif %}
+{% endwith %}
 
-<section class="section section-alt">
-  <div class="container">
-    <div class="row g-4 align-items-center">
-      <div class="col-lg-6">
-        <div class="section-eyebrow mb-2">Research</div>
-        <h2 class="section-title">ตำรับสมุนไพรที่ผ่านงานวิจัย</h2>
-        <p class="section-lead">งานวิจัยของเราพัฒนาไปถึงการผลิตยาตำรับสมุนไพรที่ใช้ทดแทนยาแผนปัจจุบันในหลายด้าน เช่น ต้านไวรัส ต้านการอักเสบ ส่งเสริมภูมิคุ้มกัน ลดน้ำตาลในเลือด และลดความดันโลหิต</p>
-        <div class="d-flex flex-wrap gap-2 mt-4">
-          <a class="btn btn-dark" href="{% url 'content:research' %}">ดูงานวิจัย</a>
-          <a class="btn btn-outline-ink" href="{% url 'content:reviews' %}">เคสรีวิว</a>
+{# ---------- แบนเนอร์ 3 ช่อง ---------- #}
+<section class="py-3">
+  <div class="container-lg">
+    <div class="banner-blocks">
+      <div class="banner-ad large bg-secondary block-1">
+        <div class="banner-content p-5">
+          <h3 class="banner-title">สินค้าโปรโมชัน</h3>
+          <p class="text-light">รวมสินค้าลดราคาในเดือนนี้</p>
+          <a class="link-underline-run text-white" href="{% url 'catalog:list' %}?sale=1">ดูสินค้า</a>
         </div>
+        {% with p=on_sale.0|default:hero_product %}{% if p.image %}<img class="banner-media" src="{{ p.image.url }}" alt="" loading="lazy">{% endif %}{% endwith %}
       </div>
-      <div class="col-lg-6">
-        <div class="stat-group">
-          <div class="stat"><div class="stat-value">20+</div><div class="stat-label">ปีของโรงงานผลิต</div></div>
-          <div class="stat"><div class="stat-value">100+</div><div class="stat-label">ผลิตภัณฑ์</div></div>
-          <div class="stat"><div class="stat-value">6/2543</div><div class="stat-label">ใบอนุญาตผลิตยาแผนโบราณ</div></div>
+      <div class="banner-ad bg-primary block-2">
+        <div class="banner-content p-5">
+          <h3 class="banner-title">สินค้าขายดี</h3>
+          <p class="text-light">ผลิตภัณฑ์ที่ลูกค้าเลือกซื้อมากที่สุด</p>
+          <a class="link-underline-run text-white" href="{% url 'catalog:list' %}?best=1">ดูสินค้า</a>
+        </div>
+        {% with p=bestsellers.0 %}{% if p.image %}<img class="banner-media" src="{{ p.image.url }}" alt="" loading="lazy">{% endif %}{% endwith %}
+      </div>
+      <div class="banner-ad bg-danger block-3">
+        <div class="banner-content p-5">
+          <h3 class="banner-title">ราคาสมาชิก</h3>
+          <p class="text-light">สมัครฟรี ซื้อในราคาสมาชิกทุกครั้ง</p>
+          <a class="link-underline-run text-white" href="{% if user.is_authenticated %}{% url 'members:dashboard' %}{% else %}{% url 'members:register' %}{% endif %}">{% if user.is_authenticated %}บัญชีของฉัน{% else %}สมัครสมาชิก{% endif %}</a>
+        </div>
+        {% with p=newest.0 %}{% if p.image %}<img class="banner-media" src="{{ p.image.url }}" alt="" loading="lazy">{% endif %}{% endwith %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---------- สินค้าแนะนำ (เลื่อนได้) ---------- #}
+{% if featured %}
+  {% include "core/partials/product_carousel.html" with carousel_id="featured-products" carousel_title="สินค้าแนะนำ" carousel_products=featured carousel_link="" %}
+{% endif %}
+
+{# ---------- สมัครสมาชิก (แทนกล่องรับข่าวสารของต้นฉบับ) ---------- #}
+<section>
+  <div class="container-lg">
+    <div class="og-signup text-light py-5 my-5">
+      <div class="container">
+        <div class="row justify-content-center align-items-center">
+          <div class="col-md-5 p-3">
+            <h2 class="section-title">สมัครสมาชิกฟรี รับราคาสมาชิก</h2>
+            <p class="mt-3 mb-0">สะสม PV ทุกการสั่งซื้อ และแนะนำเพื่อนผ่านลิงก์ของคุณเอง</p>
+          </div>
+          <div class="col-md-5 p-3">
+            {% if user.is_authenticated %}
+              <div class="d-grid gap-2">
+                <a class="btn btn-dark btn-lg rounded-0" href="{% url 'members:dashboard' %}">ไปที่บัญชีของฉัน</a>
+              </div>
+            {% else %}
+              <div class="d-grid gap-3">
+                <a class="btn btn-light btn-lg rounded-0" href="{% url 'members:login' %}">เข้าสู่ระบบสมาชิก</a>
+                <a class="btn btn-dark btn-lg rounded-0" href="{% url 'members:register' %}">สมัครสมาชิก</a>
+              </div>
+            {% endif %}
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
+{% if on_sale %}
+  {% include "core/partials/product_carousel.html" with carousel_id="sale-products" carousel_title="สินค้าโปรโมชัน" carousel_products=on_sale carousel_link="?sale=1" %}
+{% endif %}
+{% if newest %}
+  {% include "core/partials/product_carousel.html" with carousel_id="latest-products" carousel_title="สินค้ามาใหม่" carousel_products=newest carousel_link="?sort=newest" %}
+{% endif %}
+
+{# ---------- ข่าวสาร ---------- #}
 {% if articles %}
-<section class="section">
-  <div class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-      <h2 class="section-title mb-0">ข่าวสาร</h2>
-      <a class="btn btn-outline-ink" href="{% url 'content:articles' %}">ดูทั้งหมด {% icon "arrow-right" "icon-sm" %}</a>
+<section class="pb-4">
+  <div class="container-lg">
+    <div class="section-header d-flex flex-wrap align-items-center justify-content-between gap-3 my-4">
+      <h2 class="section-title">ข่าวสารล่าสุด</h2>
+      <a class="btn btn-primary" href="{% url 'content:articles' %}">ดูทั้งหมด</a>
     </div>
     <div class="row g-4">
       {% for article in articles %}<div class="col-md-4">{% include "content/partials/article_card.html" %}</div>{% endfor %}
@@ -90,4 +222,70 @@
   </div>
 </section>
 {% endif %}
+
+{# ---------- ปรึกษาทาง LINE (แทนกล่องดาวน์โหลดแอปของต้นฉบับ) ---------- #}
+<section class="pb-4 my-4">
+  <div class="container-lg">
+    <div class="og-consult pt-5 rounded-5">
+      <div class="container">
+        <div class="row justify-content-center align-items-center">
+          <div class="col-md-5">
+            <h2 class="mt-md-5">ปรึกษาเรื่องสุขภาพก่อนสั่งซื้อ</h2>
+            <p class="text-dark">สอบถามผลิตภัณฑ์ที่เหมาะกับคุณกับทีมงานได้ทาง LINE {{ SITE_CONTACT.line_id }}</p>
+            <div class="d-flex gap-2 flex-wrap mb-5">
+              <a class="btn btn-dark btn-lg rounded-pill px-4" href="https://line.me/ti/p/~{{ SITE_CONTACT.line_id }}" target="_blank" rel="noopener">แชท LINE</a>
+              <a class="btn btn-outline-dark btn-lg rounded-pill px-4" href="tel:{{ SITE_CONTACT.phones.0|cut:'-' }}">โทร {{ SITE_CONTACT.phones.0 }}</a>
+            </div>
+          </div>
+          <div class="col-md-4 text-center pb-5">
+            <img src="{% static 'img/logo.png' %}" alt="" class="img-fluid" width="220" height="206" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---------- ลิงก์หมวด (แทน "People are also looking for") ---------- #}
+{% if categories %}
+<section class="py-4">
+  <div class="container-lg">
+    <h2 class="my-4">หมวดที่ลูกค้าค้นหาบ่อย</h2>
+    {% for c in categories %}<a class="btn btn-warning me-2 mb-2" href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# ---------- จุดเด่น 5 ช่อง ---------- #}
+<section class="py-5">
+  <div class="container-lg">
+    <div class="row row-cols-1 row-cols-sm-3 row-cols-lg-5">
+      <div class="col"><div class="card og-service mb-3">
+        <div class="text-dark mb-3"><svg width="32" height="32" aria-hidden="true"><use href="#og-package"></use></svg></div>
+        <h5>{% if free_shipping_min %}ส่งฟรีเมื่อครบ {{ free_shipping_min|floatformat:0 }} บาท{% else %}จัดส่งทั่วประเทศ{% endif %}</h5>
+        <p class="card-text">แพ็กอย่างดี ส่งพร้อมเลขพัสดุให้ติดตามได้</p>
+      </div></div>
+      <div class="col"><div class="card og-service mb-3">
+        <div class="text-dark mb-3"><svg width="32" height="32" aria-hidden="true"><use href="#og-secure"></use></svg></div>
+        <h5>ชำระเงินปลอดภัย</h5>
+        <p class="card-text">สแกนจ่าย PromptPay ได้ทุกธนาคาร</p>
+      </div></div>
+      <div class="col"><div class="card og-service mb-3">
+        <div class="text-dark mb-3"><svg width="32" height="32" aria-hidden="true"><use href="#og-quality"></use></svg></div>
+        <h5>โรงงานได้รับอนุญาต</h5>
+        <p class="card-text">ใบอนุญาตผลิตยาแผนโบราณ เลขที่ 6/2543</p>
+      </div></div>
+      <div class="col"><div class="card og-service mb-3">
+        <div class="text-dark mb-3"><svg width="32" height="32" aria-hidden="true"><use href="#og-savings"></use></svg></div>
+        <h5>เก็บเงินปลายทาง</h5>
+        <p class="card-text">จ่ายเงินสดกับพนักงานส่งของ ค่าส่ง {{ cod_fee|floatformat:0 }} บาท</p>
+      </div></div>
+      <div class="col"><div class="card og-service mb-3">
+        <div class="text-dark mb-3"><svg width="32" height="32" aria-hidden="true"><use href="#og-offers"></use></svg></div>
+        <h5>ราคาสมาชิก</h5>
+        <p class="card-text">สมาชิกซื้อได้ในราคาพิเศษและสะสม PV</p>
+      </div></div>
+    </div>
+  </div>
+</section>
 {% endblock %}

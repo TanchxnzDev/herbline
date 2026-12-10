@@ -2,9 +2,8 @@
 {% block title %}รางวัล | {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container py-4 py-lg-5">
-  <div class="section-eyebrow mb-2">Award</div>
-  <h1 class="section-title mb-4">รางวัลและความภาคภูมิใจ</h1>
+{% include "partials/page_header.html" with page_title="รางวัลและความภาคภูมิใจ" crumb_current="รางวัล" %}
+<div class="container-lg py-5">
   {% if awards %}
     <div class="row g-4">
       {% for award in awards %}

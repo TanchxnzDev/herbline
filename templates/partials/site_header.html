@@ -1,39 +1,94 @@
 {% load ui %}
 {% with current=request.resolver_match.view_name slug=request.resolver_match.kwargs.slug %}
-<header class="site-header">
-  <nav class="navbar navbar-expand-lg" aria-label="เมนูหลัก">
-    <div class="container">
-      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
-        {% include "partials/logo.html" %}
-      </a>
+{# ตะกร้าด้านขวา: โหลดรายการจริงด้วย HTMX ตอนเปิด (ไม่โหลดทุกหน้า) #}
+<div class="offcanvas offcanvas-end og-offcanvas" data-bs-scroll="true" tabindex="-1" id="offcanvasCart" aria-labelledby="offcanvasCartLabel"
+     hx-get="{% url 'orders:cart_mini' %}" hx-trigger="show.bs.offcanvas" hx-target="#mini-cart-body">
+  <div class="offcanvas-header justify-content-center">
+    <span class="visually-hidden" id="offcanvasCartLabel">ตะกร้าสินค้า</span>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="ปิด"></button>
+  </div>
+  <div class="offcanvas-body" id="mini-cart-body">
+    <p class="text-center small">กำลังโหลด...</p>
+  </div>
+</div>
 
-      <div class="d-flex align-items-center gap-1 order-lg-last">
-        <a class="btn btn-icon btn-link text-body position-relative" href="{% url 'orders:cart' %}" aria-label="ตะกร้าสินค้า">
-          {% icon "cart" %}
-          <span class="cart-count" id="cart-count">{{ cart_count|default:0 }}</span>
-        </a>
-        {% if user.is_authenticated %}
-          <a class="btn btn-outline-ink btn-sm d-none d-sm-inline-flex" href="{% if user.is_staff and not user.member %}{% url 'core:dashboard' %}{% else %}{% url 'members:dashboard' %}{% endif %}">บัญชีของฉัน</a>
-        {% else %}
-          <a class="btn btn-link text-body btn-sm d-none d-sm-inline-flex" href="{% url 'members:login' %}">เข้าสู่ระบบ</a>
-          <a class="btn btn-dark btn-sm" href="{% url 'members:register' %}">สมัครสมาชิก</a>
-        {% endif %}
-        <button class="navbar-toggler border-0 px-2" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                aria-controls="mainNav" aria-expanded="false" aria-label="เปิดเมนู">
-          {% icon "menu" %}
+{# เมนูด้านซ้าย: หมวดสินค้า + หน้าอื่น ๆ (ต้นฉบับเป็นรายการหมวด) #}
+<div class="offcanvas offcanvas-start og-offcanvas" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+  <div class="offcanvas-header justify-content-between">
+    <span class="h5 mb-0" id="offcanvasNavbarLabel">เมนู</span>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="ปิด"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form class="d-lg-none mb-3" action="{% url 'catalog:list' %}" method="get" role="search">
+      <label class="visually-hidden" for="q-mobile">ค้นหาสินค้า</label>
+      <input class="form-control" id="q-mobile" name="q" type="search" placeholder="ค้นหาสินค้า">
+    </form>
+    <ul class="navbar-nav og-menu">
+      <li class="nav-item"><a class="nav-link d-flex align-items-center gap-3" href="{% url 'catalog:list' %}"><svg width="24" height="24" aria-hidden="true"><use href="#og-category"></use></svg>ผลิตภัณฑ์ทั้งหมด</a></li>
+      {% for c in nav_categories %}
+        <li class="nav-item"><a class="nav-link d-flex align-items-center gap-3" href="{% url 'catalog:category' c.slug %}"><svg width="24" height="24" aria-hidden="true"><use href="#og-organic"></use></svg>{{ c.name }}</a></li>
+      {% endfor %}
+    </ul>
+    <div class="og-menu-group">เกี่ยวกับเรา</div>
+    <ul class="navbar-nav og-menu">
+      <li class="nav-item"><a class="nav-link" href="{% url 'content:page' 'about' %}">เกี่ยวกับเรา</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% url 'content:research' %}">งานวิจัย</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% url 'content:reviews' %}">เคสรีวิว</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% url 'content:articles' %}">ข่าวสาร</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% url 'content:page' 'theory' %}">ทฤษฎีเวชศาสตร์สมุฏฐาน</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% url 'content:awards' %}">รางวัล</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% url 'content:page' 'factory' %}">โรงงาน</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% url 'content:page' 'museum' %}">พิพิธภัณฑ์เครื่องยาไทย</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% url 'content:page' 'affiliate' %}">แผนรายได้สมาชิก</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% url 'content:contact' %}">ติดต่อเรา</a></li>
+    </ul>
+  </div>
+</div>
+
+<header class="og-header">
+  <div class="container-fluid">
+    <div class="row py-3 og-header-row align-items-center gy-2">
+
+      <div class="col-6 col-sm-4 col-lg-2 d-flex gap-3 align-items-center justify-content-start">
+        <a class="og-logo d-flex align-items-center" href="{% url 'core:home' %}">{% include "partials/logo.html" %}</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="เปิดเมนู">
+          <svg width="24" height="24" aria-hidden="true"><use href="#og-menu"></use></svg>
         </button>
       </div>
 
-      <div class="collapse navbar-collapse" id="mainNav">
-        <ul class="navbar-nav mx-auto gap-lg-1">
+      {# ค้นหา: เลือกหมวดแล้วค้นในหมวดนั้น (ฟอร์ม GET ธรรมดา ไม่ต้องใช้ JS) #}
+      <div class="col-sm-8 col-lg-4 d-none d-sm-block">
+        <form class="search-bar row g-0 align-items-center p-2" action="{% url 'catalog:list' %}" method="get" role="search" id="header-search">
+          <div class="col-md-4 d-none d-md-block">
+            <label class="visually-hidden" for="search-cat">หมวดสินค้า</label>
+            <select class="form-select" id="search-cat" name="category">
+              <option value="">ทุกหมวด</option>
+              {% for c in nav_categories %}<option value="{{ c.slug }}"{% if slug == c.slug %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col">
+            <label class="visually-hidden" for="q-header">ค้นหาสินค้า</label>
+            <input class="form-control" id="q-header" name="q" type="search" value="{{ request.GET.q }}" placeholder="ค้นหาสินค้ากว่า {{ nav_product_total }} รายการ">
+          </div>
+          <div class="col-auto">
+            <button class="search-btn" type="submit" aria-label="ค้นหา">
+              <svg width="24" height="24" aria-hidden="true"><use href="#og-search"></use></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-lg-4 d-none d-lg-block">
+        <ul class="og-nav navbar-nav list-unstyled d-flex flex-row gap-3 gap-xl-5 justify-content-center flex-wrap align-items-center mb-0">
+          <li class="nav-item"><a class="nav-link {% if current == 'core:home' %}active{% endif %}" href="{% url 'core:home' %}">หน้าแรก</a></li>
           <li class="nav-item"><a class="nav-link {% if current|slice:':8' == 'catalog:' %}active{% endif %}" href="{% url 'catalog:list' %}">ผลิตภัณฑ์</a></li>
-          <li class="nav-item"><a class="nav-link {% if slug == 'about' %}active{% endif %}" href="{% url 'content:page' 'about' %}">เกี่ยวกับเรา</a></li>
-          <li class="nav-item"><a class="nav-link {% if current == 'content:research' %}active{% endif %}" href="{% url 'content:research' %}">งานวิจัย</a></li>
-          <li class="nav-item"><a class="nav-link {% if current == 'content:reviews' %}active{% endif %}" href="{% url 'content:reviews' %}">เคสรีวิว</a></li>
-          <li class="nav-item"><a class="nav-link {% if current == 'content:articles' or current == 'content:article' %}active{% endif %}" href="{% url 'content:articles' %}">ข่าวสาร</a></li>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">เพิ่มเติม</a>
-            <ul class="dropdown-menu">
+            <a class="nav-link dropdown-toggle pe-3" href="#" role="button" id="pages-menu" data-bs-toggle="dropdown" aria-expanded="false">เกี่ยวกับเรา</a>
+            <ul class="dropdown-menu" aria-labelledby="pages-menu">
+              <li><a class="dropdown-item" href="{% url 'content:page' 'about' %}">เกี่ยวกับเรา</a></li>
+              <li><a class="dropdown-item" href="{% url 'content:research' %}">งานวิจัย</a></li>
+              <li><a class="dropdown-item" href="{% url 'content:reviews' %}">เคสรีวิว</a></li>
+              <li><a class="dropdown-item" href="{% url 'content:articles' %}">ข่าวสาร</a></li>
               <li><a class="dropdown-item" href="{% url 'content:page' 'theory' %}">ทฤษฎีเวชศาสตร์สมุฏฐาน</a></li>
               <li><a class="dropdown-item" href="{% url 'content:awards' %}">รางวัล</a></li>
               <li><a class="dropdown-item" href="{% url 'content:page' 'factory' %}">โรงงาน</a></li>
@@ -42,14 +97,38 @@
               <li><a class="dropdown-item" href="{% url 'content:contact' %}">ติดต่อเรา</a></li>
             </ul>
           </li>
-          {% if user.is_authenticated %}
-            <li class="nav-item d-sm-none"><a class="nav-link" href="{% if user.is_staff and not user.member %}{% url 'core:dashboard' %}{% else %}{% url 'members:dashboard' %}{% endif %}">บัญชีของฉัน</a></li>
-          {% else %}
-            <li class="nav-item d-sm-none"><a class="nav-link" href="{% url 'members:login' %}">เข้าสู่ระบบ</a></li>
-          {% endif %}
         </ul>
       </div>
+
+      <div class="col-6 col-sm-12 col-lg-2 d-flex align-items-center justify-content-end justify-content-sm-center justify-content-lg-end order-sm-last order-lg-0">
+        <ul class="og-icons d-flex list-unstyled m-0 align-items-center">
+          <li>
+            {% if user.is_authenticated %}
+              <a href="{% if user.is_staff and not user.member %}{% url 'core:dashboard' %}{% else %}{% url 'members:dashboard' %}{% endif %}" aria-label="บัญชีของฉัน" title="บัญชีของฉัน">
+                <svg width="24" height="24" aria-hidden="true"><use href="#og-user"></use></svg>
+              </a>
+            {% else %}
+              <a href="{% url 'members:login' %}" aria-label="เข้าสู่ระบบ" title="เข้าสู่ระบบ">
+                <svg width="24" height="24" aria-hidden="true"><use href="#og-user"></use></svg>
+              </a>
+            {% endif %}
+          </li>
+          <li>
+            <a href="https://line.me/ti/p/~{{ SITE_CONTACT.line_id }}" target="_blank" rel="noopener" aria-label="สอบถามทาง LINE" title="สอบถามทาง LINE">
+              {% icon "chat" %}
+            </a>
+          </li>
+          <li>
+            {# ลิงก์ไปหน้าตะกร้าได้เสมอ ถ้ามี JS จะเปิดตะกร้าด้านขวาแทน #}
+            <a href="{% url 'orders:cart' %}" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart" aria-label="ตะกร้าสินค้า" title="ตะกร้าสินค้า">
+              <svg width="24" height="24" aria-hidden="true"><use href="#og-shopping-bag"></use></svg>
+              <span class="cart-count" id="cart-count">{{ cart_count|default:0 }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
     </div>
-  </nav>
+  </div>
 </header>
 {% endwith %}

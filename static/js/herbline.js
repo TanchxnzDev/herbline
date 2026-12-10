@@ -47,3 +47,40 @@ document.addEventListener("click", function (e) {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+// ปุ่มเลื่อนแถวสินค้า/หมวด (ธีม Organic): <button data-carousel-next="#track"> เลื่อนทีละหนึ่งหน้าจอของแถว
+(function () {
+  function track(btn, attr) { return document.querySelector(btn.getAttribute(attr)); }
+  function sync(el) {
+    if (!el) return;
+    var max = el.scrollWidth - el.clientWidth - 2;
+    document.querySelectorAll('[data-carousel-prev="#' + el.id + '"]').forEach(function (b) { b.disabled = el.scrollLeft <= 2; });
+    document.querySelectorAll('[data-carousel-next="#' + el.id + '"]').forEach(function (b) { b.disabled = el.scrollLeft >= max; });
+  }
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-carousel-prev],[data-carousel-next]");
+    if (!btn) return;
+    var next = btn.hasAttribute("data-carousel-next");
+    var el = track(btn, next ? "data-carousel-next" : "data-carousel-prev");
+    if (el) el.scrollBy({ left: (next ? 1 : -1) * el.clientWidth, behavior: "smooth" });
+  });
+  function init() {
+    document.querySelectorAll(".og-carousel[id]").forEach(function (el) {
+      el.addEventListener("scroll", function () { sync(el); }, { passive: true });
+      sync(el);
+    });
+  }
+  window.addEventListener("resize", function () { document.querySelectorAll(".og-carousel[id]").forEach(sync); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+
+// ปุ่ม - / + ข้างช่องจำนวน: <div class="og-qty"><button data-qty="-1">...<input>...<button data-qty="1">
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest(".og-qty [data-qty]");
+  if (!btn) return;
+  var input = btn.parentElement.querySelector("input");
+  var min = parseInt(input.min || "1", 10), max = parseInt(input.max || "99", 10);
+  var v = (parseInt(input.value, 10) || min) + parseInt(btn.dataset.qty, 10);
+  input.value = Math.max(min, Math.min(max, v));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+});

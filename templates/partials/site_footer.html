@@ -1,43 +1,70 @@
-{% load static ui %}
-<footer class="site-footer">
-  <div class="container">
+{% load ui %}
+<footer class="og-footer">
+  <div class="container-lg">
     <div class="row g-4">
-      <div class="col-lg-4">
-        <div class="mb-3">{% include "partials/logo.html" %}</div>
-        <p class="small mb-0">ผู้ผลิต จัดจำหน่ายผลิตภัณฑ์ส่งเสริมสุขภาพและความงามที่ได้จากสมุนไพร</p>
+
+      <div class="col-lg-3 col-md-6 col-sm-6">
+        <div class="og-footer-logo">{% include "partials/logo.html" with logo_w=75 logo_h=70 %}</div>
+        <p class="mt-3 mb-3">ผู้ผลิต จัดจำหน่ายผลิตภัณฑ์ส่งเสริมสุขภาพและความงามที่ได้จากสมุนไพร</p>
+        <div class="social-links">
+          <a class="btn btn-outline-light" href="https://line.me/ti/p/~{{ SITE_CONTACT.line_id }}" target="_blank" rel="noopener">{% icon "chat" "icon-sm" %} LINE {{ SITE_CONTACT.line_id }}</a>
+        </div>
       </div>
-      <div class="col-6 col-lg-2">
-        <div class="footer-title">ร้านค้า</div>
-        <ul class="list-unstyled small d-grid gap-2 mb-0">
-          <li><a href="{% url 'catalog:list' %}">ผลิตภัณฑ์ทั้งหมด</a></li>
-          <li><a href="{% url 'catalog:list' %}?sale=1">โปรโมชัน</a></li>
-          <li><a href="{% url 'catalog:list' %}?best=1">สินค้าขายดี</a></li>
-          <li><a href="{% url 'content:page' 'affiliate' %}">แผนรายได้สมาชิก</a></li>
+
+      <div class="col-md-2 col-sm-6">
+        <h5 class="widget-title">ร้านค้า</h5>
+        <ul class="menu-list list-unstyled">
+          <li><a class="nav-link" href="{% url 'catalog:list' %}">ผลิตภัณฑ์ทั้งหมด</a></li>
+          <li><a class="nav-link" href="{% url 'catalog:list' %}?sale=1">โปรโมชัน</a></li>
+          <li><a class="nav-link" href="{% url 'catalog:list' %}?best=1">สินค้าขายดี</a></li>
+          <li><a class="nav-link" href="{% url 'orders:cart' %}">ตะกร้าสินค้า</a></li>
+          <li><a class="nav-link" href="{% url 'content:page' 'affiliate' %}">แผนรายได้สมาชิก</a></li>
         </ul>
       </div>
-      <div class="col-6 col-lg-2">
-        <div class="footer-title">เกี่ยวกับเรา</div>
-        <ul class="list-unstyled small d-grid gap-2 mb-0">
-          <li><a href="{% url 'content:page' 'about' %}">เกี่ยวกับเรา</a></li>
-          <li><a href="{% url 'content:research' %}">งานวิจัย</a></li>
-          <li><a href="{% url 'content:reviews' %}">เคสรีวิว</a></li>
-          <li><a href="{% url 'content:page' 'factory' %}">โรงงาน</a></li>
+
+      <div class="col-md-2 col-sm-6">
+        <h5 class="widget-title">เกี่ยวกับเรา</h5>
+        <ul class="menu-list list-unstyled">
+          <li><a class="nav-link" href="{% url 'content:page' 'about' %}">เกี่ยวกับเรา</a></li>
+          <li><a class="nav-link" href="{% url 'content:research' %}">งานวิจัย</a></li>
+          <li><a class="nav-link" href="{% url 'content:reviews' %}">เคสรีวิว</a></li>
+          <li><a class="nav-link" href="{% url 'content:articles' %}">ข่าวสาร</a></li>
+          <li><a class="nav-link" href="{% url 'content:page' 'factory' %}">โรงงาน</a></li>
         </ul>
       </div>
-      <div class="col-lg-4">
-        <div class="footer-title">ติดต่อเรา</div>
-        <ul class="list-unstyled small d-grid gap-2 mb-0">
+
+      <div class="col-md-2 col-sm-6">
+        <h5 class="widget-title">บริการลูกค้า</h5>
+        <ul class="menu-list list-unstyled">
+          <li><a class="nav-link" href="{% url 'content:contact' %}">ติดต่อเรา</a></li>
+          <li><a class="nav-link" href="{% url 'members:login' %}">เข้าสู่ระบบสมาชิก</a></li>
+          <li><a class="nav-link" href="{% url 'members:register' %}">สมัครสมาชิก</a></li>
+          <li><a class="nav-link" href="{% url 'content:page' 'privacy' %}">นโยบายความเป็นส่วนตัว</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3 col-md-6 col-sm-6">
+        <h5 class="widget-title">ติดต่อเรา</h5>
+        <ul class="list-unstyled d-grid gap-2" style="line-height:1.6">
           <li class="d-flex gap-2">{% icon "map-pin" %}<span>{{ SITE_CONTACT.address }}</span></li>
-          <li class="d-flex gap-2">{% icon "phone" %}<span>{{ SITE_CONTACT.phones|join:", " }}</span></li>
+          <li class="d-flex gap-2">{% icon "phone" %}<span>{% for p in SITE_CONTACT.phones %}<a href="tel:{{ p|cut:'-' }}">{{ p }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span></li>
           <li class="d-flex gap-2">{% icon "mail" %}<a href="mailto:{{ SITE_CONTACT.email }}">{{ SITE_CONTACT.email }}</a></li>
-          <li class="d-flex gap-2">{% icon "chat" %}<span>LINE {{ SITE_CONTACT.line_id }}</span></li>
         </ul>
       </div>
-    </div>
-    <hr class="my-4">
-    <div class="d-flex flex-wrap justify-content-between gap-2 small text-ink-3">
-      <p class="mb-0">&copy; {% now "Y" %} {{ SITE_NAME }} สงวนลิขสิทธิ์</p>
-      <a class="text-ink-3" href="{% url 'content:page' 'privacy' %}">นโยบายความเป็นส่วนตัว</a>
+
     </div>
   </div>
 </footer>
+<div class="og-footer-bottom">
+  <div class="container-lg">
+    <div class="row">
+      <div class="col-md-6 copyright">
+        <p>&copy; {% now "Y" %} {{ SITE_NAME }} สงวนลิขสิทธิ์</p>
+      </div>
+      {# เงื่อนไขเทมเพลตฟรีของ TemplatesJungle: ห้ามลบลิงก์เครดิตนี้ (ลบได้เมื่อซื้อรุ่น No Attribution) #}
+      <div class="col-md-6 credit-link text-start text-md-end">
+        <p>HTML Template by <a href="https://templatesjungle.com/" target="_blank" rel="noopener">TemplatesJungle</a> Distributed By <a href="https://themewagon.com" target="_blank" rel="noopener">ThemeWagon</a></p>
+      </div>
+    </div>
+  </div>
+</div>

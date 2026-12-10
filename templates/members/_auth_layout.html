@@ -1,11 +1,13 @@
 {% extends "layouts/site.html" %}
 {# หน้าเข้าสู่ระบบ / สมัคร / รีเซ็ตรหัสผ่าน: กล่องกลางจอ #}
 {% block content %}
-<div class="container py-5">
-  <div class="card mx-auto" style="max-width:{% block box_width %}440px{% endblock %}">
+<div class="bg-light py-5">
+<div class="container-lg py-lg-4">
+  <div class="card border-0 mx-auto" style="max-width:{% block box_width %}440px{% endblock %}">
     <div class="card-body p-4 p-sm-5">
       {% block box %}{% endblock %}
     </div>
   </div>
+</div>
 </div>
 {% endblock %}

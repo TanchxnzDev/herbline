@@ -1,15 +1,36 @@
 {% load ui %}
-<a class="product-card" href="{{ product.get_absolute_url }}">
-  <div class="product-media">
-    {% if product.is_on_sale %}<span class="product-badge">-{{ product.discount_percent }}%</span>{% endif %}
-    {% if product.image %}
-      <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" width="400" height="400">
-    {% endif %}
+{# การ์ดสินค้า (product-item ของเทมเพลต Organic): ไม่มีดาวรีวิว เพราะระบบยังไม่มีคะแนนรีวิวจริง #}
+<div class="product-item">
+  <figure>
+    {% if product.is_on_sale %}<span class="product-item-badge">-{{ product.discount_percent }}%</span>{% endif %}
+    <a href="{{ product.get_absolute_url }}" title="{{ product.name }}">
+      {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" width="210" height="210">{% endif %}
+    </a>
+  </figure>
+  <div class="d-flex flex-column text-center flex-grow-1">
+    <div class="product-item-cat">{{ product.category.name }}</div>
+    <h3 class="product-item-title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    <div class="d-flex flex-wrap justify-content-center align-items-center column-gap-2 mt-auto">
+      {% if product.is_on_sale %}<del class="tabular">{{ product.compare_at_price|baht }}</del>{% endif %}
+      <span class="product-item-price">{{ product.price|baht }}</span>
+      {% if product.is_on_sale %}<span class="product-item-off">ลด {{ product.discount_percent }}%</span>{% endif %}
+    </div>
+    {% if not product.in_stock %}<div class="small text-danger">สินค้าหมด</div>{% endif %}
   </div>
-  <div class="product-name">{{ product.name }}</div>
-  <div class="d-flex flex-wrap gap-2 align-items-baseline mt-1">
-    <span class="product-price">{{ product.price|baht }}</span>
-    {% if product.is_on_sale %}<span class="product-price-old">{{ product.compare_at_price|baht }}</span>{% endif %}
-  </div>
-  {% if not product.in_stock %}<div class="small text-danger mt-1">สินค้าหมด</div>{% endif %}
-</a>
+  {% if product.in_stock %}
+    {# หยิบใส่ตะกร้าจากการ์ด: HTMX อัปเดตตัวเลขตะกร้า + toast, ไม่มี JS ก็ submit แล้วไปหน้าตะกร้า #}
+    <form class="button-area" method="post" action="{% url 'orders:cart_add' %}" hx-post="{% url 'orders:cart_add' %}" hx-swap="none">
+      {% csrf_token %}
+      <input type="hidden" name="product_id" value="{{ product.id }}">
+      <div class="row g-1 mt-2">
+        <div class="col-3 d-none d-sm-block">
+          {# ไม่ใช้ id เพราะสินค้าเดียวกันอาจอยู่หลาย section ในหน้าเดียว #}
+          <input class="form-control" type="number" name="quantity" value="1" min="1" max="99" aria-label="จำนวน {{ product.name }}">
+        </div>
+        <div class="col-12 col-sm-9">
+          <button class="btn btn-primary btn-cart" type="submit"><svg width="18" height="18" aria-hidden="true"><use href="#og-cart"></use></svg> ใส่ตะกร้า</button>
+        </div>
+      </div>
+    </form>
+  {% endif %}
+</div>

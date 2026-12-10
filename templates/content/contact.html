@@ -3,9 +3,8 @@
 {% block title %}ติดต่อเรา | {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container py-4 py-lg-5">
-  <div class="section-eyebrow mb-2">Contact us</div>
-  <h1 class="section-title mb-4">ติดต่อเรา</h1>
+{% include "partials/page_header.html" with page_title="ติดต่อเรา" %}
+<div class="container-lg py-5">
   <div class="row g-4">
     <div class="col-lg-6">
       <div class="card h-100"><div class="card-body p-4">

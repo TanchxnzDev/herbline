@@ -3,9 +3,8 @@
 {% block title %}งานวิจัย | {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container py-4 py-lg-5" style="max-width:56rem">
-  <div class="section-eyebrow mb-2">Research</div>
-  <h1 class="section-title mb-4">งานวิจัย</h1>
+{% include "partials/page_header.html" with page_title="งานวิจัย" %}
+<div class="container-lg py-5" style="max-width:60rem">
   {% if docs %}
     <div class="table-card">
       <ul class="list-group list-group-flush">

@@ -5,14 +5,9 @@
 {% block og_image %}{% if page.cover %}{{ SITE_URL }}{{ page.cover.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
-<section class="hero pb-4">
-  <div class="container">
-    {% if page.eyebrow %}<div class="section-eyebrow mb-2">{{ page.eyebrow }}</div>{% endif %}
-    <h1 class="section-title">{{ page.title }}</h1>
-    {% if page.lead %}<p class="section-lead mt-3 mb-0">{{ page.lead }}</p>{% endif %}
-  </div>
-</section>
-<div class="container pb-5">
+{% include "partials/page_header.html" with page_title=page.title page_eyebrow=page.eyebrow %}
+<div class="container-lg py-5">
+  {% if page.lead %}<p class="fs-5 text-dark mb-4" style="max-width:48rem">{{ page.lead }}</p>{% endif %}
   {% if page.cover %}<div class="page-cover mb-5"><img src="{{ page.cover.url }}" alt="{{ page.title }}"></div>{% endif %}
   {# body ผ่าน clean_html ตอนบันทึกแล้ว #}
   <div class="rich-text">{{ page.body|safe }}</div>

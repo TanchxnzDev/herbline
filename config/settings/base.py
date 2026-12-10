@@ -87,6 +87,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.site",
                 "apps.orders.context_processors.cart",
+                "apps.catalog.context_processors.nav",
             ],
         },
     },

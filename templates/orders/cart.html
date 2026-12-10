@@ -2,8 +2,8 @@
 {% block title %}ตะกร้าสินค้า | {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container py-4 py-lg-5">
-  <h1 class="section-title mb-4">ตะกร้าสินค้า</h1>
+{% include "partials/page_header.html" with page_title="ตะกร้าสินค้า" %}
+<div class="container-lg py-5">
   <div id="cart-body">{% include "orders/partials/cart_body.html" %}</div>
 </div>
 {% endblock %}

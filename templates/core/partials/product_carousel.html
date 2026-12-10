@@ -1,0 +1,16 @@
+{# แถวสินค้าเลื่อนแนวนอน (products-carousel ของเทมเพลต Organic) ไม่ใช้ Swiper: CSS scroll-snap + ปุ่มใน herbline.js #}
+<section id="{{ carousel_id }}" class="products-carousel">
+  <div class="container-lg overflow-hidden py-5">
+    <div class="section-header d-flex flex-wrap justify-content-between align-items-center gap-3 my-4">
+      <h2 class="section-title">{{ carousel_title }}</h2>
+      <div class="d-flex align-items-center">
+        <a class="btn btn-primary me-2" href="{% if carousel_url %}{{ carousel_url }}{% else %}{% url 'catalog:list' %}{{ carousel_link }}{% endif %}">ดูทั้งหมด</a>
+        <button class="og-swiper-btn me-1" type="button" data-carousel-prev="#{{ carousel_id }}-track" aria-label="เลื่อนไปทางซ้าย">&#10094;</button>
+        <button class="og-swiper-btn" type="button" data-carousel-next="#{{ carousel_id }}-track" aria-label="เลื่อนไปทางขวา">&#10095;</button>
+      </div>
+    </div>
+    <div class="og-carousel" id="{{ carousel_id }}-track">
+      {% for product in carousel_products %}<div>{% include "catalog/partials/product_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>

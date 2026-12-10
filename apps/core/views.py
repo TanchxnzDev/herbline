@@ -9,13 +9,20 @@ from apps.content.selectors import content_selector
 
 
 def home(request):
+    featured = product_selector.list_featured_products(limit=10)
     return render(
         request,
         "core/home.html",
         {
-            "categories": product_selector.list_categories(),
-            "featured": product_selector.list_featured_products(limit=8),
+            "categories": product_selector.list_categories_with_cover(),
+            "featured": featured,
+            "hero_product": next((p for p in featured if p.image), None),
+            "bestsellers": product_selector.list_bestsellers(limit=10),
+            "newest": product_selector.list_newest(limit=10),
+            "on_sale": product_selector.list_on_sale(limit=10),
             "articles": content_selector.list_recent_articles(limit=3),
+            "free_shipping_min": settings.FREE_SHIPPING_MIN,
+            "cod_fee": settings.COD_SHIPPING_FEE,
         },
     )
 

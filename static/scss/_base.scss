@@ -43,3 +43,6 @@ h1, h2, h3, .display-1, .display-2, .display-3, .display-4, .display-5, .display
 // ซ่อน element ตอน htmx กำลังโหลด / แสดงเฉพาะตอนโหลด
 .htmx-indicator { display: none; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline-flex; }
+
+// ให้ลูก flex ตัดข้อความยาวด้วย text-truncate ได้
+.min-w-0 { min-width: 0; }

@@ -1,10 +1,14 @@
+import re
+
 from django.core.paginator import Paginator
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.urls import reverse
 
 from .selectors import product_selector as products
 
 PAGE_SIZE = 24
+SLUG_RE = re.compile(r"[-a-zA-Z0-9_]+")
 
 
 def _render_listing(request, *, category=None, title: str):
@@ -34,6 +38,13 @@ def _render_listing(request, *, category=None, title: str):
 
 
 def product_list(request):
+    # ฟอร์มค้นหาบนหัวเว็บส่ง ?category=<slug> มาด้วย -> ส่งต่อไปหน้าหมวดนั้นพร้อมคำค้นเดิม
+    cat_slug = request.GET.get("category", "")
+    if cat_slug and SLUG_RE.fullmatch(cat_slug):
+        params = request.GET.copy()
+        del params["category"]
+        url = reverse("catalog:category", args=[cat_slug])
+        return redirect(f"{url}?{params.urlencode()}" if params else url)
     return _render_listing(request, title="ผลิตภัณฑ์ทั้งหมด")
 
 
@@ -51,5 +62,5 @@ def product_detail(request, slug: str):
     return render(
         request,
         "catalog/product_detail.html",
-        {"product": product, "related": products.list_related_products(product)},
+        {"product": product, "related": products.list_related_products(product, limit=10)},
     )

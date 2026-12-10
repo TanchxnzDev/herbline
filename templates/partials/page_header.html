@@ -1,0 +1,18 @@
+{% comment %}
+  หัวหน้าเพจ: ชื่อหน้า + breadcrumb บนพื้นเทาอ่อน
+  ตัวแปร: page_title, page_eyebrow, crumb_url/crumb_label, crumb2_url/crumb2_label (ลำดับชั้นกลาง), crumb_current
+{% endcomment %}
+<section class="og-page-header">
+  <div class="container-lg">
+    {% if page_eyebrow %}<div class="section-eyebrow mb-1">{{ page_eyebrow }}</div>{% endif %}
+    <h1 class="og-page-title">{{ page_title }}</h1>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">หน้าแรก</a></li>
+        {% if crumb_url %}<li class="breadcrumb-item"><a href="{{ crumb_url }}">{{ crumb_label }}</a></li>{% endif %}
+        {% if crumb2_url %}<li class="breadcrumb-item"><a href="{{ crumb2_url }}">{{ crumb2_label }}</a></li>{% endif %}
+        <li class="breadcrumb-item active text-truncate" aria-current="page" style="max-width:24rem">{{ crumb_current|default:page_title }}</li>
+      </ol>
+    </nav>
+  </div>
+</section>

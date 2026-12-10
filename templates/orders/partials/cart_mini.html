@@ -1,0 +1,35 @@
+{% load ui %}
+{# ตะกร้าย่อในแถบด้านขวา (โครงตาม offcanvasCart ของเทมเพลต Organic) #}
+<div class="og-mini-cart">
+  <h4 class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-primary">ตะกร้าของคุณ</span>
+    <span class="badge bg-primary rounded-pill">{{ summary.count }}</span>
+  </h4>
+  {% if summary.is_empty %}
+    <p class="mb-3">ยังไม่มีสินค้าในตะกร้า</p>
+    <a class="w-100 btn btn-primary btn-lg" href="{% url 'catalog:list' %}">เลือกซื้อสินค้า</a>
+  {% else %}
+    <ul class="list-group list-group-flush mb-3">
+      {% for line in summary.lines %}
+        <li class="list-group-item d-flex justify-content-between gap-3 lh-sm">
+          <div class="min-w-0 flex-grow-1">
+            <h6 class="my-0 text-truncate"><a class="text-reset" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a></h6>
+            <small class="text-body-secondary">{{ line.quantity }} x {{ line.unit_price|baht:2 }}</small>
+          </div>
+          <span class="text-body-secondary text-nowrap tabular">{{ line.line_total|baht:2 }}</span>
+        </li>
+      {% endfor %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>ค่าจัดส่ง</span>
+        <span class="tabular">{% if summary.shipping_fee %}{{ summary.shipping_fee|baht:2 }}{% else %}ฟรี{% endif %}</span>
+      </li>
+      <li class="list-group-item d-flex justify-content-between">
+        <span>ยอดรวม (บาท)</span>
+        <strong class="text-dark tabular">{{ summary.total|baht:2 }}</strong>
+      </li>
+    </ul>
+    <a class="w-100 btn btn-primary btn-lg" href="{% url 'orders:checkout' %}">ดำเนินการสั่งซื้อ</a>
+    <a class="w-100 btn btn-link mt-2" href="{% url 'orders:cart' %}">ดูและแก้ไขตะกร้า</a>
+  {% endif %}
+</div>
+<span class="cart-count" id="cart-count" hx-swap-oob="true">{{ summary.count }}</span>
