@@ -64,19 +64,20 @@ def image_url(field) -> str | None:
     return url if name.endswith(IMAGE_TYPES) and _https(url) else None
 
 
-def _row(label: str, value: str, *, bold: bool = False, color: str = INK) -> dict:
+def _row(label: str, value: str, *, bold: bool = False, color: str = INK, label_flex: int = 3) -> dict:
+    # ชื่อแถวขึ้นบรรทัดใหม่ได้ (ไม่ถูกตัดเป็น ...) ถ้าชื่อยาวให้ส่ง label_flex มากขึ้น
     return {
         "type": "box", "layout": "baseline", "spacing": "md",
         "contents": [
-            {"type": "text", "text": label, "size": "sm", "color": MUTED, "flex": 3},
-            {"type": "text", "text": value or "-", "size": "sm", "color": color, "flex": 7, "wrap": True,
+            {"type": "text", "text": label, "size": "sm", "color": MUTED, "flex": label_flex, "wrap": True},
+            {"type": "text", "text": value or "-", "size": "sm", "color": color, "flex": 10 - label_flex, "wrap": True,
              **({"weight": "bold"} if bold else {})},
         ],
     }
 
 
 def card(*, title: str, color: str, rows: list[tuple], alt_text: str, image: str | None = None,
-         button: tuple[str, str] | None = None, subtitle: str = "") -> dict:
+         button: tuple[str, str] | None = None, subtitle: str = "", label_flex: int = 3) -> dict:
     header = [{"type": "text", "text": title, "color": "#FFFFFF", "weight": "bold", "size": "lg", "wrap": True}]
     if subtitle:
         header.append({"type": "text", "text": subtitle, "color": "#FFFFFFCC", "size": "xs", "wrap": True})
@@ -84,7 +85,7 @@ def card(*, title: str, color: str, rows: list[tuple], alt_text: str, image: str
         "type": "bubble",
         "header": {"type": "box", "layout": "vertical", "backgroundColor": color, "paddingAll": "16px", "contents": header},
         "body": {"type": "box", "layout": "vertical", "spacing": "sm",
-                 "contents": [_row(*r) if len(r) == 2 else _row(r[0], r[1], **r[2]) for r in rows]},
+                 "contents": [_row(r[0], r[1], label_flex=label_flex, **(r[2] if len(r) > 2 else {})) for r in rows]},
     }
     if image:
         bubble["hero"] = {"type": "image", "url": image, "size": "full", "aspectRatio": "20:13",
@@ -161,7 +162,7 @@ def paid_after_cancel(payment, *, show_full: bool) -> dict:
             ("ยอดเงินเข้า", baht(payment.amount), {"bold": True, "color": RED}),
             ("อ้างอิง Omise", payment.charge_id or "-"),
             ("ต้องทำ", "คืนเงินลูกค้า หรือสร้างคำสั่งซื้อใหม่แล้วส่งของ")]
-    return card(title="ด่วน: เงินเข้าหลังยกเลิกคำสั่งซื้อ", color=RED, rows=rows, button=_order_button(order),
+    return card(title="ด่วน: เงินเข้าหลังยกเลิกคำสั่งซื้อ", color=RED, rows=rows, button=_order_button(order), label_flex=4,
                 alt_text=f"ด่วน เงินเข้าหลังยกเลิก {order.number} {baht(payment.amount)}")
 
 
@@ -169,7 +170,7 @@ def low_stock(product, *, show_full: bool = False) -> dict:
     rows = [("สินค้า", product.name, {"bold": True}), ("รหัส", product.sku or "-"),
             ("คงเหลือ", f"{product.stock} ชิ้น", {"bold": True, "color": RED if product.stock <= 0 else ORANGE}),
             ("แจ้งเมื่อต่ำกว่า", f"{product.low_stock_level} ชิ้น")]
-    return card(title="สินค้าใกล้หมด" if product.stock > 0 else "สินค้าหมด", color=ORANGE, rows=rows,
+    return card(title="สินค้าใกล้หมด" if product.stock > 0 else "สินค้าหมด", color=ORANGE, rows=rows, label_flex=4,
                 image=image_url(product.image),
                 button=("เปิดหน้าสินค้า", _site(reverse("dashboard:product_edit", args=[product.pk]))),
                 alt_text=f"สินค้าใกล้หมด {product.name} เหลือ {product.stock}")
@@ -178,7 +179,7 @@ def low_stock(product, *, show_full: bool = False) -> dict:
 def privacy_request(req, *, show_full: bool = False) -> dict:
     rows = [("ประเภท", req.get_kind_display(), {"bold": True}), ("สมาชิก", req.member_code or "-"),
             ("ขอเมื่อ", thai_dt(req.created_at)), ("ต้องตอบภายใน", thai_dt(req.due_at), {"bold": True})]
-    return card(title="คำขอข้อมูลส่วนบุคคล (PDPA)", subtitle="กฎหมายกำหนดให้ตอบภายใน 30 วัน", color=GREY, rows=rows,
+    return card(title="คำขอข้อมูลส่วนบุคคล (PDPA)", subtitle="กฎหมายกำหนดให้ตอบภายใน 30 วัน", color=GREY, rows=rows, label_flex=4,
                 button=("เปิดคำขอ", _site(reverse("dashboard:privacy_detail", args=[req.pk]))),
                 alt_text=f"คำขอข้อมูลส่วนบุคคล {req.get_kind_display()}")
 
@@ -191,7 +192,7 @@ def daily_summary(data: dict, *, show_full: bool = False) -> dict:
             ("ยังรอลูกค้าจ่าย", f"{data['pending']} รายการ"),
             ("รอเก็บเงินปลายทาง", f"{data['cod_open']} รายการ"),
             ("ยกเลิก", f"{data['cancelled']} รายการ")]
-    return card(title="สรุปยอดประจำวัน", subtitle=f"{day:%d/%m}/{day.year + 543}", color=GREEN_DARK, rows=rows,
+    return card(title="สรุปยอดประจำวัน", subtitle=f"{day:%d/%m}/{day.year + 543}", color=GREEN_DARK, rows=rows, label_flex=6,
                 button=("ดูรายงาน", _site(reverse("dashboard:reports"))),
                 alt_text=f"สรุปยอด {day:%d/%m}: {data['orders']} คำสั่งซื้อ ชำระแล้ว {baht(data['paid_total'])}")
 

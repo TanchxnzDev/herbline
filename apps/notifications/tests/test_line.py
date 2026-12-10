@@ -174,6 +174,12 @@ class DispatchTests(TestCase):
         order = make_order()
         self.assertNotIn("hero", mb.order_created(notify_selector.get_order(order.pk), show_full=False)["contents"])
 
+    def test_daily_summary_labels_fit_and_wrap(self):
+        rows = mb.daily_summary(notify_selector.daily_summary())["contents"]["body"]["contents"]
+        label, value = rows[0]["contents"]
+        self.assertEqual((label["flex"], value["flex"]), (6, 4))
+        self.assertTrue(all(r["contents"][0]["wrap"] for r in rows))
+
     def test_cod_card_is_orange_and_says_cod(self):
         order = make_order(payment_method="cod")
         msg = mb.order_created(notify_selector.get_order(order.pk), show_full=False)
