@@ -8,6 +8,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.catalog.services import stock_service
+from apps.notifications import events as line_events
+from apps.notifications.services import notify_service
 from apps.orders.models import Cart, Order, OrderItem
 from apps.orders.services import cart_service
 
@@ -84,6 +86,7 @@ def create_order_from_cart(
     except stock_service.OutOfStockError as exc:
         raise CheckoutError("สินค้าบางรายการมีไม่พอ กรุณาตรวจสอบตะกร้าอีกครั้ง") from exc
     cart.items.all().delete()
+    notify_service.notify(line_events.ORDER_CREATED, order.pk)  # ส่งเข้ากลุ่ม LINE หลัง commit
     return order
 
 
@@ -101,6 +104,7 @@ def mark_paid(order_id: int) -> bool:
         document_service.issue_receipt(order_id)
 
         transaction.on_commit(lambda: send_order_paid_email_task.delay(order_id))
+        notify_service.notify(line_events.ORDER_PAID, order_id)
     return bool(updated)
 
 

@@ -42,6 +42,9 @@
   {% if perms.privacy.view_datarequest %}
     <a class="dash-nav-link {% if current|slice:':17' == 'dashboard:privacy' %}active{% endif %}" href="{% url 'dashboard:privacy' %}">{% icon "user" %} คำขอข้อมูลส่วนบุคคล</a>
   {% endif %}
+  {% if perms.notifications.view_linegroup %}
+    <a class="dash-nav-link {% if current|slice:':14' == 'dashboard:line' %}active{% endif %}" href="{% url 'dashboard:line' %}">{% icon "chat" %} แจ้งเตือน LINE</a>
+  {% endif %}
   {% if perms.billing.change_companyprofile %}
     <a class="dash-nav-link {% if current == 'dashboard:company_settings' %}active{% endif %}" href="{% url 'dashboard:company_settings' %}">{% icon "settings" %} ข้อมูลบริษัท</a>
   {% endif %}

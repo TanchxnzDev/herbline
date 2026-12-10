@@ -24,7 +24,7 @@ ROLES: dict[str, list[str]] = {
         "content.*",
     ],
 }
-OUR_APPS = ("catalog", "content", "orders", "billing", "privacy", "members", "dashboard", "core")
+OUR_APPS = ("catalog", "content", "orders", "billing", "privacy", "members", "dashboard", "core", "notifications")
 
 
 def _resolve(codes: list[str]):

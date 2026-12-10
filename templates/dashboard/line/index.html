@@ -1,0 +1,149 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}แจ้งเตือน LINE | หลังบ้าน{% endblock %}
+{% block page_title %}แจ้งเตือน LINE{% endblock %}
+
+{% block content %}
+{# สถานะการตั้งค่า #}
+{% if not configured %}
+  <div class="alert alert-warning">
+    ยังไม่ได้ใส่ <code>LINE_BOT_CHANNEL_SECRET</code> และ <code>LINE_BOT_CHANNEL_ACCESS_TOKEN</code> ใน <code>.env</code>
+    บอทจึงยังรับเหตุการณ์จาก LINE ไม่ได้ ดูวิธีตั้งค่าใน <code>docs/DEPLOY.md</code> ข้อ 10
+  </div>
+{% elif not enabled %}
+  <div class="alert alert-info">บอทรับการเชิญเข้ากลุ่มได้แล้ว แต่ยังปิดการส่งแจ้งเตือนอยู่ (<code>LINE_BOT_ENABLED=False</code>)</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body p-4">
+      <h2 class="h6">วิธีเพิ่มกลุ่ม</h2>
+      <ol class="small mb-3 ps-3">
+        <li>เชิญบัญชี LINE แจ้งเตือนเข้ากลุ่มที่ต้องการ</li>
+        <li>กลุ่มจะขึ้นด้านล่างเป็น "รออนุมัติ" ภายในไม่กี่วินาที (รีเฟรชหน้านี้)</li>
+        <li>เลือกเหตุการณ์ที่จะส่ง แล้วกด "อนุมัติและเริ่มส่ง" จากนั้นกด "ส่งข้อความทดสอบ"</li>
+      </ol>
+      <p class="small text-ink-3 mb-1">Webhook URL สำหรับตั้งใน LINE Developers</p>
+      <div class="input-group input-group-sm">
+        <input class="form-control" id="webhook-url" value="{{ webhook_url }}" readonly aria-label="Webhook URL">
+        <button class="btn btn-outline-ink js-copy" type="button" data-copy-target="#webhook-url">คัดลอก</button>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body p-4">
+      <div class="d-flex justify-content-between align-items-start">
+        <h2 class="h6">โควตาข้อความเดือนนี้</h2>
+        {% if configured %}
+          <form method="post" action="{% url 'dashboard:line_quota' %}">{% csrf_token %}<button class="btn btn-link btn-sm p-0" type="submit">อัปเดต</button></form>
+        {% endif %}
+      </div>
+      {% if quota %}
+        <div class="stat-value fs-3 fw-semibold tabular">{{ quota.used }}{% if quota.limit %} <span class="fs-6 text-ink-3">/ {{ quota.limit }}</span>{% endif %}</div>
+        {% if quota.limit %}
+          {% widthratio quota.used quota.limit 100 as pct %}
+          <div class="progress my-2" role="progressbar" aria-label="ใช้โควตาไปแล้ว" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100" style="height:8px">
+            <div class="progress-bar {% if pct|add:0 >= 80 %}bg-danger{% endif %}" style="width: {{ pct }}%"></div>
+          </div>
+        {% else %}
+          <p class="small mb-1">แพ็กเกจไม่จำกัดจำนวนข้อความ</p>
+        {% endif %}
+        <p class="small text-ink-3 mb-0">ส่งเข้ากลุ่ม 1 ครั้ง นับเท่าจำนวนสมาชิกในกลุ่ม · อัปเดตเมื่อ {{ quota.checked_at|date:"j M H:i" }}</p>
+      {% else %}
+        <p class="small text-ink-3 mb-0">{% if configured %}กำลังขอตัวเลขจาก LINE รีเฟรชหน้านี้อีกครั้งในอีกสักครู่{% else %}ยังไม่ได้เชื่อมต่อ LINE{% endif %}</p>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+<h2 class="h5 mb-3">กลุ่ม</h2>
+<div class="row g-4 mb-5">
+  {% for g in groups %}
+    <div class="col-xl-6">
+      <div class="card h-100 {% if g.status == 'pending' %}border-warning{% endif %}"><div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <div class="min-w-0">
+            <div class="fw-semibold text-truncate">{{ g.name|default:"(ยังไม่ทราบชื่อกลุ่ม)" }}</div>
+            <div class="small text-ink-3">
+              {% if g.member_count %}สมาชิก {{ g.member_count }} คน · แจ้ง 1 ครั้งใช้ {{ g.member_count }} ข้อความ · {% endif %}
+              ส่งแล้ว {{ g.sent_count }} ครั้ง
+            </div>
+          </div>
+          <span class="badge {% if g.status == 'approved' %}badge-soft-success{% elif g.status == 'pending' %}badge-soft-warning{% elif g.status == 'rejected' %}badge-soft-danger{% else %}badge-soft-secondary{% endif %}">{{ g.get_status_display }}</span>
+        </div>
+
+        {% if g.status == "pending" or g.status == "approved" %}
+          {% if perms.notifications.change_linegroup %}
+            <form method="post" action="{% url 'dashboard:line_group_save' g.id %}">
+              {% csrf_token %}
+              <fieldset class="mb-3">
+                <legend class="form-label small mb-1">ส่งเหตุการณ์ต่อไปนี้เข้ากลุ่มนี้</legend>
+                {% for value, label in event_choices %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="events" value="{{ value }}" id="ev-{{ g.id }}-{{ value }}"
+                      {% if g.status == "approved" %}{% if value in g.events %}checked{% endif %}{% elif value in default_events %}checked{% endif %}>
+                    <label class="form-check-label small" for="ev-{{ g.id }}-{{ value }}">{{ label }}</label>
+                  </div>
+                {% endfor %}
+              </fieldset>
+              <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" role="switch" name="show_full" value="1" id="full-{{ g.id }}" {% if g.show_full_customer %}checked{% endif %}>
+                <label class="form-check-label small" for="full-{{ g.id }}">แสดงข้อมูลลูกค้าเต็ม (ชื่อเต็ม เบอร์เต็ม ที่อยู่)</label>
+                <div class="form-text">ปิดไว้ = ชื่อย่อ เบอร์ปิดบางส่วน และจังหวัด เปิดเฉพาะกลุ่มที่มีแต่พนักงาน (PDPA)</div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary btn-sm" type="submit">{% if g.status == "approved" %}บันทึก{% else %}อนุมัติและเริ่มส่ง{% endif %}</button>
+                {% if g.status == "approved" %}
+                  <button class="btn btn-outline-ink btn-sm" type="submit" formaction="{% url 'dashboard:line_group_test' g.id %}">ส่งข้อความทดสอบ</button>
+                {% endif %}
+                <button class="btn btn-outline-ink btn-sm" type="submit" formaction="{% url 'dashboard:line_group_refresh' g.id %}">ดึงชื่อกลุ่มใหม่</button>
+                <button class="btn btn-link btn-sm text-danger ms-auto" type="submit" formaction="{% url 'dashboard:line_group_reject' g.id %}"
+                        data-confirm="หยุดส่งเข้ากลุ่ม {{ g.name|default:'นี้' }} และให้บอทออกจากกลุ่ม?">{% if g.status == "approved" %}หยุดส่งและออกจากกลุ่ม{% else %}ไม่อนุมัติ{% endif %}</button>
+              </div>
+            </form>
+          {% else %}
+            <p class="small mb-0">รับ: {{ g.event_labels|join:", "|default:"-" }}</p>
+          {% endif %}
+        {% elif g.status == "left" %}
+          <p class="small text-ink-3 mb-0">บอทถูกนำออกจากกลุ่มแล้ว ถ้าเชิญกลับเข้ามาจะต้องอนุมัติใหม่</p>
+        {% else %}
+          <p class="small text-ink-3 mb-0">ไม่ส่งเข้ากลุ่มนี้ และบอทออกจากกลุ่มแล้ว ถ้าเชิญบอทกลับเข้ากลุ่ม จะขึ้นเป็นรออนุมัติอีกครั้ง</p>
+        {% endif %}
+        {% if g.approved_at %}<p class="small text-ink-3 mt-3 mb-0">อนุมัติโดย {{ g.approved_by.username|default:"-" }} เมื่อ {{ g.approved_at|date:"j M Y H:i" }}</p>{% endif %}
+      </div></div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="empty-state">ยังไม่มีกลุ่ม เชิญบัญชี LINE แจ้งเตือนเข้ากลุ่มแล้วรีเฟรชหน้านี้</div></div>
+  {% endfor %}
+</div>
+
+<h2 class="h5 mb-3">ประวัติการส่งล่าสุด</h2>
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>เวลา</th><th>เหตุการณ์</th><th>อ้างอิง</th><th>กลุ่ม</th><th>สถานะ</th><th></th></tr></thead>
+      <tbody class="small">
+        {% for n in notifications %}
+          <tr>
+            <td class="text-nowrap tabular">{{ n.created_at|date:"j/n H:i" }}</td>
+            <td class="text-nowrap">{{ n.event_label }}</td>
+            <td class="text-nowrap tabular">{{ n.reference|default:"-" }}</td>
+            <td>{{ n.group.name|default:"-" }}</td>
+            <td>
+              {% if n.status == "sent" %}<span class="badge badge-soft-success">ส่งแล้ว</span>
+              {% elif n.status == "failed" %}<span class="badge badge-soft-danger">ส่งไม่สำเร็จ</span><div class="text-danger mt-1">{{ n.error }}</div>
+              {% else %}<span class="badge badge-soft-secondary">รอส่ง</span>{% if n.error %}<div class="text-ink-3 mt-1">กำลังลองใหม่: {{ n.error }}</div>{% endif %}{% endif %}
+            </td>
+            <td class="text-end">
+              {% if n.status == "failed" and perms.notifications.change_linegroup %}
+                <form method="post" action="{% url 'dashboard:line_resend' n.id %}">{% csrf_token %}<button class="btn btn-outline-ink btn-sm" type="submit">ส่งอีกครั้ง</button></form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-ink-3 py-5">ยังไม่มีการส่ง</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -49,8 +49,11 @@ def move(product_id: int, change: int, *, reason: str, user=None, order=None,
     )
     if change < 0 and product.stock > product.low_stock_level >= new:
         from apps.catalog.tasks import send_low_stock_alert_task
+        from apps.notifications import events as line_events
+        from apps.notifications.services import notify_service
 
         transaction.on_commit(lambda: send_low_stock_alert_task.delay(product_id))
+        notify_service.notify(line_events.LOW_STOCK, product_id)
     return new
 
 

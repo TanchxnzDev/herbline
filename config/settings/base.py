@@ -53,6 +53,7 @@ LOCAL_APPS = [
     "apps.members",
     "apps.dashboard",
     "apps.ai_analyst",
+    "apps.notifications",
 ]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -205,6 +206,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.orders.tasks.cancel_unpaid_orders_task",
         "schedule": crontab(minute="5,35"), "options": {"expires": 1500},
     },
+    "line-daily-summary": {
+        "task": "apps.notifications.tasks.daily_summary_task",
+        "schedule": crontab(hour=21, minute=0), "options": {"expires": 3600},
+    },
     "clear-sessions": {
         "task": "apps.core.tasks.clear_sessions_task",
         "schedule": crontab(hour=4, minute=0), "options": {"expires": 3600},
@@ -231,6 +236,10 @@ OMISE_PUBLIC_KEY = env("OMISE_PUBLIC_KEY", default="")
 OMISE_SECRET_KEY = env("OMISE_SECRET_KEY", default="")
 LINE_CHANNEL_ID = env("LINE_CHANNEL_ID", default="")
 LINE_CHANNEL_SECRET = env("LINE_CHANNEL_SECRET", default="")
+# บอทแจ้งเตือนเข้ากลุ่ม (Messaging API channel ของ OA แจ้งเตือน คนละชุดกับ LINE Login ด้านบน)
+LINE_BOT_ENABLED = env.bool("LINE_BOT_ENABLED", default=False)
+LINE_BOT_CHANNEL_SECRET = env("LINE_BOT_CHANNEL_SECRET", default="")
+LINE_BOT_CHANNEL_ACCESS_TOKEN = env("LINE_BOT_CHANNEL_ACCESS_TOKEN", default="")
 
 # ข้อมูลร้านที่แสดงทุกหน้า
 SITE_NAME = "Herbline Bloom"

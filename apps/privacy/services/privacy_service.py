@@ -43,9 +43,14 @@ def submit_request(user, *, kind: str, details: str = "") -> DataRequest:
     if DataRequest.objects.filter(user=user, kind=kind, status=DataRequest.Status.NEW).exists():
         raise PrivacyError("มีคำขอประเภทนี้ที่รอดำเนินการอยู่แล้ว")
     member = getattr(user, "member", None)
-    return DataRequest.objects.create(
+    req = DataRequest.objects.create(
         user=user, kind=kind, details=details.strip()[:2000], member_code=member.code if member else "",
     )
+    from apps.notifications import events as line_events
+    from apps.notifications.services import notify_service
+
+    notify_service.notify(line_events.PRIVACY_REQUEST, req.pk)
+    return req
 
 
 @transaction.atomic

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import billing, content, members, orders, privacy, products, reports, stock, users
+from .views import billing, content, line, members, orders, privacy, products, reports, stock, users
 
 app_name = "dashboard"
 
@@ -45,6 +45,14 @@ urlpatterns = [
 
     path("reports/", reports.report, name="reports"),
     path("reports/export/<str:what>/", reports.export, name="export"),
+
+    path("line/", line.line_index, name="line"),
+    path("line/groups/<int:pk>/save/", line.group_save, name="line_group_save"),
+    path("line/groups/<int:pk>/reject/", line.group_reject, name="line_group_reject"),
+    path("line/groups/<int:pk>/test/", line.group_test, name="line_group_test"),
+    path("line/groups/<int:pk>/refresh/", line.group_refresh, name="line_group_refresh"),
+    path("line/notifications/<int:pk>/resend/", line.notification_resend, name="line_resend"),
+    path("line/quota/", line.quota_refresh, name="line_quota"),
 
     path("users/", users.user_list, name="users"),
     path("users/new/", users.user_edit, name="user_new"),

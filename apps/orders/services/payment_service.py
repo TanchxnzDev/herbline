@@ -108,6 +108,10 @@ def _order_paid(payment: Payment) -> None:
         # เงินเข้าหลังยกเลิก (สต็อกคืนไปแล้ว): ต้องมีคนตัดสินใจคืนเงินหรือส่งของ
         alerts.error("ลูกค้าจ่ายเงินหลังคำสั่งซื้อถูกยกเลิก: %s ยอด %s บาท charge %s ต้องคืนเงินหรือสร้างคำสั่งซื้อใหม่",
                      order.number, payment.amount, payment.charge_id)
+        from apps.notifications import events as line_events
+        from apps.notifications.services import notify_service
+
+        notify_service.notify(line_events.PAID_AFTER_CANCEL, payment.pk)
 
 
 def recheck_payments(*, days: int = 3, limit: int = 50) -> int:
