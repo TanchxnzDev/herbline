@@ -10,8 +10,11 @@ $og-success:    #A3BE4C;
 $og-text:       #747474;
 $og-dark:       #212529;
 $og-light:      #F8F8F8;
-$og-warm:       #FCF7EB;   // พื้นปุ่ม btn-warning / แบนเนอร์
-$og-warm-hover: #FFECBE;
+// เดิมต้นฉบับเป็นครีม/เหลือง หมอภัทร์ขอให้เป็นโทนเขียวของ Herbline (2026-12-17)
+$og-warm:       #EEF5E5;   // พื้นปุ่ม btn-warning / ชิปหมวด
+$og-warm-hover: #DCEBCF;
+$og-green-deep: #4B7130;   // เขียวแบรนด์เข้ม ใช้กับตัวอักษรบนพื้นเขียวอ่อน (อ่านชัดกว่า #6BB252)
+$og-hero-bg:    #E4EFD9;
 $og-line:       #EFEFEF;
 
 .theme-organic {
@@ -31,7 +34,7 @@ $og-line:       #EFEFEF;
   --bs-danger-rgb: 249, 95, 9;
   --bs-success: #{$og-success};
   --bs-success-rgb: 163, 190, 76;
-  --bs-primary-bg-subtle: #FFF9EB;
+  --bs-primary-bg-subtle: #EEF5E5;
   --bs-success-bg-subtle: #EEF5E5;
   --bs-border-color: #{$og-line};
   --bs-border-radius: .375rem;
@@ -80,7 +83,7 @@ $og-line:       #EFEFEF;
     --bs-btn-bg: #{$og-primary};
     --bs-btn-border-color: transparent;
     --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: #F7A422;
+    --bs-btn-hover-bg: #5A9A44;
     --bs-btn-hover-border-color: transparent;
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: #{$og-primary};
@@ -102,11 +105,11 @@ $og-line:       #EFEFEF;
     --bs-btn-color: #{$og-primary};
     --bs-btn-border-color: #{$og-primary};
     --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: #FFC107;
-    --bs-btn-hover-border-color: #FFC107;
+    --bs-btn-hover-bg: #{$og-primary};
+    --bs-btn-hover-border-color: #{$og-primary};
     --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: #FFC107;
-    --bs-btn-active-border-color: #FFC107;
+    --bs-btn-active-bg: #{$og-primary};
+    --bs-btn-active-border-color: #{$og-primary};
   }
   .btn-outline-light, .btn-outline-ink {
     --bs-btn-color: #{$og-text};
@@ -370,7 +373,7 @@ $og-line:       #EFEFEF;
 // ===========================================================================
 // แบนเนอร์บน: พื้นสีครีมทึบ (ต้นฉบับเป็นรูปพื้นหลัง) ตัวอักษร display-1
 .og-hero {
-  background-color: #F9D879;
+  background-color: $og-hero-bg;
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center right;
@@ -382,6 +385,7 @@ $og-line:       #EFEFEF;
     color: $og-dark;
     @include media-breakpoint-up(xl) { font-size: 5rem; }
   }
+  .og-hero-title .text-primary { color: $og-green-deep !important; }
   .og-hero-lead { font-size: calc(1.275rem + .3vw); color: $og-text; @include media-breakpoint-up(xl) { font-size: 1.5rem; } }
   .og-hero-btn { font-size: 1rem; padding: 1rem 1.5rem; border-radius: 50rem; text-transform: uppercase; }
   .og-hero-stat { font-size: calc(1.375rem + 1.5vw); font-weight: 700; line-height: 1.2; color: $og-dark; @include media-breakpoint-up(xl) { font-size: 2.5rem; } }
@@ -594,7 +598,7 @@ $og-line:       #EFEFEF;
 }
 
 // กล่องปรึกษา LINE (แทนกล่องดาวน์โหลดแอป)
-.og-consult { background-color: #FFC107; }
+.og-consult { background-color: $og-warm-hover; }
 
 // บทความ
 .post-item {
